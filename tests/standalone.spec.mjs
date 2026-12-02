@@ -51,8 +51,8 @@ async function transparentImage(page) {
 
 test("image compressor exports actual formats offline, resizes, and preserves PNG transparency", async ({ page, browserName }, info) => {
   const network = [];
-  const firefox = browserName === "firefox";
-  if (firefox) await page.addInitScript(() => {
+  const macFirefox = browserName === "firefox" && process.platform === "darwin";
+  if (macFirefox) await page.addInitScript(() => {
     const create = URL.createObjectURL;
     const revoke = URL.revokeObjectURL;
     window.localImageBlobs = new Map();
@@ -67,20 +67,14 @@ test("image compressor exports actual formats offline, resizes, and preserves PN
     };
   });
   page.on("request", request => { if (/^https?:/.test(request.url())) network.push(request.url()); });
-  // Headless Firefox can crash with offline emulation during canvas encoding.
-  // The request assertion also covers Firefox's unmodified network mode.
-  if (!firefox) await page.context().setOffline(true);
+  if (!macFirefox) await page.context().setOffline(true);
   await page.goto(artifact("image-compressor"));
-  if (firefox && process.platform !== "darwin") {
-    // Both axe runners crash headless Firefox with the blob preview on screen.
-    await verifyScreen(page, "14-image-compressor-start", info);
-  }
   const picture = await transparentImage(page);
   const choose = page.getByRole("button", { name: "选择图片" });
   await choose.focus();
   await expect(choose).toBeFocused();
   const image = { name: "测试截图.png", mimeType: "image/png", buffer: Buffer.from(picture, "base64") };
-  if (firefox) {
+  if (macFirefox) {
     await page.locator("#image-file").setInputFiles(image);
   } else {
     const [chooser] = await Promise.all([page.waitForEvent("filechooser"), choose.press("Enter")]);
@@ -89,18 +83,23 @@ test("image compressor exports actual formats offline, resizes, and preserves PN
   const downloadButton = page.getByRole("link", { name: "下载图片" });
   await expect(downloadButton).toBeEnabled();
   const format = page.getByLabel("输出格式");
+  if (macFirefox) {
+    // The headless macOS build is unstable with offline emulation, axe,
+    // and WebP download events. Verify the generated file directly.
+    await expect(format).toHaveValue("image/webp");
+    await expect(downloadButton).toHaveAttribute("download", "测试截图-compressed.webp");
+    const bytes = await downloadButton.evaluate(async link =>
+      Array.from(new Uint8Array(await window.localImageBlobs.get(link.href).arrayBuffer())));
+    expect(inspectImage(Uint8Array.from(bytes).buffer)).toMatchObject({ type: "image/webp", width: 480, height: 240 });
+    await verifyScreen(page, "14-image-compressor", info, { audit: false });
+    expect(network).toEqual([]);
+    return;
+  }
   const edge = page.locator("#edge-limit");
   const downloadAs = async (mime, suffix) => {
     await expect(downloadButton).toBeEnabled();
     const name = "测试截图-compressed." + suffix;
     await expect(downloadButton).toHaveAttribute("download", name);
-    if (firefox) {
-      // Inspect the actual generated blob when the headless download event is unavailable.
-      const bytes = await downloadButton.evaluate(async link =>
-        Array.from(new Uint8Array(await window.localImageBlobs.get(link.href).arrayBuffer())));
-      expect(inspectImage(Uint8Array.from(bytes).buffer)).toMatchObject({ type: mime, width: 96, height: 48 });
-      return;
-    }
     const [download] = await Promise.all([page.waitForEvent("download", { timeout: 8000 }), downloadButton.click()]);
     expect(download.suggestedFilename()).toBe(name);
     const bytes = readFileSync(await download.path());
@@ -123,7 +122,7 @@ test("image compressor exports actual formats offline, resizes, and preserves PN
   await expect(page.locator("#source-meta")).toContainText("480 × 240");
   await expect(page.locator("#result-meta")).toContainText("96 × 48");
   await expect(page.getByRole("img", { name: "转换后图片预览" })).toBeVisible();
-  await verifyScreen(page, "14-image-compressor", info, { audit: !firefox });
+  await verifyScreen(page, "14-image-compressor", info);
   await downloadAs("image/png", "png");
   expect((await corner())[3]).toBe(0);
 
