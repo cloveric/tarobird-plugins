@@ -11,6 +11,7 @@
  * This CLI never publishes GitHub releases and never holds production signing keys.
  */
 import { createHash, createPublicKey, verify as cryptoVerify } from "node:crypto";
+import { realpathSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -127,8 +128,8 @@ function validateManifest(manifest, index) {
   if (!SHA256_HEX.test(sha)) {
     throw new Error(`${prefix}.artifact.sha256 must be 64-char hex`);
   }
-  if (!Number.isInteger(manifest.artifact.sizeBytes) || manifest.artifact.sizeBytes <= 0 || manifest.artifact.sizeBytes > 64 * 1024 * 1024) {
-    throw new Error(`${prefix}.artifact.sizeBytes must be a positive integer <= 64 MiB`);
+  if (!Number.isSafeInteger(manifest.artifact.sizeBytes) || manifest.artifact.sizeBytes <= 0 || manifest.artifact.sizeBytes > 64 * 1024 * 1024) {
+    throw new Error(`${prefix}.artifact.sizeBytes must be a positive safe integer <= 64 MiB`);
   }
   const entry = assertTrimmedString(manifest.entry, 1, 160, `${prefix}.entry`);
   if (entry.startsWith("/") || entry.includes("..") || URI_SCHEME_RE.test(entry)) {
@@ -216,8 +217,8 @@ export function validateOfficialCatalog(catalog, allowedOrigins = new Set()) {
     "schemaVersion", "catalogVersion", "publishedAt", "repository", "entries",
   ]), "catalog");
   if (catalog.schemaVersion !== 1) throw new Error("catalog.schemaVersion must be 1");
-  if (!Number.isInteger(catalog.catalogVersion) || catalog.catalogVersion <= 0) {
-    throw new Error("catalog.catalogVersion must be a positive integer");
+  if (!Number.isSafeInteger(catalog.catalogVersion) || catalog.catalogVersion <= 0) {
+    throw new Error("catalog.catalogVersion must be a positive safe integer");
   }
   const publishedAt = assertTrimmedString(catalog.publishedAt, 1, 64, "catalog.publishedAt");
   if (Number.isNaN(Date.parse(publishedAt))) {
@@ -450,7 +451,18 @@ function parseArgs(argv) {
   return { command, opts };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+function isDirectCliRun() {
+  if (!process.argv[1]) return false;
+  const selfPath = fileURLToPath(import.meta.url);
+  const entryPath = path.resolve(process.argv[1]);
+  try {
+    return realpathSync(selfPath) === realpathSync(entryPath);
+  } catch {
+    return selfPath === entryPath;
+  }
+}
+
+if (isDirectCliRun()) {
   const { command, opts } = parseArgs(process.argv.slice(2));
   if (command === "import-release") {
     if (!opts.spec || !opts.slug) usage();

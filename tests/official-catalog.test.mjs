@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash, generateKeyPairSync, randomBytes, sign as cryptoSign } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -165,6 +165,77 @@ test("non-empty catalog stays reproducible across clean checkouts (no dist/) and
     const badUrl = structuredClone(firstBuilt);
     badUrl.entries[0].download.url = "https://evil.example.test/calculator-1.2.0.html";
     assert.throws(() => validateOfficialCatalog(badUrl), /outside allowed official release prefix/);
+
+    // Safe integer boundary parity with Host Zod .int(): MAX_SAFE_INTEGER passes, 2^53 is rejected.
+    const maxSafe = structuredClone(firstBuilt);
+    maxSafe.catalogVersion = Number.MAX_SAFE_INTEGER;
+    assert.doesNotThrow(() => validateOfficialCatalog(maxSafe));
+
+    const unsafeInt = structuredClone(firstBuilt);
+    unsafeInt.catalogVersion = 9007199254740992;
+    assert.throws(() => validateOfficialCatalog(unsafeInt), /positive safe integer/);
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
+
+test("CLI executes import-release, build, trusted-comment, and verify cleanly from a path containing spaces", async () => {
+  const tmp = await mkdtemp(path.join(os.tmpdir(), "tarobird plugins space test "));
+  try {
+    const spacedRoot = path.join(tmp, "repo with spaces");
+    const spacedScripts = path.join(spacedRoot, "scripts");
+    const spacedCatalog = path.join(spacedRoot, "catalog");
+    const calcDist = path.join(spacedRoot, "calculator", "dist");
+    await mkdir(spacedScripts, { recursive: true });
+    await mkdir(spacedCatalog, { recursive: true });
+    await copyFile("scripts/official-catalog.mjs", path.join(spacedScripts, "official-catalog.mjs"));
+    execFileSync(process.execPath, ["calculator/build.mjs", calcDist], { stdio: "pipe" });
+
+    const specPath = path.join(spacedCatalog, "official-catalog.spec.json");
+    const outPath = path.join(spacedCatalog, "official-catalog.v1.json");
+    const sigPath = path.join(spacedCatalog, "official-catalog.v1.json.sig");
+    const pubPath = path.join(spacedCatalog, "update-config.json");
+    await writeFile(specPath, JSON.stringify({
+      schemaVersion: 1,
+      catalogVersion: 1,
+      publishedAt: "2026-12-02T12:00:00Z",
+      repository: "cloveric/tarobird-plugins",
+      entries: [],
+    }, null, 2), "utf8");
+
+    const cli = path.join(spacedScripts, "official-catalog.mjs");
+    const importOut = JSON.parse(execFileSync(process.execPath, [
+      cli, "import-release",
+      "--spec", specPath,
+      "--slug", "calculator",
+      "--release-tag", "calculator-v1.2.0",
+      "--bump-version",
+    ], { encoding: "utf8" }));
+    assert.equal(importOut.ok, true);
+    assert.equal(importOut.catalogVersion, 2);
+
+    const buildOut = JSON.parse(execFileSync(process.execPath, [
+      cli, "build", "--spec", specPath, "--out", outPath,
+    ], { encoding: "utf8" }));
+    assert.equal(buildOut.ok, true);
+    assert.equal(buildOut.entries, 1);
+
+    const tc = execFileSync(process.execPath, [
+      cli, "trusted-comment", "--catalog", outPath,
+    ], { encoding: "utf8" }).trim();
+    assert.equal(tc, "catalog:official-v1\tcatalog_version:2\tfile:official-catalog.v1.json");
+
+    const kp = createTestKeypair();
+    const rawCatalog = await readFile(outPath);
+    await writeFile(sigPath, signTestCatalog(rawCatalog, kp, tc, "ED", "raw"), "utf8");
+    await writeFile(pubPath, JSON.stringify({ plugins: { updater: { pubkey: kp.encodedPublicKey } } }), "utf8");
+
+    const verifyOut = JSON.parse(execFileSync(process.execPath, [
+      cli, "verify", "--catalog", outPath, "--sig", sigPath, "--pubkey-file", pubPath,
+    ], { encoding: "utf8" }));
+    assert.equal(verifyOut.ok, true);
+    assert.equal(verifyOut.catalogVersion, 2);
+    assert.equal(verifyOut.signature.algorithm, "ED");
   } finally {
     await rm(tmp, { recursive: true, force: true });
   }
