@@ -22,7 +22,7 @@ test.afterEach(({ page }) => {
   expect(pageErrors.get(page)).toEqual([]);
 });
 
-async function verifyScreen(page, name, info, { audit = true } = {}) {
+async function verifyScreen(page, name, info, { audit = true, legacyAxe = false } = {}) {
   const width = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     document: document.documentElement.scrollWidth,
@@ -32,7 +32,8 @@ async function verifyScreen(page, name, info, { audit = true } = {}) {
     await page.screenshot({ path: info.outputPath(name + ".png"), fullPage: true });
   }
   if (!audit) return;
-  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
+  const axe = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]);
+  const result = await axe.setLegacyMode(legacyAxe).analyze();
   const violations = result.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }));
   expect.soft(violations, name + " accessibility").toEqual([]);
 }
@@ -122,7 +123,8 @@ test("image compressor exports actual formats offline, resizes, and preserves PN
   await expect(page.locator("#source-meta")).toContainText("480 × 240");
   await expect(page.locator("#result-meta")).toContainText("96 × 48");
   await expect(page.getByRole("img", { name: "转换后图片预览" })).toBeVisible();
-  await verifyScreen(page, "14-image-compressor", info);
+  // Firefox can crash in axe's partial runner while the generated blob preview is displayed.
+  await verifyScreen(page, "14-image-compressor", info, { legacyAxe: browserName === "firefox" });
   await downloadAs("image/png", "png");
   expect((await corner())[3]).toBe(0);
 
@@ -1221,7 +1223,7 @@ test("drawing board groups a keyboard stroke and restores the latest local draft
 test("drawing board accepts touch without scrolling the page", async ({ browser, browserName }, info) => {
   test.skip(browserName === "firefox", "Playwright touch emulation requires Chromium or WebKit");
   const context = await browser.newContext({
-    viewport: info.project.use.viewport,
+    viewport: { ...info.project.use.viewport, height: 440 },
     colorScheme: info.project.use.colorScheme,
     hasTouch: true,
   });
@@ -1230,6 +1232,13 @@ test("drawing board accepts touch without scrolling the page", async ({ browser,
     await page.goto(artifact("drawing-board"));
     const board = page.locator("#board");
     await expect(board).toHaveCSS("touch-action", "none");
+    // Test taps using the same input driver before sending a Chromium drag through CDP.
+    await board.tap();
+    const undo = page.locator("#undo");
+    const redo = page.locator("#redo");
+    await expect(undo).toBeEnabled();
+    await undo.tap();
+    await expect(redo).toBeEnabled();
     if (browserName === "chromium") {
       const box = await board.boundingBox();
       const x = Math.round(box.x + box.width / 2);
@@ -1242,12 +1251,13 @@ test("drawing board accepts touch without scrolling the page", async ({ browser,
       });
       await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       expect(await page.evaluate(() => window.scrollY)).toBe(startScroll);
-    } else {
-      await board.tap();
+      await expect(undo).toBeEnabled();
+      await expect(redo).toBeDisabled();
+      expect(await board.evaluate(canvas => {
+        const stroke = canvas.getContext("2d").getImageData(590, 449, 20, 1).data;
+        return stroke.some((sample, i) => i % 4 === 0 && sample < 150);
+      })).toBe(true);
     }
-    await expect(page.locator("#undo")).toBeEnabled();
-    await page.locator("#undo").tap();
-    await expect(page.locator("#redo")).toBeEnabled();
   } finally {
     await context.close();
   }
