@@ -8,8 +8,9 @@ exchange prefix or suffix, for example `SZ000001` or `000001.SZ`. Beijing listin
 If you only have the stock name, use the link on the search form to find its
 code in Tencent's market center. [Tencent market center](https://stockapp.finance.qq.com/mstats/)
 
-The page shows the latest available price and change, previous close, open,
-high, low, volume and turnover. Quote times are shown in Beijing time
+The compact quote card shows the latest available price, change and quote time.
+Select **明细** to see previous close, open, high, low, volume and turnover.
+Quote times are shown in Beijing time
 (UTC+08:00). Use **刷新** to request another snapshot. If a refresh fails, the
 last successful result stays visible with its original ticker and timestamp,
 including when a lookup for another ticker fails.

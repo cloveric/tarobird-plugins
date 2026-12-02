@@ -275,6 +275,39 @@ const indexRows = time => [
   quote(time, "11000", "-0.15", { symbol: "sz399001", name: nameBySymbol.sz399001, type: "ZS" }),
 ];
 
+test("A-share compact view fits the quote, watchlist and both indices on a short screen", async ({ page }, info) => {
+  await page.setViewportSize({ width: 280, height: 440 });
+  await page.route("https://qt.gtimg.cn/q=sh000001,sz399001", route => route.fulfill({
+    contentType: "text/plain; charset=utf-8", body: indexRows(indexTime).join("\n"),
+  }));
+  await page.route("https://qt.gtimg.cn/q=sh600519", route => route.fulfill({
+    contentType: "text/plain; charset=utf-8", body: quote(indexTime, "1481.78", "+0.72", { name: "贵州茅台" }),
+  }));
+  await page.goto(artifact("a-share"));
+  const search = page.getByRole("searchbox", { name: "股票代码" });
+  await search.fill("600519");
+  await search.press("Enter");
+  const details = page.getByRole("button", { name: "明细", exact: true });
+  const metrics = page.locator("#quote-metrics");
+  await expect(details).toHaveAttribute("aria-expanded", "false");
+  await expect(metrics).toBeHidden();
+  await expect(page.locator("#quote-price")).toHaveText("1,481.78");
+  await expect(page.locator("#watchlist-heading")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#market-indices")).toBeInViewport({ ratio: 1 });
+  await verifyScreen(page, "07-a-share-compact", info);
+
+  await details.press("Enter");
+  await expect(details).toBeFocused();
+  await expect(details).toHaveAttribute("aria-expanded", "true");
+  await expect(metrics.locator("dt")).toHaveText(["昨收", "今开", "最高", "最低", "成交量", "成交额"]);
+  await expect(metrics.locator("#volume")).toBeVisible();
+  await verifyScreen(page, "08-a-share-expanded", info);
+
+  await details.press("Space");
+  await expect(metrics).toBeHidden();
+  await expect(page.locator("#market-indices")).toBeInViewport({ ratio: 1 });
+});
+
 test("A-share preserves the last valid quote when refresh fails or returns an older timestamp", async ({ page }, info) => {
   let state = "initial";
   await page.route("https://qt.gtimg.cn/q=sh000001,sz399001", route => route.fulfill({ body: indexRows(indexTime).join("\n") }));
@@ -285,7 +318,7 @@ test("A-share preserves the last valid quote when refresh fails or returns an ol
   });
   await page.route("https://qt.gtimg.cn/q=sz000001", route => route.fulfill({ status: 503 }));
   await page.goto(artifact("a-share"));
-  await expect(page.getByRole("link", { name: "不知道代码？去腾讯行情查找" })).toHaveAttribute("href", "https://stockapp.finance.qq.com/mstats/");
+  await expect(page.getByRole("link", { name: "去腾讯查代码" })).toHaveAttribute("href", "https://stockapp.finance.qq.com/mstats/");
   await page.locator("#stock-query").fill("600519.SH");
   await page.locator("#stock-query").press("Enter");
   await expect(page.locator("#quote-price")).toHaveText("10.20");

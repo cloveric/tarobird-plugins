@@ -443,13 +443,6 @@
       margin: 0;
     }
 
-    .as-field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      min-width: 0;
-    }
-
     .as-label-row {
       display: flex;
       align-items: baseline;
@@ -464,14 +457,6 @@
       font-weight: 600;
       letter-spacing: 0.01em;
       color: var(--as-text-secondary);
-      user-select: none;
-    }
-
-    .as-field-hint {
-      font-size: 0.6875rem;
-      font-weight: 450;
-      line-height: 1.3;
-      color: var(--as-text-muted);
       user-select: none;
     }
 
@@ -1061,17 +1046,33 @@
     /* Quote timestamp bar (#quote-time) */
     .as-time-bar {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 2px 8px;
       min-width: 0;
-      padding-top: 8px;
+      padding-top: 5px;
       border-top: 1px solid var(--as-border-subtle);
     }
 
-    .as-time-bar:has(> #quote-time:empty) {
-      display: none;
+    .as-timestamp {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 2px 5px;
+      min-width: 0;
+    }
+
+    .as-details-toggle::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      transform: translateY(-1px) rotate(45deg);
+    }
+
+    .as-details-toggle[aria-expanded="true"]::after {
+      transform: translateY(1px) rotate(225deg);
     }
 
     .as-time-label {
@@ -1161,9 +1162,10 @@
     /* Footer attribution & time source note */
     .as-footer {
       display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding-top: 8px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 2px 8px;
+      padding-top: 6px;
       border-top: 1px solid var(--as-border-subtle);
       min-width: 0;
     }
@@ -1243,14 +1245,15 @@
         font-size: 0.71875rem;
       }
 
-      .as-price-move {
-        padding: 3px 8px;
-        font-size: 0.8125rem;
-        gap: 2px 6px;
-      }
+      #refresh-button span { display: none; }
 
-      .as-time-bar {
-        padding-top: 7px;
+      .as-price-block { gap: 4px 6px; }
+      .as-quote-price { font-size: 1.625rem; }
+
+      .as-price-move {
+        padding: 3px 6px;
+        font-size: 0.75rem;
+        gap: 2px 5px;
       }
 
       .as-quote-time {
@@ -1321,12 +1324,7 @@
         transform: none !important;
       }
     }
-    .as-code-help {
-      margin: 0;
-      font-size: 0.75rem;
-      line-height: 1.4;
-    }
-    .as-code-help a { color: var(--as-accent-soft-text); }
+    .as-code-help { color: var(--as-accent-soft-text); font-size: 0.75rem; }
 
     .as-watchlist {
       border: 1px solid var(--as-border-default);
@@ -1335,7 +1333,7 @@
     }
 
     .as-watchlist summary {
-      padding: 11px 12px;
+      padding: 8px 10px;
       color: var(--as-text-primary);
       font-size: 0.875rem;
       font-weight: 650;
@@ -1393,15 +1391,16 @@
     .as-watch-link[aria-current="true"] { background: var(--as-accent-soft-bg); }
 
     .as-watch-code {
-      display: block;
-      font: 0.75rem var(--as-font-code);
-      margin-top: 2px;
+      display: inline-block;
+      font: 0.6875rem var(--as-font-code);
+      margin-inline-start: 6px;
     }
 
     .as-quote-actions {
       display: flex;
       justify-content: flex-end;
       flex-wrap: wrap;
+      flex: 0 0 auto;
       gap: 6px;
       max-width: 66%;
     }
@@ -1433,7 +1432,7 @@
 
     .as-index-card {
       min-width: 0;
-      padding: 7px;
+      padding: 6px;
       background: var(--as-bg-panel);
       border: 1px solid var(--as-border-subtle);
       border-radius: var(--as-radius-pill);
@@ -1453,6 +1452,7 @@
     }
 
     .as-brief-change { font-size: 0.75rem; }
+    .as-index-card .as-brief { font-size: 0.75rem; column-gap: 4px; }
     .as-brief-change[data-trend="up"] { color: var(--as-up-text); }
     .as-brief-change[data-trend="down"] { color: var(--as-down-text); }
 
@@ -1467,8 +1467,12 @@
     .as-brief-state[data-stale="true"] { color: var(--as-warning-text); }
 
     @media (pointer: coarse) {
+      .as-watchlist summary { padding-block: 12px; }
+      #refresh-button { min-width: 44px; }
+      .as-details-toggle,
       .as-watch-btn,
       .as-watch-remove,
+      #refresh-button,
       #market-refresh { min-height: 44px; }
     }
   </style>
@@ -1489,41 +1493,28 @@
     </header>
 
     <form id="quote-form" class="as-query-form" aria-label="股票行情查询" novalidate>
-      <div class="as-field">
-        <div class="as-label-row">
-          <label class="as-field-label" for="stock-query">股票代码</label>
-          <span id="as-query-hint" class="as-field-hint">6 位，可带交易所</span>
-        </div>
-        <div class="as-search-row">
-          <input
-            id="stock-query"
-            class="as-input as-query-input"
-            type="search"
-            inputmode="text"
-            enterkeyhint="search"
-            autocomplete="off"
-            autocapitalize="characters"
-            autocorrect="off"
-            spellcheck="false"
-            maxlength="32"
-            placeholder="如 600519、000001.SZ"
-            aria-describedby="as-query-hint quote-status"
-          >
-          <button type="submit" id="query-button" class="as-submit-btn">查询</button>
-        </div>
+      <div class="as-label-row">
+        <label class="as-field-label" for="stock-query">股票代码</label>
+        <a class="as-code-help" href="https://stockapp.finance.qq.com/mstats/" target="_blank" rel="noreferrer">去腾讯查代码</a>
+      </div>
+      <div class="as-search-row">
+        <input
+          id="stock-query"
+          class="as-input as-query-input"
+          type="search"
+          inputmode="text"
+          enterkeyhint="search"
+          autocomplete="off"
+          autocapitalize="characters"
+          autocorrect="off"
+          spellcheck="false"
+          maxlength="32"
+          placeholder="如 600519 或 000001.SZ"
+          aria-describedby="quote-status"
+        >
+        <button type="submit" id="query-button" class="as-submit-btn">查询</button>
       </div>
     </form>
-
-    <p class="as-code-help">
-      <a href="https://stockapp.finance.qq.com/mstats/" target="_blank" rel="noreferrer">不知道代码？去腾讯行情查找</a>
-    </p>
-
-    <details id="watchlist-panel" class="as-watchlist">
-      <summary id="watchlist-heading">自选股 <span id="watchlist-count" class="as-watch-count">0 只</span></summary>
-      <p id="watchlist-empty" class="as-watch-message as-watch-empty">查到行情后，点「加入自选」。</p>
-      <ul id="watchlist" class="as-watch-list" aria-label="自选股列表" role="list" hidden></ul>
-    </details>
-    <p id="watchlist-status" class="as-watch-message" role="status" aria-atomic="true"></p>
 
     <p
       id="quote-status"
@@ -1542,7 +1533,7 @@
           </div>
           <div class="as-quote-actions">
             <button type="button" id="watch-button" class="as-refresh-btn as-watch-btn">加入自选</button>
-            <button type="button" id="refresh-button" class="as-refresh-btn" aria-label="刷新当前行情">
+            <button type="button" id="refresh-button" class="as-refresh-btn" aria-label="刷新当前行情" title="刷新当前行情">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                 <path d="M13.5 8a5.5 5.5 0 1 1-1.25-3.5"></path>
                 <path d="M12.25 2v2.5h-2.5"></path>
@@ -1561,12 +1552,15 @@
         </div>
 
         <div class="as-time-bar">
-          <span class="as-time-label">行情时间</span>
-          <time id="quote-time" class="as-quote-time"></time>
+          <div class="as-timestamp">
+            <span class="as-time-label">时间</span>
+            <time id="quote-time" class="as-quote-time"></time>
+          </div>
+          <button type="button" class="as-refresh-btn as-details-toggle" id="quote-details" aria-expanded="false" aria-controls="quote-metrics">明细</button>
         </div>
       </article>
 
-      <dl class="as-metrics" aria-label="行情明细指标">
+      <dl id="quote-metrics" class="as-metrics" aria-label="行情明细" hidden>
         <div class="as-metric">
           <dt class="as-metric-label">昨收</dt>
           <dd id="previous-close" class="as-metric-value"></dd>
@@ -1594,6 +1588,13 @@
       </dl>
     </section>
 
+    <details id="watchlist-panel" class="as-watchlist">
+      <summary id="watchlist-heading">自选股 <span id="watchlist-count" class="as-watch-count">0 只</span></summary>
+      <p id="watchlist-empty" class="as-watch-message as-watch-empty">查到行情后，点「加入自选」。</p>
+      <ul id="watchlist" class="as-watch-list" aria-label="自选股列表" role="list" hidden></ul>
+    </details>
+    <p id="watchlist-status" class="as-watch-message" role="status" aria-atomic="true"></p>
+
     <section id="market-overview" aria-labelledby="market-heading">
       <div class="as-market-heading">
         <h2 id="market-heading">沪深指数</h2>
@@ -1604,8 +1605,8 @@
     </section>
 
     <footer class="as-footer" aria-label="数据来源说明">
-      <p class="as-attribution">数据来自<a class="as-source-name" href="https://gu.qq.com/" target="_blank" rel="noreferrer">腾讯自选股</a></p>
-      <p class="as-time-note">以腾讯返回的北京时间为准</p>
+      <p class="as-attribution"><a class="as-source-name" href="https://gu.qq.com/" target="_blank" rel="noreferrer">腾讯自选股</a></p>
+      <p class="as-time-note">行情时间为北京时间</p>
     </footer>
   </main>
   <!-- a-share-script -->

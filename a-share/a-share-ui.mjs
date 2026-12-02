@@ -7,6 +7,8 @@ const status = byId("quote-status");
 const result = byId("quote-result");
 const stockName = byId("stock-name");
 const quoteTime = byId("quote-time");
+const quoteDetails = byId("quote-details");
+const quoteMetrics = byId("quote-metrics");
 const refreshButton = byId("refresh-button");
 const priceMove = byId("price-move");
 const watchButton = byId("watch-button");
@@ -94,7 +96,7 @@ function renderWatchlist() {
     open.type = remove.type = "button";
     open.className = "as-watch-link";
     open.dataset.symbol = symbol;
-    open.textContent = name;
+    open.textContent = name + " ";
     code.className = "as-watch-code";
     code.textContent = markets[symbol.slice(0, 2)] + " " + ticker;
     open.append(code, makeBrief(symbol));
@@ -311,6 +313,12 @@ form.addEventListener("submit", event => {
 queryInput.addEventListener("input", () => queryInput.removeAttribute("aria-invalid"));
 refreshButton.addEventListener("click", () => {
   if (quote && !pending) loadQuote(quote.symbol, refreshButton);
+});
+
+quoteDetails.addEventListener("click", () => {
+  const expanded = quoteMetrics.hidden;
+  quoteMetrics.hidden = !expanded;
+  quoteDetails.setAttribute("aria-expanded", String(expanded));
 });
 
 watchButton.addEventListener("click", () => {
