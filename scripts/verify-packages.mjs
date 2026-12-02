@@ -9,7 +9,7 @@ const repo = new URL("../", import.meta.url);
 const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: repo, encoding: "utf8" }).trim();
 const artifactRoot = process.argv[2] ? resolve(process.argv[2]) : undefined;
 
-for (const slug of ["calculator", "currency-converter", "dictionary", "weather", "a-share", "image-compressor"]) {
+for (const slug of ["calculator", "currency-converter", "dictionary", "weather", "a-share", "image-compressor", "drawing-board"]) {
   const folder = artifactRoot ? join(artifactRoot, slug) : fileURLToPath(new URL(slug + "/dist/", repo));
   const manifest = JSON.parse(await readFile(join(folder, "manifest.json"), "utf8"));
   assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
@@ -34,8 +34,10 @@ for (const slug of ["calculator", "currency-converter", "dictionary", "weather",
   assert.deepEqual(directives.get("script-src"), ["'sha256-" + scriptHash + "'"]);
   assert.deepEqual(directives.get("connect-src"), manifest.domains.length
     ? manifest.domains.map(domain => "https://" + domain) : ["'none'"]);
-  if (slug === "image-compressor") {
+  if (slug === "image-compressor" || slug === "drawing-board") {
     assert.deepEqual(manifest.domains, []);
+  }
+  if (slug === "image-compressor") {
     assert.deepEqual(directives.get("img-src"), ["blob:"]);
   }
   for (const name of ["default-src", "base-uri", "form-action"]) {

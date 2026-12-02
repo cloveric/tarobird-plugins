@@ -1125,3 +1125,130 @@ test("A-share keeps the latest overlapping search and recovers unavailable indic
   await expect(page.locator("#stock-code")).toContainText("000001");
   await expect(page.locator("#quote-time")).toHaveAttribute("datetime", "2026-12-02T10:00:00+08:00");
 });
+
+test("drawing board paints, erases, rolls back clear, and downloads an offline PNG", async ({ page, browserName }, info) => {
+  const macFirefox = browserName === "firefox" && process.platform === "darwin";
+  const network = [];
+  page.on("request", request => { if (/^https?:/.test(request.url())) network.push(request.url()); });
+  if (!macFirefox) await page.context().setOffline(true);
+  await page.goto(artifact("drawing-board"));
+  const board = page.locator("#board");
+  const redo = page.locator("#redo");
+  const undo = page.locator("#undo");
+  const clear = page.locator("#clear");
+  const downloadButton = page.locator("#export");
+  const status = page.locator("#status");
+  const white = [255, 255, 255, 255];
+  const pixel = (x, y) => board.evaluate((canvas, position) =>
+    Array.from(canvas.getContext("2d").getImageData(...position, 1, 1).data), [x, y]);
+  await expect(undo).toBeDisabled();
+  await expect(downloadButton).toBeDisabled();
+  expect(await pixel(600, 450)).toEqual(white);
+  const swatch = page.locator("button[data-color]").nth(1);
+  await swatch.click();
+  const hue = (await swatch.getAttribute("data-color")).slice(1);
+  const ink = [...hue.match(/../g).map(part => Number.parseInt(part, 16)), 255];
+  await page.locator("#size").fill("32");
+  await expect(page.locator("#size-value")).toContainText("32");
+  const box = await board.boundingBox();
+  const begin = { x: box.x + box.width * 0.25, y: box.y + box.height / 2 };
+  const end = { x: box.x + box.width * 0.75, y: begin.y };
+  await page.mouse.move(begin.x, begin.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 10 });
+  await page.mouse.up();
+  await expect(swatch).toHaveAttribute("aria-pressed", "true");
+  await expect(undo).toBeEnabled();
+  expect(await pixel(600, 450)).toEqual(ink);
+  await page.locator("#eraser").click();
+  await page.mouse.click(box.x + box.width / 2, begin.y);
+  expect(await pixel(600, 450)).toEqual(white);
+  await undo.click();
+  expect(await pixel(600, 450)).toEqual(ink);
+  await redo.click();
+  expect(await pixel(600, 450)).toEqual(white);
+  await clear.click();
+  await expect(status).toContainText("已清空");
+  expect(await pixel(450, 450)).toEqual(white);
+  await undo.click();
+  expect(await pixel(450, 450)).toEqual(ink);
+
+  const [download] = await Promise.all([page.waitForEvent("download"), downloadButton.click()]);
+  expect(download.suggestedFilename()).toBe("绘画板.png");
+  const bytes = readFileSync(await download.path());
+  expect(inspectImage(Uint8Array.from(bytes).buffer)).toMatchObject({ type: "image/png", width: 1200, height: 900 });
+  await verifyScreen(page, "15-drawing-board", info, { audit: !macFirefox });
+  expect(network).toEqual([]);
+});
+
+test("drawing board groups a keyboard stroke and restores the latest local draft", async ({ page }) => {
+  await page.goto(artifact("drawing-board"));
+  const board = page.locator("#board");
+  const cursor = page.locator("#board-cursor");
+  const undo = page.locator("#undo");
+  const redo = page.locator("#redo");
+  const status = page.locator("#status");
+  const pixel = () => board.evaluate(canvas =>
+    Array.from(canvas.getContext("2d").getImageData(610, 450, 1, 1).data));
+  await board.focus();
+  await expect(board).toBeFocused();
+  await page.keyboard.down("Shift");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.up("Shift");
+  await expect(cursor).toBeVisible();
+  const ink = await pixel();
+  expect(ink).not.toEqual([255, 255, 255, 255]);
+  await page.keyboard.press("Control+z");
+  expect(await pixel()).toEqual([255, 255, 255, 255]);
+  await expect(undo).toBeDisabled();
+  await expect(redo).toBeEnabled();
+  await page.keyboard.press("Control+Shift+z");
+  expect(await pixel()).toEqual(ink);
+  await expect(undo).toBeEnabled();
+  // Leaving before the debounce completes still preserves the current work.
+  await page.reload();
+  await expect(status).toContainText("已恢复");
+  expect(await pixel()).toEqual(ink);
+  await expect(undo).toBeDisabled();
+  await page.locator("#clear").click();
+  await expect(page.locator("#export")).toBeDisabled();
+  await page.reload();
+  expect(await pixel()).toEqual([255, 255, 255, 255]);
+  await expect(page.locator("#export")).toBeDisabled();
+});
+
+test("drawing board accepts touch without scrolling the page", async ({ browser, browserName }, info) => {
+  test.skip(browserName === "firefox", "Playwright touch emulation requires Chromium or WebKit");
+  const context = await browser.newContext({
+    viewport: info.project.use.viewport,
+    colorScheme: info.project.use.colorScheme,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto(artifact("drawing-board"));
+    const board = page.locator("#board");
+    await expect(board).toHaveCSS("touch-action", "none");
+    if (browserName === "chromium") {
+      const box = await board.boundingBox();
+      const x = Math.round(box.x + box.width / 2);
+      const y = Math.round(box.y + box.height / 3);
+      const touch = await context.newCDPSession(page);
+      const startScroll = await page.evaluate(() => window.scrollY);
+      await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchMove", touchPoints: [{ x, y: y + Math.round(box.height / 3) }],
+      });
+      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      expect(await page.evaluate(() => window.scrollY)).toBe(startScroll);
+    } else {
+      await board.tap();
+    }
+    await expect(page.locator("#undo")).toBeEnabled();
+    await page.locator("#undo").tap();
+    await expect(page.locator("#redo")).toBeEnabled();
+  } finally {
+    await context.close();
+  }
+});
