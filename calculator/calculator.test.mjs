@@ -9,7 +9,7 @@ test("keeps exact values when continuing a rounded calculation", () => {
   const large = solve("99999999999999999");
   assert.equal(large.text, "1e17");
   assert.equal(calculate(large.continuation + "-99999999999999999"), "0");
-  assert.deepEqual(solve("0.1 + 0.2"), { text: "0.3", continuation: "0.3" });
+  assert.deepEqual(solve("0.1 + 0.2"), { text: "0.3", continuation: "0.3", rounded: false });
 });
 
 test("accepts full-width arithmetic without turning unsupported notation into digits", () => {

@@ -1,0 +1,19 @@
+{
+  "name": "tarobird-plugins",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build-all.mjs",
+    "test": "node --test */*.test.mjs",
+    "test:browser": "playwright test",
+    "check": "npm test && npm run build && npm run verify:packages && npm run test:browser",
+    "verify:packages": "node scripts/verify-packages.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2"
+  }
+}

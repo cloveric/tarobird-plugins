@@ -1480,6 +1480,32 @@
         transform: translateY(-50%) !important;
       }
     }
+    .wx-time-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .wx-refresh-btn {
+      padding: 3px 8px;
+      min-height: 28px;
+      font: inherit;
+      font-size: 0.75rem;
+      color: var(--wx-accent-soft-text);
+      background: var(--wx-accent-soft-bg);
+      border: 1px solid var(--wx-accent-soft-border);
+      border-radius: var(--wx-radius-input);
+      cursor: pointer;
+    }
+    .wx-refresh-btn:focus-visible {
+      outline: 2px solid var(--wx-focus-ring);
+      outline-offset: 2px;
+    }
+    .wx-refresh-btn[aria-disabled="true"] { cursor: progress; }
+    @media (pointer: coarse) {
+      .wx-refresh-btn { min-height: 44px; }
+    }
   </style>
 </head>
 <body class="wx-page">
@@ -1527,7 +1553,10 @@
       <article class="wx-current-card" aria-label="当前天气">
         <header class="wx-location-header">
           <h2 id="location-name" class="wx-location-name" tabindex="-1"></h2>
-          <div class="wx-time">当地时间 <time id="weather-time"></time></div>
+          <div class="wx-time-row">
+            <div class="wx-time">当地时间 <time id="weather-time"></time></div>
+            <button type="button" id="refresh-weather" class="wx-refresh-btn" aria-label="刷新当前地点天气">刷新</button>
+          </div>
         </header>
 
         <div class="wx-hero-reading">
@@ -1558,7 +1587,7 @@
         <ul id="forecast-list" class="wx-forecast-list" aria-label="未来三天每日天气"></ul>
       </section>
 
-      <form id="summary-form" class="wx-summary-form" aria-label="DeepSeek 天气摘要">
+      <form id="summary-form" class="wx-summary-form" aria-label="DeepSeek 天气摘要" novalidate>
         <div class="wx-section-header">
           <h3 class="wx-section-title">
             <span class="wx-spark" aria-hidden="true">✦</span>

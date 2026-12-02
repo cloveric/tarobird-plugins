@@ -31,6 +31,10 @@ function setStatus(state, text) {
   status.textContent = text;
 }
 
+function previousQuoteNotice() {
+  return quote ? " 仍显示 " + quote.code + " 的上次行情。" : "";
+}
+
 function display(value, format, unit = "") {
   return value === null ? "—" : format.format(value) + unit;
 }
@@ -62,21 +66,17 @@ function renderQuote(data) {
 async function loadQuote(symbol, trigger) {
   pending?.abort();
   const preservePrevious = quote?.symbol === symbol;
-  if (!preservePrevious) {
-    result.hidden = true;
-    quote = undefined;
-  }
   const request = new AbortController();
   pending = request;
   refreshButton.setAttribute("aria-disabled", "true");
-  setStatus("loading", preservePrevious ? "正在刷新行情…" : "正在查询腾讯行情…");
+  setStatus("loading", preservePrevious ? "正在刷新行情…" : "正在查询腾讯行情…" + previousQuoteNotice());
   const response = await fetchQuote(symbol, { signal: request.signal });
   if (pending !== request) return;
   pending = undefined;
   refreshButton.removeAttribute("aria-disabled");
   if (!response.ok) {
     const message = errors[response.error] ?? errors.service;
-    setStatus("error", preservePrevious ? message + " 下方仍是上次查询的行情。" : message);
+    setStatus("error", message + previousQuoteNotice());
     return;
   }
   if (preservePrevious && response.data.time < quote.time) {
@@ -95,11 +95,9 @@ form.addEventListener("submit", event => {
   if (!symbol) {
     pending?.abort();
     pending = undefined;
-    quote = undefined;
     refreshButton.removeAttribute("aria-disabled");
-    result.hidden = true;
     queryInput.setAttribute("aria-invalid", "true");
-    setStatus("error", errors.invalidCode);
+    setStatus("error", errors.invalidCode + previousQuoteNotice());
     queryInput.focus();
     return;
   }

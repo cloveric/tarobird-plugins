@@ -7,6 +7,9 @@ conditions and the next three local calendar days. Temperatures are in Celsius
 and wind speed is in km/h. The forecast shows each day's highest hourly
 precipitation probability. A dash indicates missing data.
 
+Use **刷新** to reload the selected location. When a refresh fails or the service
+returns an older record, the existing forecast and its timestamp stay visible.
+
 City searches and forecast requests use Open-Meteo. The public endpoint is for
 non-commercial use. Geocoding data comes from GeoNames. Current conditions are
 based on weather model data. [Open-Meteo forecast documentation](https://open-meteo.com/en/docs) ·

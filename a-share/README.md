@@ -8,7 +8,8 @@ exchange prefix or suffix, for example `SZ000001` or `000001.SZ`. Beijing listin
 The page shows the latest available price and change, previous close, open,
 high, low, volume and turnover. Quote times are shown in Beijing time
 (UTC+08:00). Use **刷新** to request another snapshot. If a refresh fails, the
-last successful result stays visible with its original timestamp.
+last successful result stays visible with its original ticker and timestamp,
+including when a lookup for another ticker fails.
 
 Each query requests one ticker directly from Tencent. The HTML decodes the
 response as text using its declared character encoding and displays only the

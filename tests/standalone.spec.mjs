@@ -1,0 +1,223 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+const artifact = plugin => {
+  const base = new URL("../" + plugin + "/dist/", import.meta.url);
+  const { entry } = JSON.parse(readFileSync(new URL("manifest.json", base), "utf8"));
+  return new URL(entry, base).href;
+};
+const part = (page, widget, name) => page.locator('[data-' + widget + '-part="' + name + '"]');
+const successfulChat = content => ({ choices: [{ finish_reason: "stop", message: { content } }] });
+const pageErrors = new WeakMap();
+
+test.beforeEach(({ page }) => {
+  const errors = [];
+  pageErrors.set(page, errors);
+  page.on("pageerror", error => errors.push(error.message));
+});
+
+test.afterEach(({ page }) => {
+  expect(pageErrors.get(page)).toEqual([]);
+});
+
+async function verifyScreen(page, name, info) {
+  const width = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+  }));
+  expect(width.document).toBe(width.viewport);
+  if (process.env.PLUGINS_CAPTURE) {
+    await page.screenshot({ path: info.outputPath(name + ".png"), fullPage: true });
+  }
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
+  const violations = result.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }));
+  expect.soft(violations, name + " accessibility").toEqual([]);
+}
+
+test("calculator handles exact continuation and keyboard-only use offline", async ({ page }, info) => {
+  await page.route("https://**/*", () => { throw new Error("Calculator made a network request"); });
+  await page.context().setOffline(true);
+  await page.goto(artifact("calculator"));
+  await page.keyboard.press("Tab");
+  const expression = part(page, "calculator", "expression");
+  const result = part(page, "calculator", "result");
+  await expect(expression).toBeFocused();
+  await expression.fill("1/3");
+  await expression.press("Enter");
+  await expect(part(page, "calculator", "precision")).toHaveText("显示值已舍入");
+  await expression.press("*");
+  await expression.press("3");
+  await expression.press("Enter");
+  await expect(result).toHaveText("1");
+  await expect(part(page, "calculator", "precision")).toBeHidden();
+  await verifyScreen(page, "01-calculator", info);
+  await expression.fill("1/0");
+  await expression.press("Enter");
+  await expect(part(page, "calculator", "status")).toContainText("除数不能为零");
+});
+
+test("currency converter preserves dated rates on failure and can still swap and copy", async ({ page }, info) => {
+  const fx = name => part(page, "fx", name);
+  await page.route("https://api.frankfurter.dev/**", route => route.fulfill({ status: 503 }));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async text => { window.lastCopied = text; } } });
+  });
+  await page.goto(artifact("currency-converter"));
+  const date = await fx("as-of").locator("time").textContent();
+  await fx("refresh").click();
+  await expect(fx("status")).toContainText("刷新失败");
+  await expect(fx("as-of").locator("time")).toHaveText(date);
+  await verifyScreen(page, "02-currency", info);
+  await fx("manual-mode").click();
+  await fx("amount").fill("120");
+  await fx("manual-rate").fill("3");
+  await fx("swap").click();
+  await expect(fx("result")).toContainText("40.00");
+  await fx("copy").click();
+  expect(await page.evaluate(() => window.lastCopied)).toBe("40.00 USD");
+});
+
+test("dictionary recovers from a provider failure without losing its session key", async ({ page }, info) => {
+  const dict = name => part(page, "dictionary", name);
+  let failing = true;
+  const keys = [];
+  await page.route("https://api.deepseek.com/chat/completions", async route => {
+    keys.push(route.request().headers().authorization);
+    if (failing) return route.fulfill({ status: 503 });
+    const entry = {
+      found: true, headword: "resilient", pronunciation: "/rɪˈzɪliənt/",
+      senses: [{ partOfSpeech: "形容词", definition: "适应力强的，有韧性的", example: "The team stayed resilient.", exampleTranslation: "团队保持了韧性。" }],
+    };
+    return route.fulfill({ json: successfulChat(JSON.stringify(entry)) });
+  });
+  await page.goto(artifact("dictionary"));
+  await dict("term").fill("resilient");
+  await dict("lookup").click();
+  await expect(dict("api-key")).toBeFocused();
+  await dict("api-key").fill("test-dictionary-key");
+  await dict("key-save").click();
+  await dict("lookup").click();
+  await expect(dict("status")).toContainText("暂时不可用");
+  failing = false;
+  await dict("lookup").click();
+  await expect(dict("entry")).toContainText("有韧性的");
+  await expect(dict("headword")).toBeFocused();
+  expect(keys).toEqual(["Bearer test-dictionary-key", "Bearer test-dictionary-key"]);
+  await verifyScreen(page, "03-dictionary", info);
+  await page.reload();
+  await expect(dict("key-status")).toContainText("待设置");
+});
+
+test("dictionary keeps provider keys separate and handles Gemini permissions", async ({ page }) => {
+  const dict = name => part(page, "dictionary", name);
+  let denied = true;
+  await page.route("https://generativelanguage.googleapis.com/**", route => {
+    expect(route.request().headers()["x-goog-api-key"]).toBe("test-gemini-key");
+    expect(route.request().headers().authorization).toBeUndefined();
+    if (denied) return route.fulfill({ status: 403, json: { error: { status: "PERMISSION_DENIED" } } });
+    const entry = { found: true, headword: "breeze", pronunciation: "", senses: [{ definition: "微风" }] };
+    return route.fulfill({ json: { candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify(entry) }] } }] } });
+  });
+  await page.goto(artifact("dictionary"));
+  await dict("settings").locator("summary").click();
+  await dict("provider").selectOption("gemini");
+  await dict("api-key").fill("test-gemini-key");
+  await dict("key-save").click();
+  await dict("term").fill("breeze");
+  await dict("term").press("Enter");
+  await expect(dict("status")).toContainText("API 权限");
+  denied = false;
+  await dict("term").press("Enter");
+  await expect(dict("entry")).toContainText("微风");
+  await dict("settings").locator("summary").click();
+  await dict("provider").selectOption("deepseek");
+  await expect(dict("key-status")).toContainText("待设置 DeepSeek");
+});
+
+const places = [{ name: "上海", admin1: "上海市", country: "中国", latitude: 31.22, longitude: 121.45 }];
+const forecast = {
+  current_units: { temperature_2m: "°C", apparent_temperature: "°C", relative_humidity_2m: "%", wind_speed_10m: "km/h" },
+  current: { time: "2026-12-02T14:00", temperature_2m: 20.3, apparent_temperature: 19.8, relative_humidity_2m: 75, wind_speed_10m: 9, weather_code: 2 },
+  daily_units: { temperature_2m_min: "°C", temperature_2m_max: "°C", precipitation_probability_max: "%" },
+  daily: { time: ["2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"], temperature_2m_min: [14, 13, 12, 14],
+    temperature_2m_max: [23, 19, 22, 24], precipitation_probability_max: [30, 60, 10, 5], weather_code: [2, 61, 1, 0] },
+};
+
+test("weather loads without a key and keeps optional summaries separate", async ({ page }, info) => {
+  let summaryCalls = 0;
+  let weatherResponse = "initial";
+  const time = page.locator("#weather-time");
+  await page.route("https://geocoding-api.open-meteo.com/**", route => route.fulfill({ json: { results: places } }));
+  await page.route("https://api.open-meteo.com/**", route => {
+    if (weatherResponse === "failure") return route.fulfill({ status: 503 });
+    const data = structuredClone(forecast);
+    if (weatherResponse === "update") data.current.time = "2026-12-02T14:15";
+    return route.fulfill({ json: data });
+  });
+  await page.route("https://api.deepseek.com/chat/completions", route => {
+    summaryCalls++;
+    expect(route.request().headers().authorization).toBe("Bearer test-weather-key");
+    expect(route.request().postData()).not.toContain("上海");
+    return route.fulfill({ json: successfulChat("明天气温偏低，外出可带雨具。") });
+  });
+  await page.goto(artifact("weather"));
+  await page.locator("#city-query").fill("上海，上海市");
+  await page.locator("#city-query").press("Enter");
+  await expect(page.locator("#weather-result")).toBeVisible();
+  await expect(page.locator("#forecast-list li")).toHaveCount(3);
+  expect(summaryCalls).toBe(0);
+  await page.locator("#summary-button").click();
+  await expect(page.locator("#api-key")).toBeFocused();
+  await page.locator("#api-key").fill("test-weather-key");
+  await page.locator("#summary-button").click();
+  await expect(page.locator("#summary-text")).toHaveText("明天气温偏低，外出可带雨具。");
+  expect(summaryCalls).toBe(1);
+  await verifyScreen(page, "04-weather", info);
+  const refresh = page.locator("#refresh-weather");
+  weatherResponse = "failure";
+  await refresh.click();
+  await expect(page.locator("#search-status")).toContainText("仍显示上次");
+  await expect(time).toHaveAttribute("datetime", forecast.current.time);
+  await expect(page.locator("#summary-text")).toBeVisible();
+  weatherResponse = "update";
+  await refresh.click();
+  await expect(time).toHaveAttribute("datetime", "2026-12-02T14:15");
+  await expect(page.locator("#summary-text")).toBeHidden();
+});
+
+function quote(time, price, change) {
+  const fields = Array(62).fill("");
+  Object.assign(fields, { 1: "测试股份", 2: "600519", 3: price, 4: "10.00", 5: "10.10", 30: time,
+    31: change, 32: String(Number(change) * 10), 33: "10.50", 34: "9.90", 35: price + "/1200/1250000",
+    36: "1200", 61: "GP-A" });
+  return 'v_sh600519="' + fields.join("~") + '";';
+}
+
+test("A-share preserves the last valid quote when refresh fails or returns an older timestamp", async ({ page }, info) => {
+  let state = "initial";
+  await page.route("https://qt.gtimg.cn/q=sh600519", route => {
+    if (state === "failed") return route.fulfill({ status: 503 });
+    const body = state === "older" ? quote("20261202100000", "9.95", "-0.05") : quote("20261202100100", "10.20", "+0.20");
+    return route.fulfill({ contentType: "text/plain; charset=utf-8", body });
+  });
+  await page.route("https://qt.gtimg.cn/q=sz000001", route => route.fulfill({ status: 503 }));
+  await page.goto(artifact("a-share"));
+  await page.locator("#stock-query").fill("600519.SH");
+  await page.locator("#stock-query").press("Enter");
+  await expect(page.locator("#quote-price")).toHaveText("10.20");
+  await expect(page.locator("#change-value")).toHaveText("+0.20");
+  await expect(page.locator("#quote-time")).toHaveAttribute("datetime", "2026-12-02T10:01:00+08:00");
+  state = "failed";
+  await page.locator("#refresh-button").click();
+  await expect(page.locator("#quote-status")).toContainText("600519 的上次行情");
+  state = "older";
+  await page.locator("#refresh-button").click();
+  await expect(page.locator("#quote-status")).toContainText("较新的行情");
+  await expect(page.locator("#quote-price")).toHaveText("10.20");
+  await verifyScreen(page, "05-a-share", info);
+  await page.locator("#stock-query").fill("000001.SZ");
+  await page.locator("#stock-query").press("Enter");
+  await expect(page.locator("#quote-status")).toContainText("600519 的上次行情");
+  await expect(page.locator("#stock-code")).toContainText("600519");
+});

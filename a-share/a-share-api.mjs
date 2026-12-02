@@ -34,7 +34,7 @@ export function normalizeSymbol(value) {
 }
 
 function decimal(input) {
-  if (!/^-?\d+(?:\.\d+)?$/.test(input)) return null;
+  if (!/^[+-]?\d+(?:\.\d+)?$/.test(input)) return null;
   const value = Number(input);
   return Math.abs(value) <= Number.MAX_SAFE_INTEGER ? value : null;
 }

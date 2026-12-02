@@ -7,6 +7,7 @@ const searchStatus = byId("search-status");
 const placesList = byId("places");
 const result = byId("weather-result");
 const locationName = byId("location-name");
+const refreshButton = byId("refresh-weather");
 const summaryForm = byId("summary-form");
 const apiKeyInput = byId("api-key");
 const keyDetails = apiKeyInput.closest("details");
@@ -38,6 +39,7 @@ const dateFormat = new Intl.DateTimeFormat("zh-CN", {
 const numberFormat = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 1 });
 const unitText = (value, unit) => value === null ? "—" : numberFormat.format(value) + unit;
 let weather;
+let currentPlace;
 let weatherRequest;
 let summaryRequest;
 
@@ -59,6 +61,8 @@ function clearWeather() {
   weatherRequest?.abort();
   weatherRequest = undefined;
   weather = undefined;
+  currentPlace = undefined;
+  refreshButton.removeAttribute("aria-disabled");
   result.hidden = true;
   clearSummary();
 }
@@ -101,28 +105,36 @@ function renderWeather(place, { current, days }) {
   result.hidden = false;
 }
 
-function weatherError(error) {
-  showStatus(searchStatus, "error", weatherErrors[error] ?? weatherErrors.service);
+function weatherError(error, suffix = "") {
+  showStatus(searchStatus, "error", (weatherErrors[error] ?? weatherErrors.service) + suffix);
 }
 
-async function selectPlace(place, trigger) {
-  clearWeather();
+async function selectPlace(place, trigger, refresh = false) {
+  if (!refresh) clearWeather();
   const request = new AbortController();
   weatherRequest = request;
-  showStatus(searchStatus, "loading", "正在获取天气…");
+  refreshButton.setAttribute("aria-disabled", "true");
+  showStatus(searchStatus, "loading", refresh ? "正在刷新天气…" : "正在获取天气…");
   const response = await loadWeather(place, { signal: request.signal });
   if (weatherRequest !== request) return;
   weatherRequest = undefined;
+  refreshButton.removeAttribute("aria-disabled");
   if (!response.ok) {
-    weatherError(response.error);
+    weatherError(response.error, refresh ? " 仍显示上次获取的天气。" : "");
     return;
   }
+  if (refresh && response.data.current.localTime < weather.current.localTime) {
+    showStatus(searchStatus, "warning", "天气服务返回了较早的记录，已保留较新的天气。");
+    return;
+  }
+  currentPlace = place;
+  if (refresh) clearSummary();
   weather = response.data;
   renderWeather(place, weather);
   const shouldFocus = document.activeElement === trigger || placesList.contains(document.activeElement);
   placesList.hidden = true;
-  showStatus(searchStatus, "", "");
-  if (shouldFocus) locationName.focus();
+  showStatus(searchStatus, refresh ? "ok" : "", refresh ? "已刷新天气。" : "");
+  if (!refresh && shouldFocus) locationName.focus();
 }
 
 function renderPlaces(places) {
@@ -176,13 +188,21 @@ searchForm.addEventListener("submit", async event => {
 });
 
 cityInput.addEventListener("input", () => cityInput.removeAttribute("aria-invalid"));
+refreshButton.addEventListener("click", () => {
+  if (currentPlace && !weatherRequest) void selectPlace(currentPlace, refreshButton, true);
+});
 apiKeyInput.addEventListener("input", () => {
   if (summaryRequest) clearSummary();
 });
-apiKeyInput.addEventListener("invalid", () => { keyDetails.open = true; });
 summaryForm.addEventListener("submit", async event => {
   event.preventDefault();
   if (!weather || summaryRequest) return;
+  if (!apiKeyInput.value.trim()) {
+    showStatus(summaryStatus, "error", summaryErrors.invalidKey);
+    keyDetails.open = true;
+    apiKeyInput.focus();
+    return;
+  }
   clearSummary();
   const request = new AbortController();
   summaryRequest = request;
@@ -208,10 +228,11 @@ summaryForm.addEventListener("submit", async event => {
 window.addEventListener("pagehide", () => {
   apiKeyInput.value = "";
   if (weatherRequest) {
-    clearWeather();
+    weatherRequest.abort();
+    weatherRequest = undefined;
+    refreshButton.removeAttribute("aria-disabled");
     showStatus(searchStatus, "", "");
-  } else {
-    clearSummary();
   }
+  clearSummary();
 });
 apiKeyInput.value = "";

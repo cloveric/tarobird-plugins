@@ -270,7 +270,7 @@ export function mountDictionary(root, {
     status.textContent = localized(feedback);
     status.dataset.state = statusStates[feedback] ?? "error";
     term.setAttribute("aria-invalid", String(feedback === "invalidInput" || feedback === "missingTerm"));
-    submit.disabled = Boolean(activeRequest);
+    submit.setAttribute("aria-disabled", String(Boolean(activeRequest)));
     submit.setAttribute("aria-busy", String(Boolean(activeRequest)));
     copy.disabled = !shownEntry || copying;
     copy.dataset.state = feedback === "copied" ? "copied" : "normal";
@@ -353,6 +353,7 @@ export function mountDictionary(root, {
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (activeRequest) return;
+    const trigger = document.activeElement;
     const wanted = term.value.trim();
     if (!wanted || wanted.length > DICTIONARY_TERM_MAX) {
       feedback = wanted ? "invalidInput" : "missingTerm";
@@ -396,6 +397,7 @@ export function mountDictionary(root, {
       }
     }
     render();
+    if (reply.ok && reply.entry.found && document.activeElement === trigger) headword.focus();
     if (!reply.ok && reply.error === "auth") keyInput.focus();
   });
   keySave.addEventListener("click", saveKey);

@@ -142,12 +142,12 @@ export function solve(expression) {
   const value = readExpression(1);
   if (peek() !== undefined) throw new CalculatorError("invalidExpression");
   const { text, exact } = format(value);
-  if (exact) return { text, continuation: text };
+  if (exact) return { text, continuation: text, rounded: false };
   const original = "(" + source.trim() + ")";
   const exactFraction = value.denominator === 1n
     ? String(value.numerator)
     : "(" + value.numerator + "/" + value.denominator + ")";
-  return { text, continuation: exactFraction.length <= original.length ? exactFraction : original };
+  return { text, continuation: exactFraction.length <= original.length ? exactFraction : original, rounded: true };
 }
 
 export function calculate(expression) {

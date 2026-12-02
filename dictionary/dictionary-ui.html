@@ -29,8 +29,8 @@
       --dict-text-placeholder: light-dark(#94a3b8, #64748b);
 
       --dict-accent: #2563eb;
-      --dict-accent-hover: light-dark(#1d4ed8, #3b82f6);
-      --dict-accent-active: light-dark(#1e40af, #1d4ed8);
+      --dict-accent-hover: #1d4ed8;
+      --dict-accent-active: #1e40af;
       --dict-on-accent: #ffffff;
 
       --dict-accent-soft-bg: light-dark(#eff6ff, rgba(59, 130, 246, 0.15));
@@ -1103,10 +1103,24 @@
         transform: none !important;
       }
     }
+    .dict-app .widget-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 720;
+      line-height: 1.3;
+    }
+    .dict-headword:focus-visible {
+      outline: 2px solid var(--dict-focus-ring);
+      outline-offset: 3px;
+    }
+    .dict-submit-btn[aria-disabled="true"] {
+      cursor: progress;
+    }
   </style>
 </head>
 <body class="dict-page">
   <main class="dict-app" data-dictionary aria-label="Dictionary" data-i18n-label="title">
+    <h1 class="widget-title" data-i18n="title">Dictionary</h1>
     <form
       id="lookup-form" data-dictionary-part="lookup-form"
       class="dict-lookup-form"
@@ -1175,7 +1189,7 @@
       >
         <header class="dict-entry-header">
           <div class="dict-entry-title">
-            <h2 id="headword" data-dictionary-part="headword" class="dict-headword"></h2>
+            <h2 id="headword" data-dictionary-part="headword" class="dict-headword" tabindex="-1"></h2>
             <p id="pronunciation" data-dictionary-part="pronunciation" class="dict-pronunciation"></p>
           </div>
 
