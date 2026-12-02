@@ -310,7 +310,13 @@ form.addEventListener("submit", event => {
   loadQuote(symbol, document.activeElement);
 });
 
-queryInput.addEventListener("input", () => queryInput.removeAttribute("aria-invalid"));
+queryInput.addEventListener("input", () => {
+  pending?.abort();
+  pending = undefined;
+  refreshButton.removeAttribute("aria-disabled");
+  queryInput.removeAttribute("aria-invalid");
+  setStatus("", previousQuoteNotice().trim());
+});
 refreshButton.addEventListener("click", () => {
   if (quote && !pending) loadQuote(quote.symbol, refreshButton);
 });

@@ -1,0 +1,78 @@
+{
+  "checkedAt": "2026-12-02T08:09:51.532Z",
+  "browser": "159.0.8154.6",
+  "observations": [
+    {
+      "plugin": "weather",
+      "protocol": "file:",
+      "responses": [
+        {
+          "url": "https://geocoding-api.open-meteo.com/v1/search?name=%E5%8D%97%E4%BA%AC%E5%B8%82%2C%E6%B1%9F%E8%8B%8F%E7%9C%81&count=5&language=zh",
+          "status": 200
+        },
+        {
+          "url": "https://geocoding-api.open-meteo.com/v1/search?name=%E5%8D%97%E4%BA%AC%2C%E6%B1%9F%E8%8B%8F&count=5&language=zh",
+          "status": 200
+        },
+        {
+          "url": "https://api.open-meteo.com/v1/forecast?latitude=32.06167&longitude=118.77778&timezone=auto&current=temperature_2m%2Capparent_temperature%2Crelative_humidity_2m%2Cwind_speed_10m%2Cweather_code&daily=temperature_2m_min%2Ctemperature_2m_max%2Cprecipitation_probability_max%2Cweather_code&forecast_days=4&temperature_unit=celsius&wind_speed_unit=kmh",
+          "status": 200
+        },
+        {
+          "url": "https://geocoding-api.open-meteo.com/v1/search?name=%E4%B8%8A%E6%B5%B7&count=5&language=zh",
+          "status": 200
+        }
+      ],
+      "failures": [],
+      "location": "南京 · 江苏 · 中国",
+      "time": "2026-12-02T16:00",
+      "temperature": "17.6°C",
+      "forecastDays": 3,
+      "candidates": [
+        "上海 · 上海市 · 中国",
+        "上海 · 绍兴市 · 浙江 · 中国",
+        "上海 · 丽江市 · 云南 · 中国",
+        "上海 · 曲靖市 · 云南 · 中国",
+        "上海 · 昆明市 · 云南 · 中国"
+      ],
+      "ok": true
+    },
+    {
+      "plugin": "currency-converter",
+      "protocol": "file:",
+      "responses": [
+        {
+          "url": "https://api.frankfurter.dev/v2/rates?base=EUR&providers=ECB",
+          "status": 200
+        }
+      ],
+      "failures": [],
+      "date": "2026-12-01",
+      "conversion": "CNY 666.46",
+      "ok": true
+    },
+    {
+      "plugin": "a-share",
+      "protocol": "file:",
+      "responses": [
+        {
+          "url": "https://qt.gtimg.cn/q=sh600519",
+          "status": 200
+        },
+        {
+          "url": "https://qt.gtimg.cn/q=sh000001,sz399001",
+          "status": 200
+        }
+      ],
+      "failures": [],
+      "name": "贵州茅台",
+      "price": "1,481.78",
+      "time": "2026-12-02T16:09:48+08:00",
+      "indices": [
+        "上证指数3,667.76+0.40%12-02 16:09:27",
+        "深证成指11,062.43+0.55%12-02 16:09:33"
+      ],
+      "ok": true
+    }
+  ]
+}

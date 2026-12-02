@@ -130,7 +130,8 @@ async function selectPlace(place, trigger, refresh = false) {
     weatherError(response.error);
     return;
   }
-  if (refresh && response.data.current.localTime < weather.current.localTime) {
+  const samePlace = currentPlace?.latitude === place.latitude && currentPlace?.longitude === place.longitude;
+  if (samePlace && response.data.current.localTime < weather.current.localTime) {
     showStatus(searchStatus, "warning", "天气服务返回了较早的记录，已保留较新的天气。");
     return;
   }
@@ -197,7 +198,14 @@ searchForm.addEventListener("submit", async event => {
   if (document.activeElement === trigger) placesList.querySelector("button")?.focus();
 });
 
-cityInput.addEventListener("input", () => cityInput.removeAttribute("aria-invalid"));
+cityInput.addEventListener("input", () => {
+  cancelWeather();
+  cityInput.removeAttribute("aria-invalid");
+  placesList.replaceChildren();
+  placesList.hidden = true;
+  updatePlaceControl();
+  showStatus(searchStatus, "", previousWeatherNotice().trim());
+});
 choosePlaceButton.addEventListener("click", () => {
   placesList.hidden = !placesList.hidden;
   updatePlaceControl();
