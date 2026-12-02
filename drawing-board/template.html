@@ -12,106 +12,110 @@
         "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
       --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
 
-      --bg-page: #edf1f4;
-      --bg-panel: #fafcfd;
-      --bg-surface: #eef3f6;
-      --bg-stage: #dce4ea;
-      --bg-control: #ffffff;
-      --bg-control-hover: #e6f0f4;
-      --bg-control-active: #d9e8ef;
+      /* Warm neutral light workbench */
+      --bg-stage: #e8e4dd;
+      --bg-chrome: #f7f5f1;
+      --bg-subbar: #f1eee8;
+      --bg-well: #ece8e0;
+      --bg-hover: #ebe6dd;
+      --bg-active: #e2dcd1;
+      --bg-paper: #ffffff;
 
-      --ink: #172229;
-      --ink-secondary: #3a4c57;
-      --ink-muted: #4b5e6a;
+      --ink: #1e1b18;
+      --ink-secondary: #4e4740;
+      --ink-muted: #685f56;
 
-      --border: #c2cfd7;
-      --border-subtle: #d6e0e6;
-      --border-strong: #778e9c;
-      --paper-border: #aabbc6;
+      --hairline: #ddd7cd;
+      --line-control: #cbc3b7;
+      --line-strong: #9c9285;
+      --paper-edge: rgba(30, 27, 24, 0.12);
 
-      --accent: #0f6f8a;
-      --accent-hover: #0b5a70;
-      --accent-active: #08485a;
-      --accent-soft: #ddf0f6;
-      --accent-ink: #0a4c60;
+      /* Restrained terracotta / amber focal accent */
+      --accent: #b84a27;
+      --accent-hover: #9f3d1e;
+      --accent-active: #883217;
+      --accent-soft: #f5e5dd;
+      --accent-ink: #8a3115;
       --on-accent: #ffffff;
 
-      --focus: #0b5a70;
-      --focus-halo: rgba(15, 111, 138, 0.24);
+      --focus: #a33e1e;
+      --focus-halo: rgba(184, 74, 39, 0.24);
 
-      --danger: #a62b2b;
-      --danger-soft: #fdf1f1;
-      --danger-border: #d48989;
-      --success: #166349;
-      --success-soft: #e9f6f0;
-      --success-border: #8bc4ad;
-      --notice: #784b0f;
-      --notice-soft: #fcf4e4;
-      --notice-border: #d6b67a;
+      --danger: #9e2a23;
+      --danger-soft: #faeae8;
+      --danger-border: #d9a09a;
+      --success: #1f5e42;
+      --success-soft: #e6f3ec;
+      --success-border: #96c7ae;
+      --notice: #784c10;
+      --notice-soft: #f9f0de;
+      --notice-border: #d6ba86;
 
-      --swatch-ring: rgba(23, 34, 41, 0.28);
+      --swatch-ring: rgba(30, 27, 24, 0.22);
+      --track-bg: #d7d0c5;
       --checker-a: #ffffff;
-      --checker-b: #e2e9ee;
+      --checker-b: #e6e2da;
 
-      --shadow-shell: 0 1px 2px rgba(23, 34, 41, 0.06), 0 8px 24px rgba(23, 34, 41, 0.06);
-      --shadow-paper: 0 1px 3px rgba(23, 34, 41, 0.10), 0 6px 18px rgba(23, 34, 41, 0.08);
-      --shadow-active: 0 1px 2px rgba(15, 111, 138, 0.18);
+      --shadow-paper: 0 1px 3px rgba(30, 27, 24, 0.08), 0 12px 30px rgba(30, 27, 24, 0.07);
+      --shadow-thumb: 0 1px 3px rgba(30, 27, 24, 0.24);
 
-      --canvas-max-h: clamp(190px, calc(100vh - 320px), 520px);
+      --stage-max-h: clamp(220px, calc(100vh - 138px), 780px);
     }
 
     @supports (height: 100dvh) {
       :root {
-        --canvas-max-h: clamp(190px, calc(100dvh - 320px), 520px);
+        --stage-max-h: clamp(220px, calc(100dvh - 138px), 780px);
       }
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg-page: #11161a;
-        --bg-panel: #182026;
-        --bg-surface: #202b32;
-        --bg-stage: #0d1216;
-        --bg-control: #243139;
-        --bg-control-hover: #2d3d47;
-        --bg-control-active: #1d282f;
+        /* Matte graphite dark workbench */
+        --bg-stage: #151413;
+        --bg-chrome: #1f1e1c;
+        --bg-subbar: #1a1917;
+        --bg-well: #272522;
+        --bg-hover: #2d2a26;
+        --bg-active: #36322d;
+        --bg-paper: #ffffff;
 
-        --ink: #eef4f7;
-        --ink-secondary: #c4d3db;
-        --ink-muted: #a3b6c1;
+        --ink: #f2eee8;
+        --ink-secondary: #c5beb4;
+        --ink-muted: #9f978d;
 
-        --border: #374752;
-        --border-subtle: #2b3942;
-        --border-strong: #627887;
-        --paper-border: #4b5f6d;
+        --hairline: #302d28;
+        --line-control: #46413b;
+        --line-strong: #6e675e;
+        --paper-edge: rgba(255, 255, 255, 0.08);
 
-        --accent: #63c5de;
-        --accent-hover: #7fd3e8;
-        --accent-active: #4db3ce;
-        --accent-soft: #173640;
-        --accent-ink: #a6e6f5;
-        --on-accent: #09181e;
+        /* Warm luminous terracotta-amber focus */
+        --accent: #e08150;
+        --accent-hover: #ea9364;
+        --accent-active: #ce7040;
+        --accent-soft: #36251c;
+        --accent-ink: #f4b692;
+        --on-accent: #18110c;
 
-        --focus: #8ce1f5;
-        --focus-halo: rgba(99, 197, 222, 0.28);
+        --focus: #ee9e72;
+        --focus-halo: rgba(224, 129, 80, 0.30);
 
-        --danger: #ffa3a3;
-        --danger-soft: #381d20;
-        --danger-border: #964b50;
-        --success: #86ddb7;
-        --success-soft: #18342a;
-        --success-border: #3d8065;
-        --notice: #f0ca86;
-        --notice-soft: #332814;
-        --notice-border: #8c703e;
+        --danger: #f5a39d;
+        --danger-soft: #381e1c;
+        --danger-border: #874742;
+        --success: #8ed6b1;
+        --success-soft: #1b3127;
+        --success-border: #3d755b;
+        --notice: #efc67d;
+        --notice-soft: #332715;
+        --notice-border: #7d6235;
 
-        --swatch-ring: rgba(238, 244, 247, 0.42);
-        --checker-a: #d8e0e6;
-        --checker-b: #bcc7d0;
+        --swatch-ring: rgba(242, 238, 232, 0.28);
+        --track-bg: #3b3731;
+        --checker-a: #d8d4cd;
+        --checker-b: #beb9b0;
 
-        --shadow-shell: 0 1px 2px rgba(0, 0, 0, 0.38), 0 10px 28px rgba(0, 0, 0, 0.32);
-        --shadow-paper: 0 2px 6px rgba(0, 0, 0, 0.45), 0 10px 26px rgba(0, 0, 0, 0.36);
-        --shadow-active: 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-paper: 0 2px 8px rgba(0, 0, 0, 0.45), 0 18px 42px rgba(0, 0, 0, 0.38);
+        --shadow-thumb: 0 1px 4px rgba(0, 0, 0, 0.52);
       }
     }
 
@@ -135,16 +139,19 @@
       border: 0;
     }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
       min-width: 0;
+    }
+
+    body {
       min-height: 100vh;
-      padding: 10px;
-      background: var(--bg-page);
+      background: var(--bg-stage);
       color: var(--ink);
       font-family: var(--font-sans);
-      font-size: 14px;
-      line-height: 1.45;
+      font-size: 13px;
+      line-height: 1.4;
       -webkit-text-size-adjust: 100%;
     }
 
@@ -152,21 +159,6 @@
       body {
         min-height: 100dvh;
       }
-    }
-
-    .board-app {
-      display: grid;
-      gap: 8px;
-      width: 100%;
-      max-width: 1120px;
-      min-width: 0;
-      margin: 0 auto;
-      padding: 12px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: var(--shadow-shell);
-      container-type: inline-size;
     }
 
     h1, h2, p, dl, dd, ol, ul {
@@ -187,55 +179,128 @@
       outline-offset: 2px;
     }
 
-    /* Header */
-    .board-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    /* Root edge-to-edge studio workbench */
+    .board-app {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto auto auto;
+      grid-template-areas:
+        "header"
+        "rail"
+        "stage"
+        "inspector"
+        "footer";
+      width: 100%;
       min-width: 0;
+      min-height: 100vh;
+      background: var(--bg-stage);
     }
 
-    .brand {
+    @supports (min-height: 100dvh) {
+      .board-app {
+        min-height: 100dvh;
+      }
+    }
+
+    /* =====================================================================
+       Top Bar (Header)
+       ===================================================================== */
+    .board-header {
+      grid-area: header;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      grid-template-areas:
+        "brand spacer history export"
+        "files files  files   files";
+      align-items: center;
+      min-width: 0;
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-brand {
+      grid-area: brand;
       display: flex;
       align-items: center;
-      gap: 8px;
+      min-height: 36px;
+      padding: 0 6px 0 10px;
       min-width: 0;
     }
 
     .board-title {
-      font-size: 1.0625rem;
-      font-weight: 700;
+      font-size: 0.875rem;
+      font-weight: 680;
       line-height: 1.2;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.01em;
+      color: var(--ink);
       white-space: nowrap;
     }
 
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-      min-width: 0;
+    .header-spacer {
+      grid-area: spacer;
+      min-width: 4px;
     }
 
     .file-actions {
+      grid-area: files;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: stretch;
+      min-width: 0;
+      background: var(--bg-subbar);
+      border-top: 1px solid var(--hairline);
+    }
+
+    .file-actions .btn-file {
+      min-height: 27px;
+      padding: 3px 4px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.72rem;
+      font-weight: 500;
+      gap: 4px;
+    }
+
+    .file-actions .btn-file + input + .btn-file,
+    .file-actions .btn-file + .btn-file {
+      border-left: 1px solid var(--hairline);
+    }
+
+    .file-actions .btn-file:hover:not(:disabled) {
+      background: var(--bg-hover);
+      color: var(--ink);
+    }
+
+    .file-actions .btn-file:active:not(:disabled) {
+      background: var(--bg-active);
+    }
+
+    .file-actions .btn-file:focus-visible {
+      outline-offset: -2px;
+    }
+
+    .history-group {
+      grid-area: history;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 2px;
+      padding: 4px 4px 4px 0;
       min-width: 0;
     }
 
-    .export-group {
+    .export-action {
+      grid-area: export;
       display: flex;
       align-items: center;
-      gap: 6px;
+      padding: 4px 8px 4px 4px;
       min-width: 0;
     }
 
-    /* Buttons */
+    /* =====================================================================
+       Shared Button Grammar (Flat ghost by default; single terracotta CTA)
+       ===================================================================== */
     .btn {
       appearance: none;
       display: inline-flex;
@@ -243,21 +308,21 @@
       justify-content: center;
       gap: 5px;
       min-width: 0;
-      min-height: 34px;
-      padding: 5px 10px;
-      border: 1px solid var(--border-strong);
-      border-radius: 9px;
-      background: var(--bg-control);
-      color: var(--ink);
-      font-size: 0.78rem;
-      font-weight: 560;
+      min-height: 28px;
+      padding: 4px 8px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 0.76rem;
+      font-weight: 540;
       line-height: 1;
       white-space: nowrap;
       cursor: pointer;
       user-select: none;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
-      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+      transition: background-color 110ms ease, color 110ms ease, border-color 110ms ease;
     }
 
     .btn .icon {
@@ -267,146 +332,105 @@
     }
 
     .btn:hover:not(:disabled) {
-      background: var(--bg-control-hover);
-      border-color: var(--accent);
+      background: var(--bg-hover);
+      color: var(--ink);
     }
 
     .btn:active:not(:disabled) {
-      background: var(--bg-control-active);
+      background: var(--bg-active);
     }
 
     .btn:disabled {
-      opacity: 0.45;
+      opacity: 0.38;
       cursor: not-allowed;
     }
 
+    .btn-ghost-icon {
+      min-width: 28px;
+      min-height: 28px;
+      padding: 4px;
+    }
+
+    .btn-quiet {
+      border-color: var(--line-control);
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .btn-quiet:hover:not(:disabled) {
+      border-color: var(--line-strong);
+      background: var(--bg-hover);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* The ONE prominent terracotta CTA: Export PNG */
     .btn-primary {
       border-color: var(--accent);
       background: var(--accent);
       color: var(--on-accent);
-      font-weight: 650;
-      padding: 5px 12px;
+      font-weight: 630;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 5px;
     }
 
     .btn-primary:hover:not(:disabled) {
       background: var(--accent-hover);
       border-color: var(--accent-hover);
+      color: var(--on-accent);
     }
 
     .btn-primary:active:not(:disabled) {
       background: var(--accent-active);
       border-color: var(--accent-active);
+      color: var(--on-accent);
     }
 
-    .btn-subtle {
-      border-color: var(--border);
-      color: var(--ink-secondary);
+    .btn-primary:disabled {
+      opacity: 0.42;
     }
 
-    .btn-subtle:hover:not(:disabled) {
-      color: var(--ink);
-    }
-
-    .btn-danger:hover:not(:disabled) {
-      background: var(--danger-soft);
-      border-color: var(--danger-border);
-      color: var(--danger);
-    }
-
-    .btn-icon {
-      padding: 5px 7px;
-      min-width: 32px;
-    }
-
-    /* Checkbox pills (#transparent, #fill) */
-    .check-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 34px;
-      padding: 4px 10px 4px 8px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--bg-surface);
-      color: var(--ink-secondary);
-      font-size: 0.78rem;
-      font-weight: 600;
-      line-height: 1;
+    /* Compact history button label hidden on narrow viewports (accessible name retained) */
+    .history-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
       white-space: nowrap;
-      cursor: pointer;
-      user-select: none;
-      touch-action: manipulation;
-      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+      border: 0;
     }
 
-    .check-pill:hover {
-      border-color: var(--accent);
-      background: var(--bg-control-hover);
-      color: var(--ink);
+    .history-group .btn-history {
+      min-width: 28px;
+      min-height: 28px;
+      padding: 4px;
     }
 
-    .check-pill:has(input:checked) {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent-ink);
-    }
-
-    .check-pill:has(input:focus-visible) {
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
-    }
-
-    .check-pill input[type="checkbox"] {
-      width: 15px;
-      height: 15px;
-      margin: 0;
-      accent-color: var(--accent);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .check-pill input[type="checkbox"]:focus-visible {
-      outline: none;
-    }
-
-    /* Studio Toolbar: 4 Brushes + Eraser/Text + Shapes + History */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: stretch;
-      justify-content: space-between;
-      gap: 6px;
-      min-width: 0;
-    }
-
+    /* =====================================================================
+       Tool Rail (2 compact rows on narrow; docked vertical left rail on desktop)
+       ===================================================================== */
     .tool-rail {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: stretch;
-      gap: 6px;
+      grid-area: rail;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+      padding: 4px 6px;
       min-width: 0;
-      flex: 1 1 auto;
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--hairline);
     }
 
     .tool-group {
-      display: flex;
-      align-items: stretch;
-      gap: 3px;
-      min-width: 0;
-      padding: 3px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 11px;
+      display: contents;
     }
 
-    .history-group {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    /* Tool buttons */
     .btn-tool {
       position: relative;
       display: inline-flex;
@@ -414,142 +438,145 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      min-height: 44px;
-      padding: 5px 8px;
-      border: 1px solid transparent;
-      border-radius: 8px;
+      width: 100%;
+      min-width: 0;
+      min-height: 35px;
+      padding: 5px 2px 4px;
+      border: 0;
+      border-radius: 5px;
       background: transparent;
       color: var(--ink-secondary);
-      font-size: 0.74rem;
-      font-weight: 560;
-      line-height: 1;
+      font-size: 0.7rem;
+      font-weight: 540;
+      line-height: 1.05;
     }
 
     .btn-tool:hover:not(:disabled):not([aria-pressed="true"]) {
-      background: var(--bg-control-hover);
-      border-color: var(--border);
+      background: var(--bg-hover);
       color: var(--ink);
     }
 
     .btn-tool[aria-pressed="true"] {
       background: var(--accent-soft);
-      border: 2px solid var(--accent);
-      padding: 4px 7px;
       color: var(--accent-ink);
-      font-weight: 700;
-      box-shadow: var(--shadow-active);
+      font-weight: 680;
     }
 
-    /* Non-color active indicator bar on top edge */
+    /* Non-color active edge indicator (top edge on narrow strip so brush sample stays unobstructed) */
     .btn-tool[aria-pressed="true"]::before {
       content: "";
       position: absolute;
-      top: 2px;
       left: 50%;
-      width: 14px;
+      top: 0;
+      width: 18px;
       height: 2px;
-      border-radius: 999px;
-      background: currentColor;
+      border-radius: 0 0 2px 2px;
+      background: var(--accent);
       transform: translateX(-50%);
     }
 
-    .btn-brush {
-      min-width: 60px;
-      padding: 7px 8px 5px;
-      gap: 4px;
-    }
-
-    .btn-brush[aria-pressed="true"] {
-      padding: 6px 7px 4px;
+    .btn-tool:focus-visible {
+      outline-offset: -2px;
     }
 
     .brush-head {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       min-width: 0;
     }
 
     .brush-head .icon {
+      display: none;
+      width: 12px;
+      height: 12px;
+    }
+
+    .btn-compact-tool {
+      flex-direction: row;
+      min-height: 29px;
+      padding: 4px 2px;
+      gap: 3px;
+    }
+
+    .btn-compact-tool .icon {
+      width: 12px;
+      height: 12px;
+    }
+
+    /* Keep Eraser matched to Row 1 height alongside the 4 brushes on narrow */
+    #eraser {
+      flex-direction: column;
+      min-height: 35px;
+      gap: 2px;
+      padding: 4px 2px 5px;
+    }
+
+    #eraser .icon {
       width: 13px;
       height: 13px;
     }
 
-    /* Pure-CSS material texture previews for the 4 brushes (CSP-safe, no data URLs) */
+    /* Pure-CSS tactile material stroke previews for the 4 brushes (CSP-safe) */
     .brush-sample {
       display: block;
       position: relative;
-      width: 38px;
-      height: 7px;
+      width: 28px;
+      height: 5px;
       flex-shrink: 0;
     }
 
-    /* 1. Pen: crisp, dense, razor-smooth ink stroke */
+    /* 1. Pen: crisp, dense ink stroke */
     .brush-sample--pen::after {
-      content: "";
-      position: absolute;
-      left: 2px;
-      right: 2px;
-      top: 50%;
-      height: 2.5px;
-      border-radius: 999px;
-      background: currentColor;
-      transform: translateY(-50%);
-    }
-
-    /* 2. Pencil: dry graphite grain with paper tooth texture */
-    .brush-sample--pencil::after {
       content: "";
       position: absolute;
       left: 1px;
       right: 1px;
       top: 50%;
-      height: 3.5px;
-      border-radius: 2px;
+      height: 2px;
+      border-radius: 999px;
+      background: currentColor;
+      transform: translateY(-50%);
+    }
+
+    /* 2. Pencil: dry graphite grain */
+    .brush-sample--pencil::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 3px;
+      border-radius: 1.5px;
       transform: translateY(-50%);
       opacity: 0.85;
       background-image:
-        repeating-linear-gradient(
-          90deg,
-          currentColor 0 1.5px,
-          transparent 1.5px 2.7px
-        ),
-        repeating-linear-gradient(
-          135deg,
-          currentColor 0 1px,
-          transparent 1px 2.4px
-        ),
-        linear-gradient(
-          90deg,
-          transparent 0%,
-          currentColor 16%,
-          currentColor 84%,
-          transparent 100%
-        );
-      background-size: 100% 100%;
+        repeating-linear-gradient(90deg, currentColor 0 1.4px, transparent 1.4px 2.6px),
+        repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 2.3px),
+        linear-gradient(90deg, transparent 0%, currentColor 15%, currentColor 85%, transparent 100%);
     }
 
-    /* 3. Marker: bold angled chisel-tip band with translucent double-pass overlap */
+    /* 3. Marker: flat angled chisel stroke with layered overlap */
     .brush-sample--marker::after {
       content: "";
       position: absolute;
-      left: 3px;
-      right: 3px;
-      top: 0.5px;
-      bottom: 0.5px;
-      border-radius: 1.5px;
+      left: 2px;
+      right: 2px;
+      top: 0;
+      bottom: 0;
+      border-radius: 1px;
       transform: skewX(-24deg);
       background: linear-gradient(
         90deg,
-        color-mix(in srgb, currentColor 52%, transparent) 0%,
-        color-mix(in srgb, currentColor 64%, transparent) 58%,
-        color-mix(in srgb, currentColor 90%, transparent) 58%,
-        color-mix(in srgb, currentColor 82%, transparent) 100%
+        color-mix(in srgb, currentColor 48%, transparent) 0%,
+        color-mix(in srgb, currentColor 60%, transparent) 58%,
+        color-mix(in srgb, currentColor 88%, transparent) 58%,
+        color-mix(in srgb, currentColor 78%, transparent) 100%
       );
     }
 
-    /* 4. Watercolor: feathered organic wet wash with pigment-edge bloom */
+    /* 4. Watercolor: soft wet wash with delicate pigment edge */
     .brush-sample--watercolor::before,
     .brush-sample--watercolor::after {
       content: "";
@@ -561,61 +588,45 @@
     .brush-sample--watercolor::before {
       background:
         radial-gradient(ellipse 38% 90% at 24% 55%, color-mix(in srgb, currentColor 42%, transparent), transparent 85%),
-        radial-gradient(ellipse 46% 95% at 54% 48%, color-mix(in srgb, currentColor 30%, transparent), transparent 85%),
-        radial-gradient(ellipse 40% 85% at 78% 52%, color-mix(in srgb, currentColor 46%, transparent), transparent 82%);
+        radial-gradient(ellipse 46% 95% at 54% 48%, color-mix(in srgb, currentColor 28%, transparent), transparent 85%),
+        radial-gradient(ellipse 40% 85% at 78% 52%, color-mix(in srgb, currentColor 44%, transparent), transparent 82%);
     }
 
     .brush-sample--watercolor::after {
-      inset: 1px 2px;
+      inset: 0.5px 1px;
       background: linear-gradient(
         90deg,
         transparent 0%,
-        color-mix(in srgb, currentColor 22%, transparent) 15%,
-        color-mix(in srgb, currentColor 36%, transparent) 50%,
-        color-mix(in srgb, currentColor 26%, transparent) 85%,
+        color-mix(in srgb, currentColor 20%, transparent) 16%,
+        color-mix(in srgb, currentColor 34%, transparent) 50%,
+        color-mix(in srgb, currentColor 24%, transparent) 84%,
         transparent 100%
       );
-      border-top: 1px solid color-mix(in srgb, currentColor 44%, transparent);
-      border-bottom: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+      border-top: 1px solid color-mix(in srgb, currentColor 42%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, currentColor 36%, transparent);
     }
 
-    .btn-compact-tool {
-      min-width: 48px;
-      padding: 7px 6px 5px;
-      gap: 4px;
+    /* =====================================================================
+       Center Canvas Stage + Contextual Tool Strip
+       ===================================================================== */
+    .stage-column {
+      grid-area: stage;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-stage);
     }
 
-    .btn-compact-tool[aria-pressed="true"] {
-      padding: 6px 5px 4px;
-    }
-
-    .btn-compact-tool .icon {
-      width: 15px;
-      height: 15px;
-    }
-
-    .btn-history {
-      min-height: 44px;
-      padding: 5px 9px;
-      border-color: var(--border);
-      color: var(--ink-secondary);
-    }
-
-    .btn-history:hover:not(:disabled) {
-      color: var(--ink);
-    }
-
-    /* Contextual tool options strip (#fill-options, #text-options) */
     .context-options {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px 12px;
+      gap: 6px 10px;
       min-width: 0;
-      padding: 7px 10px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      padding: 6px 10px;
+      background: var(--bg-subbar);
+      border-bottom: 1px solid var(--hairline);
     }
 
     .context-options:not(:has(> :not([hidden]))) {
@@ -631,79 +642,73 @@
 
     .context-hint {
       color: var(--ink-muted);
-      font-size: 0.75rem;
+      font-size: 0.73rem;
     }
 
     .text-options {
-      flex: 1 1 280px;
-      align-items: flex-start;
+      flex: 1 1 220px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
     }
 
     .text-options-label {
-      padding-top: 6px;
       color: var(--ink-secondary);
-      font-size: 0.78rem;
-      font-weight: 650;
+      font-size: 0.74rem;
+      font-weight: 600;
       white-space: nowrap;
     }
 
     #text-value {
-      flex: 1 1 200px;
       width: 100%;
       min-width: 0;
-      min-height: 36px;
-      max-height: 84px;
-      padding: 6px 9px;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      background: var(--bg-control);
+      min-height: 34px;
+      max-height: 82px;
+      padding: 5px 8px;
+      border: 1px solid var(--line-control);
+      border-radius: 5px;
+      background: var(--bg-chrome);
       color: var(--ink);
-      font-size: 0.8125rem;
+      font-size: 0.8rem;
       line-height: 1.35;
       resize: vertical;
+    }
+
+    #text-value:focus {
+      border-color: var(--accent);
     }
 
     #text-value::placeholder {
       color: var(--ink-muted);
     }
 
-    /* Main Workspace: Canvas + Side Layers Dock on Desktop */
-    .workspace {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
-      min-width: 0;
-      align-items: stretch;
-    }
-
-    /* Canvas stage: drafting mat surrounding a 4:3 paper */
+    /* Drafting mat surrounding pure white 4:3 paper */
     .board-stage {
+      flex: 1 1 auto;
       display: grid;
       place-items: center;
       min-width: 0;
-      padding: 9px;
-      background: var(--bg-stage);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      min-height: 0;
+      padding: 6px;
     }
 
     .board-frame {
       position: relative;
-      width: min(100%, calc(var(--canvas-max-h) * 4 / 3));
+      width: 100%;
       max-width: 100%;
       min-width: 0;
       padding: 0;
-      background-color: #ffffff;
-      border: 1px solid var(--paper-border);
-      border-radius: 4px;
+      background-color: var(--bg-paper);
+      border: 1px solid var(--paper-edge);
+      border-radius: 2px;
       box-shadow: var(--shadow-paper);
       line-height: 0;
-      transition: border-color 120ms ease, box-shadow 120ms ease;
+      transition: box-shadow 120ms ease, border-color 120ms ease;
     }
 
-    /* Pure-CSS transparency checkerboard when exporting with transparent background */
+    /* Neutral transparency checkerboard when exporting transparent PNG */
     .board-app:has(#transparent:checked) .board-frame,
-    .board-frame[data-transparent="true"] {
+    .board-frame:has(#board[data-transparent="true"]) {
       background-color: var(--checker-a);
       background-image:
         linear-gradient(45deg, var(--checker-b) 25%, transparent 25%),
@@ -729,7 +734,7 @@
       padding: 0;
       margin: 0;
       background: transparent;
-      border-radius: 3px;
+      border-radius: 1px;
       touch-action: none;
       cursor: crosshair;
       user-select: none;
@@ -751,9 +756,9 @@
       z-index: 2;
       width: 16px;
       height: 16px;
-      border: 2px solid #0f172a;
+      border: 2px solid #1e1b18;
       border-radius: 50%;
-      box-shadow: 0 0 0 1.5px #ffffff, inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 1px 4px rgba(15, 23, 42, 0.35);
+      box-shadow: 0 0 0 1.5px #ffffff, inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 1px 4px rgba(30, 27, 24, 0.32);
       pointer-events: none;
       transform: translate(-50%, -50%);
     }
@@ -766,19 +771,19 @@
       width: 4px;
       height: 4px;
       border-radius: 50%;
-      background: #0f6f8a;
+      background: #b84a27;
       box-shadow: 0 0 0 1px #ffffff;
       transform: translate(-50%, -50%);
     }
 
     .board-app:has(#eraser[aria-pressed="true"]) #board-cursor {
-      border-radius: 4px;
+      border-radius: 3px;
     }
 
     .board-app:has(#eraser[aria-pressed="true"]) #board-cursor::after {
       width: 3px;
       height: 3px;
-      background: #0f172a;
+      background: #1e1b18;
     }
 
     .board-app:has([data-tool="line"][aria-pressed="true"]) #board-cursor,
@@ -794,60 +799,492 @@
       width: 4px;
       height: 20px;
       border-radius: 2px;
-      background: #0f6f8a;
+      background: #b84a27;
       border: 1.5px solid #ffffff;
-      box-shadow: 0 0 0 1.5px #0f172a;
+      box-shadow: 0 0 0 1.5px #1e1b18;
     }
 
     .board-app:has([data-tool="text"][aria-pressed="true"]) #board-cursor::after {
       display: none;
     }
 
-    /* Layers Panel */
-    .layers-panel {
+    /* =====================================================================
+       Inspector Dock (Palette, Brush Controls + Transparent, Layers)
+       Flat edge-docked sections separated by 1px hairlines — zero nested cards
+       ===================================================================== */
+    .inspector {
+      grid-area: inspector;
       display: grid;
-      grid-template-rows: auto auto auto minmax(0, 1fr);
-      gap: 7px;
-      min-width: 0;
-      padding: 9px 10px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      grid-template-columns: minmax(0, 1fr);
       align-content: start;
+      min-width: 0;
+      background: var(--bg-chrome);
+      border-top: 1px solid var(--hairline);
     }
 
-    .panel-head {
+    .inspector-section {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+      padding: 10px;
+    }
+
+    .inspector-section + .inspector-section {
+      border-top: 1px solid var(--hairline);
+    }
+
+    .section-head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       min-width: 0;
     }
 
-    .panel-title {
-      font-size: 0.8125rem;
-      font-weight: 700;
-      color: var(--ink);
+    .section-label {
+      font-size: 0.74rem;
+      font-weight: 660;
+      color: var(--ink-secondary);
       line-height: 1.2;
+      white-space: nowrap;
     }
 
-    .panel-meta {
-      font-size: 0.72rem;
+    .section-meta {
+      font-size: 0.71rem;
       color: var(--ink-muted);
       white-space: nowrap;
+    }
+
+    /* ---- 32-Color Graded Studio Swatch Matrix ---- */
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(24px, 1fr));
+      gap: 4px;
+      min-width: 0;
+    }
+
+    /* Tonal separation: Row 1 (Core studio inks) vs Rows 2–4 (Light → Mid → Deep) */
+    .swatches .swatch:nth-child(n + 9):nth-child(-n + 16) {
+      margin-top: 3px;
+    }
+
+    .swatch {
+      appearance: none;
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      min-width: 24px;
+      min-height: 24px;
+      padding: 0;
+      border: 1px solid var(--swatch-ring);
+      border-radius: 4px;
+      background: var(--swatch, #1e1b18);
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 90ms ease, box-shadow 110ms ease;
+    }
+
+    /* Column order: Warm Neutral | Terracotta-Red | Amber-Orange | Ochre-Yellow | Pine-Green | Teal | Cobalt | Violet */
+    /* Row 1: Core Studio Inks (1st default #1e1b18, 2nd terracotta #b84a27) */
+    .swatch[data-color="#1e1b18"] { --swatch: #1e1b18; }
+    .swatch[data-color="#b84a27"] { --swatch: #b84a27; }
+    .swatch[data-color="#c96a1b"] { --swatch: #c96a1b; }
+    .swatch[data-color="#b58916"] { --swatch: #b58916; }
+    .swatch[data-color="#2d6e4e"] { --swatch: #2d6e4e; }
+    .swatch[data-color="#1c6e7d"] { --swatch: #1c6e7d; }
+    .swatch[data-color="#2c5296"] { --swatch: #2c5296; }
+    .swatch[data-color="#644596"] { --swatch: #644596; }
+
+    /* Row 2: Light / Wash Tints */
+    .swatch[data-color="#ffffff"] { --swatch: #ffffff; }
+    .swatch[data-color="#f4cfc4"] { --swatch: #f4cfc4; }
+    .swatch[data-color="#f7d8b5"] { --swatch: #f7d8b5; }
+    .swatch[data-color="#f5e5a6"] { --swatch: #f5e5a6; }
+    .swatch[data-color="#c2e3cf"] { --swatch: #c2e3cf; }
+    .swatch[data-color="#bfe2e8"] { --swatch: #bfe2e8; }
+    .swatch[data-color="#c6d8f5"] { --swatch: #c6d8f5; }
+    .swatch[data-color="#dcd0f2"] { --swatch: #dcd0f2; }
+
+    /* Row 3: Mid / Vibrant Pigments */
+    .swatch[data-color="#a8a299"] { --swatch: #a8a299; }
+    .swatch[data-color="#de5448"] { --swatch: #de5448; }
+    .swatch[data-color="#e6842c"] { --swatch: #e6842c; }
+    .swatch[data-color="#dfb024"] { --swatch: #dfb024; }
+    .swatch[data-color="#3ba16d"] { --swatch: #3ba16d; }
+    .swatch[data-color="#2999ad"] { --swatch: #2999ad; }
+    .swatch[data-color="#4278d6"] { --swatch: #4278d6; }
+    .swatch[data-color="#8b62db"] { --swatch: #8b62db; }
+
+    /* Row 4: Deep / Shadow Pigments */
+    .swatch[data-color="#5c564f"] { --swatch: #5c564f; }
+    .swatch[data-color="#7d251b"] { --swatch: #7d251b; }
+    .swatch[data-color="#7d3e12"] { --swatch: #7d3e12; }
+    .swatch[data-color="#664d0d"] { --swatch: #664d0d; }
+    .swatch[data-color="#194a33"] { --swatch: #194a33; }
+    .swatch[data-color="#114654"] { --swatch: #114654; }
+    .swatch[data-color="#1c346b"] { --swatch: #1c346b; }
+    .swatch[data-color="#442670"] { --swatch: #442670; }
+
+    .swatch:hover {
+      transform: scale(1.07);
+      z-index: 1;
+    }
+
+    .swatch[aria-pressed="true"] {
+      border-color: var(--bg-chrome);
+      box-shadow: 0 0 0 2px var(--accent);
+      z-index: 1;
+    }
+
+    .swatch[aria-pressed="true"]::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 0 1.5px rgba(30, 27, 24, 0.78);
+    }
+
+    .custom-color {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 26px;
+      padding: 2px 7px 2px 4px;
+      border: 1px solid var(--hairline);
+      border-radius: 5px;
+      background: var(--bg-well);
+      color: var(--ink-secondary);
+      font-size: 0.72rem;
+      font-weight: 580;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 110ms ease, background-color 110ms ease, color 110ms ease;
+    }
+
+    .custom-color:hover {
+      border-color: var(--line-strong);
+      background: var(--bg-hover);
+      color: var(--ink);
+    }
+
+    .custom-color:has(#color:focus-visible) {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .custom-color[data-active="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    /* Soften active ink highlight while erasing */
+    .board-app:has(#eraser[aria-pressed="true"]) .swatch[aria-pressed="true"] {
+      box-shadow: 0 0 0 1.5px var(--line-strong);
+    }
+
+    .board-app:has(#eraser[aria-pressed="true"]) .swatch[aria-pressed="true"]:hover {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .board-app:has(#eraser[aria-pressed="true"]) .custom-color[data-active="true"] {
+      border-color: var(--line-control);
+      background: var(--bg-well);
+      color: var(--ink-secondary);
+    }
+
+    #color {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      margin: 0;
+      border: 1px solid var(--swatch-ring);
+      border-radius: 3px;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    #color:focus-visible {
+      outline: none;
+    }
+
+    #color::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    #color::-webkit-color-swatch {
+      border: 0;
+      border-radius: 2px;
+    }
+
+    #color::-moz-color-swatch {
+      border: 0;
+      border-radius: 2px;
+    }
+
+    /* Recent colors seamlessly attached below palette (auto-hidden when empty) */
+    .recent-block {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      padding-top: 7px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .recent-block:has(#recent-colors:empty) {
+      display: none;
+    }
+
+    .recent-label {
+      color: var(--ink-muted);
+      font-size: 0.7rem;
+      font-weight: 560;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    #recent-colors {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    #recent-colors .swatch {
+      width: 24px;
+      height: 24px;
+      aspect-ratio: auto;
+      border-radius: 4px;
+    }
+
+    /* ---- Brush Parameters (Size, Opacity) & Transparent Canvas ---- */
+    .brush-params {
+      display: grid;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .slider-block {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 3px 8px;
+      min-width: 0;
+    }
+
+    .slider-label {
+      color: var(--ink-secondary);
+      font-size: 0.74rem;
+      font-weight: 580;
+    }
+
+    .slider-value {
+      text-align: right;
+      font-size: 0.74rem;
+      font-weight: 620;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .slider-wrap {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .size-dot {
+      border-radius: 50%;
+      background: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .size-dot-min {
+      width: 3.5px;
+      height: 3.5px;
+    }
+
+    .size-dot-max {
+      width: 9px;
+      height: 9px;
+    }
+
+    .opacity-chip {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      border: 1px solid var(--line-strong);
+      flex-shrink: 0;
+    }
+
+    .opacity-chip-low {
+      background: color-mix(in srgb, var(--ink) 16%, transparent);
+    }
+
+    .opacity-chip-high {
+      background: var(--ink-secondary);
+    }
+
+    /* Precision slim studio range sliders */
+    .range-input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      min-width: 0;
+      height: 24px;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .range-input::-webkit-slider-runnable-track {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--track-bg);
+    }
+
+    .range-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      margin-top: -5px;
+      border-radius: 50%;
+      background: var(--bg-paper);
+      border: 2px solid var(--accent);
+      box-shadow: var(--shadow-thumb);
+      transition: transform 100ms ease;
+    }
+
+    .range-input:hover::-webkit-slider-thumb {
+      transform: scale(1.12);
+    }
+
+    .range-input::-moz-range-track {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--track-bg);
+    }
+
+    .range-input::-moz-range-progress {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .range-input::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--bg-paper);
+      border: 2px solid var(--accent);
+      box-shadow: var(--shadow-thumb);
+      transition: transform 100ms ease;
+    }
+
+    .range-input:hover::-moz-range-thumb {
+      transform: scale(1.12);
+    }
+
+    /* Clean checkbox controls (#transparent, #fill) */
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 28px;
+      padding: 2px 6px 2px 2px;
+      border-radius: 5px;
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      font-weight: 560;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      transition: background-color 110ms ease, color 110ms ease;
+    }
+
+    .check-row:hover {
+      background: var(--bg-hover);
+      color: var(--ink);
+    }
+
+    .check-row:has(input:checked) {
+      color: var(--ink);
+    }
+
+    .check-row:has(input:focus-visible) {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-row input[type="checkbox"]:focus-visible {
+      outline: none;
+    }
+
+    .paper-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .paper-option-hint {
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* ---- Layers Section ---- */
+    .layers-section {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+      align-content: start;
     }
 
     .layer-toolbar {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto auto auto;
-      gap: 4px;
+      gap: 3px;
       min-width: 0;
     }
 
     .layer-toolbar .btn {
-      min-height: 30px;
-      font-size: 0.75rem;
-      padding: 4px 7px;
+      min-height: 28px;
+      font-size: 0.73rem;
+      padding: 3px 7px;
+    }
+
+    .layer-toolbar .btn-ghost-icon {
+      padding: 3px;
+      min-width: 28px;
     }
 
     .layer-rename {
@@ -859,23 +1296,33 @@
     }
 
     .layer-rename-label {
-      color: var(--ink-secondary);
-      font-size: 0.74rem;
-      font-weight: 600;
+      color: var(--ink-muted);
+      font-size: 0.72rem;
+      font-weight: 560;
       white-space: nowrap;
     }
 
     #layer-name {
       width: 100%;
       min-width: 0;
-      min-height: 30px;
-      padding: 4px 8px;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      background: var(--bg-control);
+      min-height: 28px;
+      padding: 3px 7px;
+      border: 1px solid var(--line-control);
+      border-radius: 5px;
+      background: var(--bg-subbar);
       color: var(--ink);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       line-height: 1.2;
+      transition: border-color 110ms ease, background-color 110ms ease;
+    }
+
+    #layer-name:hover:not(:disabled) {
+      border-color: var(--line-strong);
+    }
+
+    #layer-name:focus {
+      border-color: var(--accent);
+      background: var(--bg-chrome);
     }
 
     #layer-name::placeholder {
@@ -884,33 +1331,46 @@
 
     .layer-list {
       display: grid;
-      gap: 4px;
+      gap: 2px;
       min-width: 0;
       align-content: start;
     }
 
     .layer-item {
+      position: relative;
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: stretch;
-      gap: 4px;
+      gap: 2px;
       min-width: 0;
-      padding: 2px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--bg-control);
-      transition: border-color 120ms ease, background-color 120ms ease, opacity 120ms ease;
+      padding: 1px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      transition: background-color 110ms ease, border-color 110ms ease;
+    }
+
+    .layer-item:hover {
+      background: var(--bg-hover);
     }
 
     .layer-item:has([data-action="select"][aria-pressed="true"]) {
-      border-color: var(--accent);
       background: var(--accent-soft);
-      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .layer-item:has([data-action="select"][aria-pressed="true"])::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 5px;
+      bottom: 5px;
+      width: 2.5px;
+      border-radius: 1.5px;
+      background: var(--accent);
     }
 
     .layer-item:has([data-action="visibility"][aria-pressed="false"]) {
-      border-style: dashed;
-      background: var(--bg-surface);
+      background: var(--bg-subbar);
     }
 
     .layer-item:has([data-action="visibility"][aria-pressed="false"]) .layer-label {
@@ -924,52 +1384,44 @@
       display: inline-flex;
       align-items: center;
       min-width: 0;
-      min-height: 30px;
+      min-height: 28px;
       border: 0;
-      border-radius: 7px;
+      border-radius: 4px;
       background: transparent;
       color: var(--ink);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       line-height: 1.2;
       cursor: pointer;
       user-select: none;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
-      transition: background-color 120ms ease, color 120ms ease;
+      transition: background-color 110ms ease, color 110ms ease;
     }
 
     .layer-select {
       gap: 6px;
-      padding: 4px 7px;
+      padding: 3px 6px 3px 8px;
       text-align: left;
-      font-weight: 560;
-    }
-
-    .layer-select:hover {
-      background: var(--bg-control-hover);
+      font-weight: 520;
     }
 
     .layer-select[aria-pressed="true"] {
       color: var(--accent-ink);
-      font-weight: 700;
-    }
-
-    .layer-select[aria-pressed="true"]:hover {
-      background: transparent;
+      font-weight: 660;
     }
 
     .layer-indicator {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      border: 1.5px solid var(--border-strong);
+      border: 1.5px solid var(--line-strong);
       background: transparent;
       flex-shrink: 0;
     }
 
     .layer-select[aria-pressed="true"] .layer-indicator {
-      border-color: currentColor;
-      background: currentColor;
+      border-color: var(--accent);
+      background: var(--accent);
     }
 
     .layer-label {
@@ -981,22 +1433,22 @@
 
     .layer-vis {
       gap: 4px;
-      padding: 4px 7px;
-      color: var(--ink-secondary);
-      font-size: 0.72rem;
-      font-weight: 600;
+      padding: 3px 6px;
+      color: var(--ink-muted);
+      font-size: 0.71rem;
+      font-weight: 560;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
     .layer-vis:hover {
-      background: var(--bg-control-hover);
+      background: var(--bg-active);
       color: var(--ink);
     }
 
     .layer-vis .icon {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       flex-shrink: 0;
     }
 
@@ -1016,360 +1468,36 @@
       display: block;
     }
 
-    /* Palette & Brush Controls Tray */
-    .controls-tray {
-      display: grid;
-      grid-template-columns: minmax(0, auto) minmax(180px, 1fr);
-      align-items: start;
-      gap: 8px 16px;
-      min-width: 0;
-      padding: 8px 11px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-
-    .palette-section {
-      display: grid;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .palette-head {
+    /* =====================================================================
+       Quiet Bottom Bar: Keyboard Help + Live Status (zero canvas intrusion)
+       ===================================================================== */
+    .board-footer {
+      grid-area: footer;
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px 10px;
+      gap: 4px 12px;
       min-width: 0;
-    }
-
-    .control-label {
-      color: var(--ink-secondary);
-      font-size: 0.78rem;
-      font-weight: 680;
-      white-space: nowrap;
-    }
-
-    .palette-tools {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    /* 32-color curated swatch matrix: 8 columns x 4 rows */
-    .swatches {
-      display: grid;
-      grid-template-columns: repeat(8, 26px);
-      gap: 4px;
-      min-width: 0;
-    }
-
-    /* Subtle tonal separation between Row 1 (Core Inks) and Rows 2-4 (Light -> Deep) */
-    .swatches .swatch:nth-child(n + 9):nth-child(-n + 16) {
-      margin-top: 3px;
-    }
-
-    .swatch {
-      appearance: none;
-      position: relative;
-      display: inline-grid;
-      place-items: center;
-      width: 26px;
-      height: 26px;
-      min-width: 24px;
-      min-height: 24px;
-      padding: 0;
-      border: 1.5px solid var(--swatch-ring);
-      border-radius: 7px;
-      background: var(--swatch, #182026);
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform 100ms ease, box-shadow 120ms ease, border-color 120ms ease;
-    }
-
-    /* Row 1: Core studio inks (1st default #182026, 2nd dark #0f6f8a for automation) */
-    .swatch[data-color="#182026"] { --swatch: #182026; }
-    .swatch[data-color="#0f6f8a"] { --swatch: #0f6f8a; }
-    .swatch[data-color="#c23630"] { --swatch: #c23630; }
-    .swatch[data-color="#b55d14"] { --swatch: #b55d14; }
-    .swatch[data-color="#9e7509"] { --swatch: #9e7509; }
-    .swatch[data-color="#1c754d"] { --swatch: #1c754d; }
-    .swatch[data-color="#2952a3"] { --swatch: #2952a3; }
-    .swatch[data-color="#5e42a6"] { --swatch: #5e42a6; }
-
-    /* Row 2: Light / pastel tones */
-    .swatch[data-color="#ffffff"] { --swatch: #ffffff; }
-    .swatch[data-color="#bce6ed"] { --swatch: #bce6ed; }
-    .swatch[data-color="#f9c6c8"] { --swatch: #f9c6c8; }
-    .swatch[data-color="#fcd8b6"] { --swatch: #fcd8b6; }
-    .swatch[data-color="#fae8a5"] { --swatch: #fae8a5; }
-    .swatch[data-color="#bfe8cf"] { --swatch: #bfe8cf; }
-    .swatch[data-color="#c4d9fa"] { --swatch: #c4d9fa; }
-    .swatch[data-color="#decbf7"] { --swatch: #decbf7; }
-
-    /* Row 3: Mid / vibrant tones */
-    .swatch[data-color="#aebbc6"] { --swatch: #aebbc6; }
-    .swatch[data-color="#1fa0b8"] { --swatch: #1fa0b8; }
-    .swatch[data-color="#e6555a"] { --swatch: #e6555a; }
-    .swatch[data-color="#eb8328"] { --swatch: #eb8328; }
-    .swatch[data-color="#e3ad1b"] { --swatch: #e3ad1b; }
-    .swatch[data-color="#30a66c"] { --swatch: #30a66c; }
-    .swatch[data-color="#3c78e0"] { --swatch: #3c78e0; }
-    .swatch[data-color="#8d5ee8"] { --swatch: #8d5ee8; }
-
-    /* Row 4: Deep / dark tones */
-    .swatch[data-color="#566673"] { --swatch: #566673; }
-    .swatch[data-color="#0b485c"] { --swatch: #0b485c; }
-    .swatch[data-color="#7d1d24"] { --swatch: #7d1d24; }
-    .swatch[data-color="#7a3610"] { --swatch: #7a3610; }
-    .swatch[data-color="#5e4708"] { --swatch: #5e4708; }
-    .swatch[data-color="#134d34"] { --swatch: #134d34; }
-    .swatch[data-color="#1b3470"] { --swatch: #1b3470; }
-    .swatch[data-color="#432475"] { --swatch: #432475; }
-
-    .swatch:hover {
-      transform: scale(1.08);
-      z-index: 1;
-    }
-
-    /* Dual-contrast active indicator works on EVERY swatch (including dynamic #recent-colors) */
-    .swatch[aria-pressed="true"] {
-      border-color: var(--bg-surface);
-      box-shadow: 0 0 0 2px var(--accent);
-      z-index: 1;
-    }
-
-    .swatch[aria-pressed="true"]::after {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 0 0 1.5px rgba(15, 23, 42, 0.78);
-    }
-
-    .custom-color {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      min-height: 28px;
-      padding: 2px 8px 2px 4px;
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      background: var(--bg-control);
-      color: var(--ink-secondary);
-      font-size: 0.74rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      user-select: none;
-      transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
-    }
-
-    .custom-color:hover {
-      border-color: var(--accent);
-      background: var(--bg-control-hover);
-      color: var(--ink);
-    }
-
-    .custom-color:has(#color:focus-visible) {
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
-    }
-
-    .custom-color[data-active="true"] {
-      border-color: var(--accent);
-      box-shadow: inset 0 0 0 1px var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent-ink);
-    }
-
-    /* While erasing, soften active color highlight without losing clarity */
-    .board-app:has(#eraser[aria-pressed="true"]) .swatch[aria-pressed="true"] {
-      box-shadow: 0 0 0 1.5px var(--border-strong);
-    }
-
-    .board-app:has(#eraser[aria-pressed="true"]) .swatch[aria-pressed="true"]:hover {
-      box-shadow: 0 0 0 2px var(--accent);
-    }
-
-    .board-app:has(#eraser[aria-pressed="true"]) .custom-color[data-active="true"] {
-      border-color: var(--border-strong);
-      box-shadow: none;
-      background: var(--bg-control);
-      color: var(--ink-secondary);
-    }
-
-    #color {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 19px;
-      height: 19px;
-      padding: 0;
-      margin: 0;
-      border: 1.5px solid var(--swatch-ring);
-      border-radius: 50%;
-      background: transparent;
-      cursor: pointer;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-
-    #color:focus-visible {
-      outline: none;
-    }
-
-    #color::-webkit-color-swatch-wrapper {
-      padding: 0;
-    }
-
-    #color::-webkit-color-swatch {
-      border: 0;
-      border-radius: 50%;
-    }
-
-    #color::-moz-color-swatch {
-      border: 0;
-      border-radius: 50%;
-    }
-
-    /* Recent colors row (auto-hides until JS populates button.swatch items) */
-    .recent-block {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      padding-top: 6px;
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .recent-block:has(#recent-colors:empty) {
-      display: none;
-    }
-
-    .recent-label {
-      color: var(--ink-muted);
-      font-size: 0.72rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    #recent-colors {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    #recent-colors .swatch {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-    }
-
-    /* Brush sliders: Size & Opacity */
-    .sliders-section {
-      display: grid;
-      gap: 10px;
-      min-width: 0;
-      padding-left: 14px;
-      border-left: 1px solid var(--border);
-      align-content: center;
-      align-self: stretch;
-    }
-
-    .slider-block {
-      display: grid;
-      grid-template-columns: 4.5em minmax(0, 1fr) 3.4em;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .slider-wrap {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-    }
-
-    .size-dot {
-      border-radius: 50%;
-      background: var(--ink-muted);
-      flex-shrink: 0;
-    }
-
-    .size-dot-min {
-      width: 4px;
-      height: 4px;
-    }
-
-    .size-dot-max {
-      width: 11px;
-      height: 11px;
-    }
-
-    .opacity-chip {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      border: 1px solid var(--border-strong);
-      flex-shrink: 0;
-    }
-
-    .opacity-chip-low {
-      background: color-mix(in srgb, var(--ink) 18%, transparent);
-    }
-
-    .opacity-chip-high {
-      background: var(--ink-secondary);
-    }
-
-    .range-input {
-      width: 100%;
-      min-width: 0;
-      min-height: 28px;
-      margin: 0;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .slider-value {
-      text-align: right;
-      font-size: 0.78rem;
-      font-weight: 650;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-      white-space: nowrap;
-    }
-
-    /* Footer: status & keyboard help */
-    .board-footer {
-      position: relative;
-      display: grid;
-      gap: 8px;
-      min-width: 0;
+      padding: 2px 10px;
+      background: var(--bg-subbar);
+      border-top: 1px solid var(--hairline);
     }
 
     .status {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       min-width: 0;
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--bg-surface);
+      padding: 3px 8px;
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      background: var(--bg-chrome);
       color: var(--ink-secondary);
-      font-size: 0.8125rem;
-      font-weight: 550;
-      line-height: 1.4;
+      font-size: 0.74rem;
+      font-weight: 540;
+      line-height: 1.35;
       overflow-wrap: anywhere;
     }
 
@@ -1385,9 +1513,8 @@
 
     .status::before {
       content: "";
-      width: 7px;
-      height: 7px;
-      margin-top: 0.36em;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--ink-muted);
       flex-shrink: 0;
@@ -1400,13 +1527,13 @@
     }
 
     .status[data-state="success"]::before {
-      width: 6px;
-      height: 10px;
-      margin-top: 0.2em;
+      width: 5px;
+      height: 8px;
+      margin-top: -2px;
       border-radius: 0;
       background: transparent;
-      border-right: 2px solid currentColor;
-      border-bottom: 2px solid currentColor;
+      border-right: 1.75px solid currentColor;
+      border-bottom: 1.75px solid currentColor;
       transform: rotate(42deg);
     }
 
@@ -1417,9 +1544,8 @@
     }
 
     .status[data-state="error"]::before {
-      width: 8px;
-      height: 8px;
-      margin-top: 0.34em;
+      width: 7px;
+      height: 7px;
       border-radius: 1px;
       background: currentColor;
       transform: rotate(45deg);
@@ -1432,35 +1558,32 @@
     }
 
     .status[data-state="notice"]::before {
-      width: 8px;
-      height: 8px;
-      margin-top: 0.34em;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: transparent;
-      border: 2px solid currentColor;
+      border: 1.75px solid currentColor;
     }
 
-    /* Collapsible keyboard help */
     .help-panel {
       min-width: 0;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg-surface);
+      flex: 1 1 auto;
     }
 
     .help-toggle {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
-      min-height: 32px;
-      padding: 5px 10px;
-      color: var(--ink-secondary);
-      font-size: 0.78rem;
-      font-weight: 600;
+      gap: 5px;
+      min-height: 26px;
+      padding: 2px 4px;
+      color: var(--ink-muted);
+      font-size: 0.72rem;
+      font-weight: 540;
       list-style: none;
       cursor: pointer;
       user-select: none;
-      border-radius: 9px;
+      border-radius: 4px;
+      transition: color 110ms ease;
     }
 
     .help-toggle::-webkit-details-marker {
@@ -1471,18 +1594,15 @@
       color: var(--ink);
     }
 
-    .help-toggle .icon {
-      width: 14px;
-      height: 14px;
+    .help-toggle .icon,
+    .help-toggle .chevron {
+      width: 13px;
+      height: 13px;
       flex-shrink: 0;
     }
 
     .help-toggle .chevron {
-      width: 14px;
-      height: 14px;
-      margin-left: auto;
-      flex-shrink: 0;
-      transition: transform 140ms ease;
+      transition: transform 130ms ease;
     }
 
     .help-panel[open] .help-toggle .chevron {
@@ -1491,22 +1611,22 @@
 
     .help-body {
       display: grid;
-      gap: 8px;
-      padding: 0 10px 10px;
-      border-top: 1px solid var(--border);
+      gap: 6px;
+      padding: 6px 2px 8px;
+      margin-top: 2px;
+      border-top: 1px solid var(--hairline);
       color: var(--ink-secondary);
-      font-size: 0.76rem;
+      font-size: 0.73rem;
     }
 
     .help-lead {
-      padding-top: 8px;
       color: var(--ink-muted);
     }
 
     .shortcut-list {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px 12px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px 14px;
       min-width: 0;
     }
 
@@ -1524,7 +1644,7 @@
       align-items: center;
       gap: 3px;
       color: var(--ink);
-      font-weight: 600;
+      font-weight: 580;
     }
 
     .shortcut-item dd {
@@ -1533,44 +1653,366 @@
 
     kbd {
       display: inline-block;
-      padding: 1px 5px;
-      border: 1px solid var(--border-strong);
-      border-bottom-width: 2px;
-      border-radius: 5px;
-      background: var(--bg-control);
+      padding: 1px 4px;
+      border: 1px solid var(--line-control);
+      border-radius: 3px;
+      background: var(--bg-chrome);
       color: var(--ink);
       font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 600;
+      font-size: 0.68rem;
+      font-weight: 580;
       line-height: 1.3;
     }
 
-    /* Desktop wide workspace: Canvas left + Layers dock right beside canvas, Palette full-width below */
-    @container (min-width: 720px) {
-      .workspace {
-        grid-template-columns: minmax(0, 1fr) 224px;
-        grid-template-areas:
-          "stage layers"
-          "controls controls";
-        gap: 9px 10px;
+    /* =====================================================================
+       Ultra-narrow refinement (<= 310px, e.g. 280x440 & 280x760 side panels)
+       ===================================================================== */
+    @media (max-width: 310px) {
+      .header-brand {
+        padding-left: 8px;
+      }
+
+      .export-action {
+        padding-right: 6px;
+      }
+
+      .btn-primary {
+        padding: 4px 8px;
+        font-size: 0.72rem;
+        gap: 4px;
+      }
+
+      .btn-primary .icon {
+        width: 12px;
+        height: 12px;
+      }
+
+      .file-actions .btn-file .icon {
+        display: none;
+      }
+
+      .tool-rail {
+        padding: 3px 4px;
+        gap: 1px;
+      }
+
+      .btn-tool {
+        font-size: 0.68rem;
+      }
+
+      .brush-sample {
+        width: 24px;
+      }
+
+      .inspector-section {
+        padding: 8px;
+      }
+
+      .swatches {
+        gap: 3px;
+      }
+    }
+
+    /* =====================================================================
+       Comfortable narrow width (360px–599px): pair sliders side by side
+       ===================================================================== */
+    @media (min-width: 360px) and (max-width: 599px) {
+      .brush-params {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 12px;
+      }
+
+      .paper-option {
+        grid-column: 1 / -1;
       }
 
       .board-stage {
-        grid-area: stage;
+        padding: 10px;
+      }
+    }
+
+    /* =====================================================================
+       Medium studio layout (600px–899px): single topbar + left rail + stage + 2-col inspector
+       ===================================================================== */
+    @media (min-width: 600px) {
+      .board-app {
+        grid-template-columns: 68px minmax(0, 1fr);
+        grid-template-rows: 42px minmax(0, 1fr) auto auto;
+        grid-template-areas:
+          "header    header"
+          "rail      stage"
+          "inspector inspector"
+          "footer    footer";
       }
 
-      .layers-panel {
-        grid-area: layers;
+      /* Single low-height topbar */
+      .board-header {
+        grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+        grid-template-areas: "brand files spacer history export";
+        height: 42px;
+        padding: 0 10px 0 12px;
+        gap: 6px;
       }
 
-      .controls-tray {
-        grid-area: controls;
-        grid-template-columns: minmax(0, auto) minmax(240px, 1fr);
+      .header-brand {
+        min-height: 0;
+        padding: 0 10px 0 0;
+        border-right: 1px solid var(--hairline);
+      }
+
+      .file-actions {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        background: transparent;
+        border-top: 0;
+      }
+
+      .file-actions .btn-file {
+        min-height: 28px;
+        padding: 4px 8px;
+        border-radius: 5px;
+        color: var(--ink-secondary);
+        font-size: 0.75rem;
+        font-weight: 540;
+      }
+
+      .file-actions .btn-file + input + .btn-file,
+      .file-actions .btn-file + .btn-file {
+        border-left: 0;
+      }
+
+      .file-actions .btn-file:focus-visible {
+        outline-offset: 2px;
+      }
+
+      .history-group {
+        padding: 0 8px 0 0;
+        border-right: 1px solid var(--hairline);
+      }
+
+      .export-action {
+        padding: 0;
+      }
+
+      /* Vertical left studio tool rail */
+      .tool-rail {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 8px 6px;
+        border-bottom: 0;
+        border-right: 1px solid var(--hairline);
+      }
+
+      .tool-group {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+      }
+
+      .tool-group + .tool-group {
+        padding-top: 6px;
+        margin-top: 2px;
+        border-top: 1px solid var(--hairline);
+      }
+
+      .btn-tool {
+        flex-direction: column;
+        min-height: 40px;
+        padding: 5px 3px;
+        gap: 3px;
+        font-size: 0.7rem;
+      }
+
+      .btn-brush {
+        min-height: 44px;
+        gap: 4px;
+      }
+
+      .brush-head .icon {
+        display: inline-block;
+      }
+
+      .brush-sample {
+        width: 34px;
+        height: 6px;
+      }
+
+      .btn-compact-tool,
+      #eraser {
+        flex-direction: column;
+        min-height: 38px;
+        padding: 5px 3px;
+        gap: 3px;
+      }
+
+      .btn-compact-tool .icon,
+      #eraser .icon {
+        width: 14px;
+        height: 14px;
+      }
+
+      /* Active indicator bar moves cleanly to left edge on vertical rail */
+      .btn-tool[aria-pressed="true"]::before {
+        left: 0;
+        top: 7px;
+        bottom: 7px;
+        width: 2.5px;
+        height: auto;
+        border-radius: 1.5px;
+        transform: none;
+      }
+
+      .text-options {
+        flex-direction: row;
+        align-items: center;
+      }
+
+      #text-value {
+        flex: 1 1 240px;
+        min-height: 30px;
+      }
+
+      .board-stage {
+        padding: 16px 20px;
+      }
+
+      .board-frame {
+        width: min(100%, calc(var(--stage-max-h) * 4 / 3), 1040px);
+      }
+
+      .inspector {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .inspector-section {
+        padding: 10px 12px;
+      }
+
+      .inspector-section:nth-child(2) {
+        border-top: 0;
+        border-left: 1px solid var(--hairline);
+      }
+
+      .inspector-section:nth-child(3) {
+        grid-column: 1 / -1;
+      }
+
+      .shortcut-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Show history text labels once topbar has ample room */
+    @media (min-width: 760px) {
+      .history-label {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0;
+        overflow: visible;
+        clip-path: none;
+      }
+
+      .history-group .btn-history {
+        min-width: 0;
+        padding: 4px 8px;
+      }
+    }
+
+    /* =====================================================================
+       Desktop Studio Workbench (>= 900px):
+       Single topbar | Left 72px rail | Large center canvas | Right 256px inspector
+       ===================================================================== */
+    @media (min-width: 900px) {
+      .board-app {
+        grid-template-columns: 72px minmax(0, 1fr) 256px;
+        grid-template-rows: 44px minmax(0, 1fr) auto;
+        grid-template-areas:
+          "header header header"
+          "rail   stage  inspector"
+          "footer footer footer";
+      }
+
+      .board-header {
+        height: 44px;
+        padding: 0 14px;
+        gap: 10px;
+      }
+
+      .header-brand {
+        padding-right: 12px;
+      }
+
+      .board-title {
+        font-size: 0.9rem;
+      }
+
+      .tool-rail {
+        padding: 10px 6px;
+      }
+
+      .board-stage {
+        padding: 20px 24px;
+      }
+
+      .inspector {
+        grid-template-columns: minmax(0, 1fr);
+        border-top: 0;
+        border-left: 1px solid var(--hairline);
+      }
+
+      .inspector-section {
+        padding: 11px 12px;
+      }
+
+      .inspector-section:nth-child(2) {
+        border-top: 1px solid var(--hairline);
+        border-left: 0;
+      }
+
+      .inspector-section:nth-child(3) {
+        grid-column: auto;
+      }
+
+      .swatches {
+        grid-template-columns: repeat(8, 25px);
+        justify-content: space-between;
+        gap: 4px;
+      }
+
+      .swatch {
+        width: 25px;
+        height: 25px;
+        aspect-ratio: auto;
+      }
+
+      .board-footer {
+        padding: 3px 14px;
+      }
+
+      .shortcut-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .board-app {
+        grid-template-columns: 74px minmax(0, 1fr) 268px;
+      }
+
+      .board-stage {
+        padding: 24px 32px;
+      }
+
+      .inspector-section {
+        padding: 12px 14px;
       }
 
       .swatches {
         grid-template-columns: repeat(8, 26px);
-        gap: 4px;
       }
 
       .swatch {
@@ -1579,274 +2021,44 @@
       }
     }
 
-    /* Medium containers: stack controls cleanly */
-    @container (max-width: 640px) {
-      .controls-tray {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 10px;
+    /* =====================================================================
+       Touch comfort (keeps 8-col palette aligned and 280x440 canvas visible)
+       ===================================================================== */
+    @media (pointer: coarse) {
+      .btn,
+      .check-row,
+      .help-toggle {
+        min-height: 34px;
       }
 
-      .sliders-section {
-        padding-left: 0;
-        padding-top: 9px;
-        border-left: 0;
-        border-top: 1px solid var(--border);
-        gap: 8px;
-      }
-
-      .shortcut-list {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    /* Compact / side-panel layout (280px–460px) */
-    @container (max-width: 480px) {
-      .board-header {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 6px;
-      }
-
-      .header-actions {
-        display: contents;
-      }
-
-      .export-group {
-        grid-row: 1;
-        grid-column: 2;
-        justify-content: flex-end;
-        gap: 4px;
-      }
-
-      .file-actions {
-        grid-row: 2;
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 4px;
-      }
-
-      .file-actions .btn {
-        min-height: 30px;
-        padding: 4px;
-        font-size: 0.73rem;
-        gap: 3px;
-      }
-
-      .toolbar {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 5px;
-      }
-
-      .tool-rail {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 4px;
-      }
-
-      .brush-group {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-
-      .shape-group {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-
-      .aux-group {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .aux-group .btn-compact-tool {
-        flex-direction: row;
+      .file-actions .btn-file {
         min-height: 32px;
-        padding: 4px 6px;
-        gap: 5px;
       }
 
-      .aux-group .btn-compact-tool[aria-pressed="true"] {
-        padding: 3px 5px;
-      }
-
-      .history-group {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-
-      .btn-brush {
-        min-width: 0;
-        min-height: 40px;
-        padding: 6px 3px 4px;
-      }
-
-      .btn-brush[aria-pressed="true"] {
-        padding: 5px 2px 3px;
-      }
-
-      .brush-head {
-        gap: 2px;
-      }
-
-      .brush-head .icon {
-        width: 12px;
-        height: 12px;
-      }
-
-      .brush-sample {
-        width: 34px;
+      .btn-tool {
+        min-height: 38px;
       }
 
       .btn-compact-tool {
-        min-width: 0;
-        min-height: 38px;
-        padding: 6px 3px 4px;
-        gap: 3px;
+        min-height: 34px;
       }
 
-      .btn-compact-tool[aria-pressed="true"] {
-        padding: 5px 2px 3px;
-      }
-
-      .btn-history {
-        min-height: 32px;
-        padding: 4px;
-      }
-
-      .board-stage {
-        padding: 6px;
-      }
-
-      .swatches {
-        grid-template-columns: repeat(8, minmax(24px, 1fr));
-        gap: 4px;
-      }
-
-      .swatch {
-        width: 100%;
-        height: auto;
-        aspect-ratio: 1 / 1;
-      }
-
-      .slider-block {
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 2px 8px;
-      }
-
-      .slider-block > .control-label {
-        grid-row: 1;
-        grid-column: 1;
-      }
-
-      .slider-block > .slider-value {
-        grid-row: 1;
-        grid-column: 2;
-      }
-
-      .slider-block > .slider-wrap {
-        grid-row: 2;
-        grid-column: 1 / -1;
-      }
-
-      .text-options {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 4px;
-      }
-
-      .text-options-label {
-        padding-top: 0;
-      }
-    }
-
-    @container (max-width: 300px) {
-      .controls-tray,
-      .layers-panel {
-        padding: 8px;
-      }
-
-      .check-pill {
-        padding: 4px 6px;
-        gap: 4px;
-        font-size: 0.72rem;
-      }
-
-      .btn-primary {
-        padding: 5px 8px;
-        font-size: 0.74rem;
-      }
-
-      .btn-tool {
-        font-size: 0.7rem;
-      }
-
-      .brush-head .icon {
-        display: none;
-      }
-
-      .brush-sample {
-        width: 32px;
-      }
-
-      .file-actions .btn .icon {
-        display: none;
-      }
-
-      .swatches {
-        gap: 3px;
-      }
-
-      .custom-color {
-        padding: 2px 6px 2px 3px;
-        gap: 4px;
-        font-size: 0.72rem;
-      }
-
-      #color {
-        width: 18px;
-        height: 18px;
-      }
-    }
-
-    @media (max-width: 340px) {
-      body {
-        padding: 6px;
-      }
-
-      .board-app {
-        gap: 7px;
-        padding: 8px;
-        border-radius: 12px;
-      }
-    }
-
-    /* Touch comfort */
-    @media (pointer: coarse) {
-      .btn,
-      .check-pill,
-      .help-toggle {
-        min-height: 42px;
-      }
-
-      .btn-tool {
-        min-height: 46px;
-      }
-
-      .layer-toolbar .btn {
-        min-height: 38px;
-      }
-
+      .history-group .btn-history,
+      .layer-toolbar .btn,
+      .layer-toolbar .btn-ghost-icon,
       .layer-select,
       .layer-vis,
       #layer-name {
-        min-height: 38px;
+        min-height: 34px;
+      }
+
+      .history-group .btn-history,
+      .layer-toolbar .btn-ghost-icon {
+        min-width: 32px;
       }
 
       .swatches {
-        grid-template-columns: repeat(8, minmax(28px, 1fr));
-        gap: 5px;
+        gap: 3px;
       }
 
       .swatch {
@@ -1855,33 +2067,33 @@
       }
 
       #recent-colors .swatch {
-        width: 30px;
-        height: 30px;
+        width: 28px;
+        height: 28px;
       }
 
       .custom-color {
-        min-height: 36px;
-        padding: 3px 8px 3px 4px;
+        min-height: 32px;
+        padding: 3px 8px 3px 5px;
       }
 
       #color {
-        width: 24px;
-        height: 24px;
+        width: 20px;
+        height: 20px;
       }
 
       .range-input {
-        min-height: 36px;
-      }
-    }
-
-    @media (pointer: coarse) and (max-width: 300px) {
-      .swatches {
-        grid-template-columns: repeat(6, minmax(30px, 1fr));
-        gap: 5px;
+        height: 32px;
       }
 
-      .swatches .swatch:nth-child(n + 9):nth-child(-n + 16) {
-        margin-top: 0;
+      .range-input::-webkit-slider-thumb {
+        width: 17px;
+        height: 17px;
+        margin-top: -7px;
+      }
+
+      .range-input::-moz-range-thumb {
+        width: 17px;
+        height: 17px;
       }
     }
 
@@ -1891,7 +2103,9 @@
         animation: none !important;
       }
 
-      .swatch:hover {
+      .swatch:hover,
+      .range-input:hover::-webkit-slider-thumb,
+      .range-input:hover::-moz-range-thumb {
         transform: none;
       }
     }
@@ -1911,7 +2125,8 @@
 
       .btn-tool[aria-pressed="true"],
       .layer-item:has([data-action="select"][aria-pressed="true"]) {
-        border: 2px solid Highlight;
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
         color: Highlight;
       }
 
@@ -1925,156 +2140,40 @@
 <body>
   <main class="board-app" aria-labelledby="board-title">
     <header class="board-header">
-      <div class="brand">
+      <div class="header-brand">
         <h1 id="board-title" class="board-title">绘画板</h1>
       </div>
 
-      <div class="header-actions">
-        <div class="file-actions" role="group" aria-label="图片与工程文件">
-          <button id="import-image" class="btn btn-subtle" type="button" title="导入图片到当前图层">
-            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <rect x="2" y="2.75" width="12" height="10.5" rx="1.75"/>
-              <circle cx="5.75" cy="6.25" r="1.15"/>
-              <path d="m3 11.25 3.1-3.1a.75.75 0 0 1 1.06 0l1.94 1.94 1.4-1.4a.75.75 0 0 1 1.06 0L13 10.15"/>
-            </svg>
-            <span>导入图片</span>
-          </button>
-          <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-label="选择要导入的静态图片" hidden>
+      <div class="file-actions" role="group" aria-label="图片与工程文件">
+        <button id="import-image" class="btn btn-file" type="button" title="导入图片到当前图层">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="2" y="2.75" width="12" height="10.5" rx="1.75"/>
+            <circle cx="5.75" cy="6.25" r="1.15"/>
+            <path d="m3 11.25 3.1-3.1a.75.75 0 0 1 1.06 0l1.94 1.94 1.4-1.4a.75.75 0 0 1 1.06 0L13 10.15"/>
+          </svg>
+          <span>导入图片</span>
+        </button>
+        <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-label="选择要导入的静态图片" hidden>
 
-          <button id="open-project" class="btn btn-subtle" type="button" title="打开 .tarodraw 或 .json 工程">
-            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path d="M2.25 4.25A1.25 1.25 0 0 1 3.5 3h2.8l1.3 1.5h4.9a1.25 1.25 0 0 1 1.25 1.25v6a1.25 1.25 0 0 1-1.25 1.25h-9a1.25 1.25 0 0 1-1.25-1.25v-7.5Z"/>
-            </svg>
-            <span>打开工程</span>
-          </button>
-          <input id="project-file" type="file" accept=".tarodraw,.json" aria-label="选择要打开的绘画工程文件" hidden>
+        <button id="open-project" class="btn btn-file" type="button" title="打开 .tarodraw 或 .json 工程">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M2.25 4.25A1.25 1.25 0 0 1 3.5 3h2.8l1.3 1.5h4.9a1.25 1.25 0 0 1 1.25 1.25v6a1.25 1.25 0 0 1-1.25 1.25h-9a1.25 1.25 0 0 1-1.25-1.25v-7.5Z"/>
+          </svg>
+          <span>打开工程</span>
+        </button>
+        <input id="project-file" type="file" accept=".tarodraw,.json" aria-label="选择要打开的绘画工程文件" hidden>
 
-          <button id="save-project" class="btn btn-subtle" type="button" title="保存含图层的工程文件">
-            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path d="M3 2.5h8.25L13.5 4.75V12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"/>
-              <path d="M5.25 2.5v3.25h4.75V2.5"/>
-              <path d="M4.75 13.5v-4h6.5v4"/>
-            </svg>
-            <span>保存工程</span>
-          </button>
-        </div>
-
-        <div class="export-group">
-          <label class="check-pill" for="transparent" title="导出 PNG 时保留透明背景">
-            <input id="transparent" type="checkbox">
-            <span>透明底</span>
-          </label>
-          <button id="export" class="btn btn-primary" type="button" disabled>
-            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path d="M8 2.25v7.5"/>
-              <path d="m4.75 6.75 3.25 3.25 3.25-3.25"/>
-              <path d="M2.5 11.75v1a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1"/>
-            </svg>
-            <span>导出 PNG</span>
-          </button>
-        </div>
+        <button id="save-project" class="btn btn-file" type="button" title="保存含图层的工程文件">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M3 2.5h8.25L13.5 4.75V12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"/>
+            <path d="M5.25 2.5v3.25h4.75V2.5"/>
+            <path d="M4.75 13.5v-4h6.5v4"/>
+          </svg>
+          <span>保存工程</span>
+        </button>
       </div>
-    </header>
 
-    <div class="toolbar" role="group" aria-label="绘图工具与历史操作">
-      <div class="tool-rail">
-        <div class="tool-group brush-group" role="group" aria-label="四种画笔">
-          <button id="pen" class="btn btn-tool btn-brush" type="button" data-tool="pen" aria-pressed="true" title="钢笔：流畅均匀线条">
-            <span class="brush-head">
-              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                <path d="M11.6 2.4a1.65 1.65 0 0 1 2.33 2.33L5.6 13.06 2.25 13.75l.69-3.35 8.66-8Z"/>
-                <path d="m9.8 4.2 2 2"/>
-              </svg>
-              <span>钢笔</span>
-            </span>
-            <span class="brush-sample brush-sample--pen" aria-hidden="true"></span>
-          </button>
-
-          <button class="btn btn-tool btn-brush" type="button" data-tool="pencil" aria-pressed="false" title="铅笔：颗粒素描质感">
-            <span class="brush-head">
-              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                <path d="M10.75 2.5 13.5 5.25 6 12.75l-3.5.75.75-3.5 7.5-7.5Z"/>
-                <path d="m3.5 10.25 2.25 2.25"/>
-              </svg>
-              <span>铅笔</span>
-            </span>
-            <span class="brush-sample brush-sample--pencil" aria-hidden="true"></span>
-          </button>
-
-          <button class="btn btn-tool btn-brush" type="button" data-tool="marker" aria-pressed="false" title="马克笔：平头厚涂叠色">
-            <span class="brush-head">
-              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                <path d="m10.5 2.25 3.25 3.25-6.5 6.5-3.75.5.5-3.75 6.5-6.5Z"/>
-                <path d="M2.25 13.75h4.5"/>
-              </svg>
-              <span>马克笔</span>
-            </span>
-            <span class="brush-sample brush-sample--marker" aria-hidden="true"></span>
-          </button>
-
-          <button class="btn btn-tool btn-brush" type="button" data-tool="watercolor" aria-pressed="false" title="水彩：柔和晕染边缘">
-            <span class="brush-head">
-              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                <path d="M8 2.25c2.25 3.2 4 5.25 4 7.35a4 4 0 1 1-8 0c0-2.1 1.75-4.15 4-7.35Z"/>
-                <path d="M6.4 10.2a1.75 1.75 0 0 0 1.6 1.55"/>
-              </svg>
-              <span>水彩</span>
-            </span>
-            <span class="brush-sample brush-sample--watercolor" aria-hidden="true"></span>
-          </button>
-        </div>
-
-        <div class="tool-group aux-group" role="group" aria-label="橡皮与文字">
-          <button id="eraser" class="btn btn-tool btn-compact-tool" type="button" data-tool="eraser" aria-pressed="false" title="橡皮：擦除当前图层内容">
-            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path d="M6.4 13.25h6.85"/>
-              <path d="m2.7 9.65 5.95-5.95a1.5 1.5 0 0 1 2.12 0l2.53 2.53a1.5 1.5 0 0 1 0 2.12l-4.9 4.9H5.4L2.7 10.55a.64.64 0 0 1 0-.9Z"/>
-              <path d="m6.4 5.95 4.4 4.4"/>
-            </svg>
-            <span>橡皮</span>
-          </button>
-
-          <button class="btn btn-tool btn-compact-tool" type="button" data-tool="text" aria-pressed="false" title="文字：输入后在画布点击或按空格放置">
-            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path d="M3.25 3.5h9.5"/>
-              <path d="M8 3.5v9.25"/>
-              <path d="M5.75 12.75h4.5"/>
-            </svg>
-            <span>文字</span>
-          </button>
-        </div>
-
-        <div class="tool-group shape-group" role="group" aria-label="几何图形">
-          <button class="btn btn-tool btn-compact-tool" type="button" data-tool="line" aria-pressed="false" title="直线：拖出或空格设起终点">
-            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true" focusable="false">
-              <path d="M3 13 13 3"/>
-            </svg>
-            <span>直线</span>
-          </button>
-
-          <button class="btn btn-tool btn-compact-tool" type="button" data-tool="arrow" aria-pressed="false" title="箭头：拖出或空格设起终点">
-            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path d="M3.25 12.75 12.75 3.25"/>
-              <path d="M7.25 3.25h5.5v5.5"/>
-            </svg>
-            <span>箭头</span>
-          </button>
-
-          <button class="btn btn-tool btn-compact-tool" type="button" data-tool="rectangle" aria-pressed="false" title="矩形：拖出或空格设起终点">
-            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <rect x="2.5" y="3.5" width="11" height="9" rx="1"/>
-            </svg>
-            <span>矩形</span>
-          </button>
-
-          <button class="btn btn-tool btn-compact-tool" type="button" data-tool="ellipse" aria-pressed="false" title="椭圆：拖出或空格设起终点">
-            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true" focusable="false">
-              <ellipse cx="8" cy="8" rx="5.5" ry="4.25"/>
-            </svg>
-            <span>椭圆</span>
-          </button>
-        </div>
-      </div>
+      <div class="header-spacer" aria-hidden="true"></div>
 
       <div class="history-group" role="group" aria-label="画布历史与清空">
         <button id="undo" class="btn btn-history" type="button" disabled title="撤销（Ctrl/Cmd+Z）">
@@ -2082,14 +2181,14 @@
             <path d="M5.5 4.25 2.5 7.25l3 3"/>
             <path d="M2.75 7.25h6.5a3.5 3.5 0 1 1 0 7H7.5"/>
           </svg>
-          <span>撤销</span>
+          <span class="history-label">撤销</span>
         </button>
         <button id="redo" class="btn btn-history" type="button" disabled title="重做（Ctrl/Cmd+Shift+Z）">
           <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="m10.5 4.25 3 3-3 3"/>
             <path d="M13.25 7.25h-6.5a3.5 3.5 0 1 0 0 7H8.5"/>
           </svg>
-          <span>重做</span>
+          <span class="history-label">重做</span>
         </button>
         <button id="clear" class="btn btn-history btn-danger" type="button" disabled title="清空当前图层">
           <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -2097,27 +2196,137 @@
             <path d="M6 4.5V3.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 .75.75V4.5"/>
             <path d="M4.25 4.5 5 12.75a1 1 0 0 0 1 .9h4a1 1 0 0 0 1-.9l.75-8.25"/>
           </svg>
-          <span>清空</span>
+          <span class="history-label">清空</span>
+        </button>
+      </div>
+
+      <div class="export-action">
+        <button id="export" class="btn btn-primary" type="button" disabled>
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M8 2.25v7.5"/>
+            <path d="m4.75 6.75 3.25 3.25 3.25-3.25"/>
+            <path d="M2.5 11.75v1a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1"/>
+          </svg>
+          <span>导出 PNG</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="tool-rail" role="group" aria-label="绘图工具">
+      <div class="tool-group brush-group" role="group" aria-label="四种画笔">
+        <button id="pen" class="btn btn-tool btn-brush" type="button" data-tool="pen" aria-pressed="true" title="钢笔：流畅均匀线条">
+          <span class="brush-head">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M11.6 2.4a1.65 1.65 0 0 1 2.33 2.33L5.6 13.06 2.25 13.75l.69-3.35 8.66-8Z"/>
+              <path d="m9.8 4.2 2 2"/>
+            </svg>
+            <span>钢笔</span>
+          </span>
+          <span class="brush-sample brush-sample--pen" aria-hidden="true"></span>
+        </button>
+
+        <button class="btn btn-tool btn-brush" type="button" data-tool="pencil" aria-pressed="false" title="铅笔：颗粒素描质感">
+          <span class="brush-head">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M10.75 2.5 13.5 5.25 6 12.75l-3.5.75.75-3.5 7.5-7.5Z"/>
+              <path d="m3.5 10.25 2.25 2.25"/>
+            </svg>
+            <span>铅笔</span>
+          </span>
+          <span class="brush-sample brush-sample--pencil" aria-hidden="true"></span>
+        </button>
+
+        <button class="btn btn-tool btn-brush" type="button" data-tool="marker" aria-pressed="false" title="马克笔：平头厚涂叠色">
+          <span class="brush-head">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="m10.5 2.25 3.25 3.25-6.5 6.5-3.75.5.5-3.75 6.5-6.5Z"/>
+              <path d="M2.25 13.75h4.5"/>
+            </svg>
+            <span>马克笔</span>
+          </span>
+          <span class="brush-sample brush-sample--marker" aria-hidden="true"></span>
+        </button>
+
+        <button class="btn btn-tool btn-brush" type="button" data-tool="watercolor" aria-pressed="false" title="水彩：柔和晕染边缘">
+          <span class="brush-head">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M8 2.25c2.25 3.2 4 5.25 4 7.35a4 4 0 1 1-8 0c0-2.1 1.75-4.15 4-7.35Z"/>
+              <path d="M6.4 10.2a1.75 1.75 0 0 0 1.6 1.55"/>
+            </svg>
+            <span>水彩</span>
+          </span>
+          <span class="brush-sample brush-sample--watercolor" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="tool-group aux-group" role="group" aria-label="橡皮与文字">
+        <button id="eraser" class="btn btn-tool btn-compact-tool" type="button" data-tool="eraser" aria-pressed="false" title="橡皮：擦除当前图层内容">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M6.4 13.25h6.85"/>
+            <path d="m2.7 9.65 5.95-5.95a1.5 1.5 0 0 1 2.12 0l2.53 2.53a1.5 1.5 0 0 1 0 2.12l-4.9 4.9H5.4L2.7 10.55a.64.64 0 0 1 0-.9Z"/>
+            <path d="m6.4 5.95 4.4 4.4"/>
+          </svg>
+          <span>橡皮</span>
+        </button>
+
+        <button class="btn btn-tool btn-compact-tool" type="button" data-tool="text" aria-pressed="false" title="文字：输入后在画布点击或按空格放置">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M3.25 3.5h9.5"/>
+            <path d="M8 3.5v9.25"/>
+            <path d="M5.75 12.75h4.5"/>
+          </svg>
+          <span>文字</span>
+        </button>
+      </div>
+
+      <div class="tool-group shape-group" role="group" aria-label="几何图形">
+        <button class="btn btn-tool btn-compact-tool" type="button" data-tool="line" aria-pressed="false" title="直线：拖出或空格设起终点">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true" focusable="false">
+            <path d="M3 13 13 3"/>
+          </svg>
+          <span>直线</span>
+        </button>
+
+        <button class="btn btn-tool btn-compact-tool" type="button" data-tool="arrow" aria-pressed="false" title="箭头：拖出或空格设起终点">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M3.25 12.75 12.75 3.25"/>
+            <path d="M7.25 3.25h5.5v5.5"/>
+          </svg>
+          <span>箭头</span>
+        </button>
+
+        <button class="btn btn-tool btn-compact-tool" type="button" data-tool="rectangle" aria-pressed="false" title="矩形：拖出或空格设起终点">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="2.5" y="3.5" width="11" height="9" rx="1"/>
+          </svg>
+          <span>矩形</span>
+        </button>
+
+        <button class="btn btn-tool btn-compact-tool" type="button" data-tool="ellipse" aria-pressed="false" title="椭圆：拖出或空格设起终点">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true" focusable="false">
+            <ellipse cx="8" cy="8" rx="5.5" ry="4.25"/>
+          </svg>
+          <span>椭圆</span>
         </button>
       </div>
     </div>
 
-    <div class="context-options" role="group" aria-label="工具选项">
-      <div id="fill-options" class="context-item" hidden>
-        <label class="check-pill" for="fill">
-          <input id="fill" type="checkbox">
-          <span>填充图形</span>
-        </label>
-        <span class="context-hint">勾选后实心填充</span>
+    <div class="stage-column">
+      <div class="context-options" role="group" aria-label="工具选项">
+        <div id="fill-options" class="context-item" hidden>
+          <label class="check-row" for="fill">
+            <input id="fill" type="checkbox">
+            <span>填充图形</span>
+          </label>
+          <span class="context-hint">勾选后实心填充</span>
+        </div>
+
+        <div id="text-options" class="context-item text-options" hidden>
+          <label class="text-options-label" for="text-value">文字内容</label>
+          <textarea id="text-value" maxlength="200" rows="1" placeholder="输入文字后，在画布点击或按空格放置"></textarea>
+        </div>
       </div>
 
-      <div id="text-options" class="context-item text-options" hidden>
-        <label class="text-options-label" for="text-value">文字内容</label>
-        <textarea id="text-value" maxlength="200" rows="2" placeholder="输入文字后，在画布点击或按空格放置"></textarea>
-      </div>
-    </div>
-
-    <div class="workspace">
       <section class="board-stage" aria-label="绘画画布区域">
         <p id="canvas-help" class="sr-only">方向键移动光标；画笔模式下按住 Shift 加方向键连续画线，空格落点；图形模式下按空格设置起点和终点或用鼠标拖出；文字模式下按空格放置文字；Ctrl 或 Cmd 加 Z 撤销，加 Shift 加 Z 重做。</p>
         <div class="board-frame">
@@ -2125,116 +2334,124 @@
           <span id="board-cursor" aria-hidden="true" hidden></span>
         </div>
       </section>
+    </div>
 
-      <section class="controls-tray" aria-label="色板与笔刷参数">
-        <div class="palette-section">
-          <div class="palette-head">
-            <span class="control-label" id="color-group-label">色板</span>
-            <div class="palette-tools">
-              <label class="custom-color" for="color" title="自选任意颜色">
-                <input id="color" type="color" value="#182026">
-                <span>自选<span class="sr-only">颜色</span></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="swatches" role="group" aria-labelledby="color-group-label">
-            <!-- Row 1: Core studio inks (1st default #182026, 2nd deep teal #0f6f8a for automation) -->
-            <button class="swatch" type="button" data-color="#182026" aria-pressed="true" aria-label="墨黑" title="墨黑"></button>
-            <button class="swatch" type="button" data-color="#0f6f8a" aria-pressed="false" aria-label="青碧蓝" title="青碧蓝"></button>
-            <button class="swatch" type="button" data-color="#c23630" aria-pressed="false" aria-label="朱砂红" title="朱砂红"></button>
-            <button class="swatch" type="button" data-color="#b55d14" aria-pressed="false" aria-label="赭石橙" title="赭石橙"></button>
-            <button class="swatch" type="button" data-color="#9e7509" aria-pressed="false" aria-label="沉琥珀" title="沉琥珀"></button>
-            <button class="swatch" type="button" data-color="#1c754d" aria-pressed="false" aria-label="松针绿" title="松针绿"></button>
-            <button class="swatch" type="button" data-color="#2952a3" aria-pressed="false" aria-label="群青蓝" title="群青蓝"></button>
-            <button class="swatch" type="button" data-color="#5e42a6" aria-pressed="false" aria-label="靛紫" title="靛紫"></button>
-
-            <!-- Row 2: Light / pastel tones (neutral, cool, warm) -->
-            <button class="swatch" type="button" data-color="#ffffff" aria-pressed="false" aria-label="纸白" title="纸白"></button>
-            <button class="swatch" type="button" data-color="#bce6ed" aria-pressed="false" aria-label="浅天青" title="浅天青"></button>
-            <button class="swatch" type="button" data-color="#f9c6c8" aria-pressed="false" aria-label="樱花粉" title="樱花粉"></button>
-            <button class="swatch" type="button" data-color="#fcd8b6" aria-pressed="false" aria-label="杏桃浅橙" title="杏桃浅橙"></button>
-            <button class="swatch" type="button" data-color="#fae8a5" aria-pressed="false" aria-label="鹅黄" title="鹅黄"></button>
-            <button class="swatch" type="button" data-color="#bfe8cf" aria-pressed="false" aria-label="薄荷绿" title="薄荷绿"></button>
-            <button class="swatch" type="button" data-color="#c4d9fa" aria-pressed="false" aria-label="雾天蓝" title="雾天蓝"></button>
-            <button class="swatch" type="button" data-color="#decbf7" aria-pressed="false" aria-label="丁香紫" title="丁香紫"></button>
-
-            <!-- Row 3: Mid / vibrant tones -->
-            <button class="swatch" type="button" data-color="#aebbc6" aria-pressed="false" aria-label="浅石灰" title="浅石灰"></button>
-            <button class="swatch" type="button" data-color="#1fa0b8" aria-pressed="false" aria-label="湖青" title="湖青"></button>
-            <button class="swatch" type="button" data-color="#e6555a" aria-pressed="false" aria-label="珊瑚红" title="珊瑚红"></button>
-            <button class="swatch" type="button" data-color="#eb8328" aria-pressed="false" aria-label="明橙" title="明橙"></button>
-            <button class="swatch" type="button" data-color="#e3ad1b" aria-pressed="false" aria-label="向日黄" title="向日黄"></button>
-            <button class="swatch" type="button" data-color="#30a66c" aria-pressed="false" aria-label="草木绿" title="草木绿"></button>
-            <button class="swatch" type="button" data-color="#3c78e0" aria-pressed="false" aria-label="晴空蓝" title="晴空蓝"></button>
-            <button class="swatch" type="button" data-color="#8d5ee8" aria-pressed="false" aria-label="鸢尾紫" title="鸢尾紫"></button>
-
-            <!-- Row 4: Deep / dark tones -->
-            <button class="swatch" type="button" data-color="#566673" aria-pressed="false" aria-label="深岩灰" title="深岩灰"></button>
-            <button class="swatch" type="button" data-color="#0b485c" aria-pressed="false" aria-label="深海青" title="深海青"></button>
-            <button class="swatch" type="button" data-color="#7d1d24" aria-pressed="false" aria-label="绛红" title="绛红"></button>
-            <button class="swatch" type="button" data-color="#7a3610" aria-pressed="false" aria-label="焦糖棕" title="焦糖棕"></button>
-            <button class="swatch" type="button" data-color="#5e4708" aria-pressed="false" aria-label="深古铜" title="深古铜"></button>
-            <button class="swatch" type="button" data-color="#134d34" aria-pressed="false" aria-label="黛绿" title="黛绿"></button>
-            <button class="swatch" type="button" data-color="#1b3470" aria-pressed="false" aria-label="午夜蓝" title="午夜蓝"></button>
-            <button class="swatch" type="button" data-color="#432475" aria-pressed="false" aria-label="深紫檀" title="深紫檀"></button>
-          </div>
-
-          <div class="recent-block">
-            <span class="recent-label" id="recent-colors-label">最近</span>
-            <div id="recent-colors" role="group" aria-labelledby="recent-colors-label"></div>
-          </div>
+    <aside class="inspector" aria-label="画材与图层检查区">
+      <section class="inspector-section" aria-labelledby="color-group-label">
+        <div class="section-head">
+          <span class="section-label" id="color-group-label">色板</span>
+          <label class="custom-color" for="color" title="自选任意颜色">
+            <input id="color" type="color" value="#1e1b18">
+            <span>自选<span class="sr-only">颜色</span></span>
+          </label>
         </div>
 
-        <div class="sliders-section">
+        <div class="swatches" role="group" aria-labelledby="color-group-label">
+          <!-- Row 1: Core studio inks (1st default #1e1b18, 2nd terracotta #b84a27) -->
+          <button class="swatch" type="button" data-color="#1e1b18" aria-pressed="true" aria-label="墨黑" title="墨黑"></button>
+          <button class="swatch" type="button" data-color="#b84a27" aria-pressed="false" aria-label="赤陶" title="赤陶"></button>
+          <button class="swatch" type="button" data-color="#c96a1b" aria-pressed="false" aria-label="琥珀橙" title="琥珀橙"></button>
+          <button class="swatch" type="button" data-color="#b58916" aria-pressed="false" aria-label="沉金黄" title="沉金黄"></button>
+          <button class="swatch" type="button" data-color="#2d6e4e" aria-pressed="false" aria-label="松针绿" title="松针绿"></button>
+          <button class="swatch" type="button" data-color="#1c6e7d" aria-pressed="false" aria-label="青碧蓝" title="青碧蓝"></button>
+          <button class="swatch" type="button" data-color="#2c5296" aria-pressed="false" aria-label="群青蓝" title="群青蓝"></button>
+          <button class="swatch" type="button" data-color="#644596" aria-pressed="false" aria-label="靛紫" title="靛紫"></button>
+
+          <!-- Row 2: Light / wash tones (aligned to hue columns) -->
+          <button class="swatch" type="button" data-color="#ffffff" aria-pressed="false" aria-label="纸白" title="纸白"></button>
+          <button class="swatch" type="button" data-color="#f4cfc4" aria-pressed="false" aria-label="浅陶粉" title="浅陶粉"></button>
+          <button class="swatch" type="button" data-color="#f7d8b5" aria-pressed="false" aria-label="杏桃浅橙" title="杏桃浅橙"></button>
+          <button class="swatch" type="button" data-color="#f5e5a6" aria-pressed="false" aria-label="淡鹅黄" title="淡鹅黄"></button>
+          <button class="swatch" type="button" data-color="#c2e3cf" aria-pressed="false" aria-label="薄荷绿" title="薄荷绿"></button>
+          <button class="swatch" type="button" data-color="#bfe2e8" aria-pressed="false" aria-label="浅天青" title="浅天青"></button>
+          <button class="swatch" type="button" data-color="#c6d8f5" aria-pressed="false" aria-label="雾天蓝" title="雾天蓝"></button>
+          <button class="swatch" type="button" data-color="#dcd0f2" aria-pressed="false" aria-label="丁香紫" title="丁香紫"></button>
+
+          <!-- Row 3: Mid / vibrant pigments -->
+          <button class="swatch" type="button" data-color="#a8a299" aria-pressed="false" aria-label="暖石灰" title="暖石灰"></button>
+          <button class="swatch" type="button" data-color="#de5448" aria-pressed="false" aria-label="朱砂红" title="朱砂红"></button>
+          <button class="swatch" type="button" data-color="#e6842c" aria-pressed="false" aria-label="明橙" title="明橙"></button>
+          <button class="swatch" type="button" data-color="#dfb024" aria-pressed="false" aria-label="向日黄" title="向日黄"></button>
+          <button class="swatch" type="button" data-color="#3ba16d" aria-pressed="false" aria-label="草木绿" title="草木绿"></button>
+          <button class="swatch" type="button" data-color="#2999ad" aria-pressed="false" aria-label="湖青" title="湖青"></button>
+          <button class="swatch" type="button" data-color="#4278d6" aria-pressed="false" aria-label="晴空蓝" title="晴空蓝"></button>
+          <button class="swatch" type="button" data-color="#8b62db" aria-pressed="false" aria-label="鸢尾紫" title="鸢尾紫"></button>
+
+          <!-- Row 4: Deep / shadow tones -->
+          <button class="swatch" type="button" data-color="#5c564f" aria-pressed="false" aria-label="深岩灰" title="深岩灰"></button>
+          <button class="swatch" type="button" data-color="#7d251b" aria-pressed="false" aria-label="绛红" title="绛红"></button>
+          <button class="swatch" type="button" data-color="#7d3e12" aria-pressed="false" aria-label="焦糖棕" title="焦糖棕"></button>
+          <button class="swatch" type="button" data-color="#664d0d" aria-pressed="false" aria-label="深古铜" title="深古铜"></button>
+          <button class="swatch" type="button" data-color="#194a33" aria-pressed="false" aria-label="黛绿" title="黛绿"></button>
+          <button class="swatch" type="button" data-color="#114654" aria-pressed="false" aria-label="深海青" title="深海青"></button>
+          <button class="swatch" type="button" data-color="#1c346b" aria-pressed="false" aria-label="午夜蓝" title="午夜蓝"></button>
+          <button class="swatch" type="button" data-color="#442670" aria-pressed="false" aria-label="深紫檀" title="深紫檀"></button>
+        </div>
+
+        <div class="recent-block" data-recent-panel hidden>
+          <span class="recent-label" id="recent-colors-label">最近</span>
+          <div id="recent-colors" role="group" aria-labelledby="recent-colors-label"></div>
+        </div>
+      </section>
+
+      <section class="inspector-section" aria-label="笔刷参数与画纸底色">
+        <div class="brush-params">
           <div class="slider-block">
-            <label class="control-label" for="size">粗细</label>
+            <label class="slider-label" for="size">粗细</label>
+            <output id="size-value" class="slider-value" for="size">5 px</output>
             <div class="slider-wrap">
               <span class="size-dot size-dot-min" aria-hidden="true"></span>
               <input id="size" class="range-input" type="range" min="2" max="64" value="5">
               <span class="size-dot size-dot-max" aria-hidden="true"></span>
             </div>
-            <output id="size-value" class="slider-value" for="size">5 px</output>
           </div>
 
           <div class="slider-block">
-            <label class="control-label" for="opacity">不透明度</label>
+            <label class="slider-label" for="opacity">不透明度</label>
+            <output id="opacity-value" class="slider-value" for="opacity">100%</output>
             <div class="slider-wrap">
               <span class="opacity-chip opacity-chip-low" aria-hidden="true"></span>
               <input id="opacity" class="range-input" type="range" min="10" max="100" value="100">
               <span class="opacity-chip opacity-chip-high" aria-hidden="true"></span>
             </div>
-            <output id="opacity-value" class="slider-value" for="opacity">100%</output>
+          </div>
+
+          <div class="paper-option">
+            <label class="check-row" for="transparent" title="导出 PNG 时保留透明背景">
+              <input id="transparent" type="checkbox">
+              <span>透明底</span>
+            </label>
+            <span class="paper-option-hint">导出 PNG 生效</span>
           </div>
         </div>
       </section>
 
-      <aside class="layers-panel" aria-labelledby="layers-heading">
-        <div class="panel-head">
-          <h2 id="layers-heading" class="panel-title">图层</h2>
-          <span class="panel-meta">最多 6 层</span>
+      <section class="inspector-section layers-section" aria-labelledby="layers-heading">
+        <div class="section-head">
+          <h2 id="layers-heading" class="section-label">图层</h2>
+          <span class="section-meta">最多 6 层</span>
         </div>
 
         <div class="layer-toolbar" role="group" aria-label="图层操作">
-          <button id="layer-add" class="btn btn-subtle" type="button" title="新建图层">
+          <button id="layer-add" class="btn btn-quiet" type="button" title="新建图层">
             <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false">
               <path d="M8 3.25v9.5M3.25 8h9.5"/>
             </svg>
             <span>新建</span>
           </button>
-          <button id="layer-raise" class="btn btn-subtle btn-icon" type="button" aria-label="上移图层" title="上移图层">
+          <button id="layer-raise" class="btn btn-ghost-icon" type="button" aria-label="上移图层" title="上移图层">
             <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <path d="M8 12.5v-9"/>
               <path d="m4.5 7 3.5-3.5L11.5 7"/>
             </svg>
           </button>
-          <button id="layer-lower" class="btn btn-subtle btn-icon" type="button" aria-label="下移图层" title="下移图层">
+          <button id="layer-lower" class="btn btn-ghost-icon" type="button" aria-label="下移图层" title="下移图层">
             <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <path d="M8 3.5v9"/>
               <path d="m4.5 9 3.5 3.5L11.5 9"/>
             </svg>
           </button>
-          <button id="layer-remove" class="btn btn-subtle btn-icon btn-danger" type="button" aria-label="删除当前图层" title="删除当前图层">
+          <button id="layer-remove" class="btn btn-ghost-icon btn-danger" type="button" aria-label="删除当前图层" title="删除当前图层">
             <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <path d="M3 4.5h10"/>
               <path d="M6 4.5V3.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 .75.75V4.5"/>
@@ -2269,11 +2486,10 @@
             </button>
           </li>
         </template>
-      </aside>
-    </div>
+      </section>
+    </aside>
 
-    <div class="board-footer">
-      <p id="status" class="status" role="status" aria-atomic="true"></p>
+    <footer class="board-footer">
       <details class="help-panel">
         <summary class="help-toggle">
           <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -2315,7 +2531,8 @@
           </dl>
         </div>
       </details>
-    </div>
+      <p id="status" class="status" role="status" aria-atomic="true"></p>
+    </footer>
   </main>
   <!-- standalone-script -->
 </body>
