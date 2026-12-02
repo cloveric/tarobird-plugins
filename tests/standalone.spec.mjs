@@ -104,6 +104,7 @@ test("dictionary recovers from a provider failure without losing its session key
   await dict("term").fill("resilient");
   await dict("lookup").click();
   await expect(dict("api-key")).toBeFocused();
+  await expect(dict("api-key")).toHaveAttribute("placeholder", "粘贴 API Key");
   await expect(dict("key-help")).toHaveAttribute("href", "https://platform.deepseek.com/api_keys");
   await expect(dict("key-save")).toHaveText("使用密钥并查词");
   await verifyScreen(page, "03-dictionary-setup", info);

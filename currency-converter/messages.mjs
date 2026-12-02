@@ -18,7 +18,7 @@ export const messages = {
     title: "汇率换算", amount: "金额", from: "原币种", to: "目标币种", swap: "交换币种",
     result: "换算结果", refresh: "刷新", copy: "复制", reference: "参考汇率", manual: "手动汇率",
     mode: "汇率模式", manualRate: "手动汇率", placeholder: "输入汇率",
-    snapshot: "欧洲央行 · 随附汇率", cached: "欧洲央行 · 上次获取", online: "欧洲央行参考汇率",
+    snapshot: "欧洲央行参考汇率", cached: "欧洲央行 · 上次获取", online: "欧洲央行参考汇率",
     manualSource: "手动输入", noAmount: "请输入非负金额，最多 8 位小数。",
     noRate: "请输入 10⁻¹² 到 10¹² 之间的汇率，最多 24 位小数。", manualRequired: "输入汇率即可换算。",
     unavailable: "暂无该币种对的参考汇率，可手动输入。",

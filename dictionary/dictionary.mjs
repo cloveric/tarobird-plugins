@@ -203,7 +203,7 @@ const labels = {
   en: {
     title: "Dictionary", term: "Word or phrase", lookup: "Look up", language: "Definition language",
     keyTitle: "Lookup service and API key", provider: "Provider", keyInput: "API Key", keySave: "Use in this session", keyClear: "Clear",
-    keySaveAndLookup: "Use key and look up", keyHelp: "Get a {provider} API key",
+    keySaveAndLookup: "Use key and look up", keyHelp: "Get a {provider} API key", keyPlaceholder: "Paste your API key",
     keyPrivacy: "Enter the key once per page. Reloading or closing the page clears it.",
     providerNotice: "Lookup text is sent to {provider}.",
     copy: "Copy", entry: "Dictionary entry", chinese: "Chinese", english: "English",
@@ -223,7 +223,7 @@ const labels = {
   zh: {
     title: "词典", term: "单词或短语", lookup: "查词", language: "释义语言",
     keyTitle: "查词服务与密钥", provider: "查词服务", keyInput: "API Key", keySave: "在本页使用", keyClear: "清除",
-    keySaveAndLookup: "使用密钥并查词", keyHelp: "获取 {provider} API Key",
+    keySaveAndLookup: "使用密钥并查词", keyHelp: "获取 {provider} API Key", keyPlaceholder: "粘贴 API Key",
     keyPrivacy: "本页只需输入一次。刷新或关闭页面会清除密钥。",
     providerNotice: "查词时会将输入发送给 {provider}。",
     copy: "复制", entry: "词条", chinese: "中文", english: "英文",
@@ -474,6 +474,7 @@ export function mountDictionary(root, {
     if (Object.hasOwn(messages, child.dataset.i18nLabel)) child.setAttribute("aria-label", messages[child.dataset.i18nLabel]);
   }
   term.placeholder = messages.term;
+  keyInput.placeholder = messages.keyPlaceholder;
   language.value = messages === labels.zh ? "zh" : "en";
   render();
 }
