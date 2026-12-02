@@ -21,4 +21,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run check
+      - run: xvfb-run -a npm run check
+        env:
+          PW_FIREFOX_HEADED: "1"
