@@ -148,11 +148,24 @@ async function request(url, parse, { send = fetch, signal } = {}, init = {}, lim
   }
 }
 
-export function findPlaces(city, options) {
+export async function findPlaces(city, options) {
   const query = normalizeCity(city);
-  if (!query) return Promise.resolve(fail("invalidCity"));
-  const params = new URLSearchParams({ name: query, count: String(placeCount), language: "zh" });
-  return request(geocodingEndpoint + "?" + params, parsePlaces, options);
+  if (!query) return fail("invalidCity");
+  const search = name => {
+    const params = new URLSearchParams({ name, count: String(placeCount), language: "zh" });
+    return request(geocodingEndpoint + "?" + params, parsePlaces, options);
+  };
+  const result = await search(query);
+  if (!result.ok || result.data.length || options?.signal?.aborted) return result;
+
+  // Keep the exact name first. The geocoder indexes some Chinese locations only without these suffixes.
+  const parts = query.split(",");
+  const shortName = parts[0].trim().replace(/^(\p{Script=Han}{2,})[市县縣]$/u, "$1");
+  const shortRegion = parts[1]?.trim().replace(/^(\p{Script=Han}{2,}?)(?:省|(?:维吾尔|壮族|回族)?自治区)$/u, "$1");
+  if (shortName === parts[0].trim() && shortRegion === parts[1]?.trim()) return result;
+  parts[0] = shortName;
+  if (shortRegion !== undefined) parts[1] = shortRegion;
+  return search(parts.join(","));
 }
 
 export function loadWeather(place, options) {

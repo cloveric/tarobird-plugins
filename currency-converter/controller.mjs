@@ -1,5 +1,5 @@
 import { FX_CURRENCIES, normalizeReferenceTable } from "./currency-rates.mjs";
-import { convertAmount, formatRatio, invertRatio, parseAmount, parseManualRate, referenceRatio } from "./arithmetic.mjs";
+import { convertAmount, formatManualRate, formatRatio, invertRatio, parseAmount, parseManualRate, referenceRatio } from "./arithmetic.mjs";
 import { messages } from "./messages.mjs";
 import snapshot from "./reference-snapshot.json";
 
@@ -52,7 +52,13 @@ export function bindConverter(root, { locale, refreshTable, readCache, writeCach
       copyValue = "";
     }
 
-    rate.textContent = ratio ? "1 " + from.value + " = " + formatRatio(ratio).replace(".", decimalSeparator) + " " + to.value : "—";
+    if (ratio) {
+      const shownRate = manual ? formatManualRate(ratio) : { text: formatRatio(ratio), exact: true };
+      rate.textContent = "1 " + from.value + (shownRate.exact ? " = " : " ≈ ")
+        + shownRate.text.replace(".", decimalSeparator) + " " + to.value;
+    } else {
+      rate.textContent = "—";
+    }
     if (manual) {
       asOf.textContent = labels.manualSource;
     } else {
@@ -125,7 +131,7 @@ export function bindConverter(root, { locale, refreshTable, readCache, writeCach
     [from.value, to.value] = [to.value, from.value];
     if (customRatio && from.value !== to.value) {
       customRatio = invertRatio(customRatio);
-      manualRate.value = formatRatio(customRatio).replace(".", decimalSeparator);
+      manualRate.value = formatManualRate(customRatio).text.replace(".", decimalSeparator);
     }
     update();
   }, listen);

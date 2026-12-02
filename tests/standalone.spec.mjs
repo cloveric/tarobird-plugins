@@ -93,6 +93,15 @@ test("currency converter preserves dated rates on failure and can still swap and
   await expect(fx("result")).toContainText("40.00");
   await fx("copy").click();
   expect(await page.evaluate(() => window.lastCopied)).toBe("40.00 USD");
+
+  await fx("amount").fill("999999999999999");
+  await fx("manual-rate").fill("1.234567890123456789012345");
+  const exactResult = await fx("result").textContent();
+  await fx("swap").click();
+  await expect(fx("rate")).toContainText("≈");
+  await fx("swap").click();
+  await expect(fx("manual-rate")).toHaveValue("1.234567890123456789012345");
+  await expect(fx("result")).toHaveText(exactResult);
 });
 
 test("dictionary recovers from a provider failure without losing its session key", async ({ page }, info) => {
@@ -233,6 +242,22 @@ test("weather lets users switch a same-name location and keeps the last forecast
   await expect(page.locator("#search-status")).toContainText("仍显示上次");
   await expect(page.locator("#weather-result")).toBeVisible();
   await expect(page.locator("#location-name")).toContainText("浙江");
+});
+
+test("weather accepts the full Chinese city and province names when only shorter names are indexed", async ({ page }) => {
+  const queries = [];
+  await page.route("https://geocoding-api.open-meteo.com/**", async route => {
+    const name = new URL(route.request().url()).searchParams.get("name");
+    queries.push(name);
+    const results = name === "南京,江苏" ? [{ ...places[0], name: "南京", admin1: "江苏" }] : [];
+    return route.fulfill({ json: { results } });
+  });
+  await page.route("https://api.open-meteo.com/**", route => route.fulfill({ json: forecast }));
+  await page.goto(artifact("weather"));
+  await page.locator("#city-query").fill("南京市，江苏省");
+  await page.locator("#city-query").press("Enter");
+  await expect(page.locator("#location-name")).toContainText("南京 · 江苏");
+  expect(queries).toEqual(["南京市,江苏省", "南京,江苏"]);
 });
 
 function quote(time, price, change, { symbol = "sh600519", name = "测试股份", type = "GP-A" } = {}) {
@@ -400,4 +425,37 @@ test("A-share shows both indices on open and updates saved quotes on a timer wit
   await page.getByRole("button", { name: "刷新指数与自选" }).click();
   await expect(shenzhen).toContainText("未更新");
   await expect(shenzhen.locator(".as-brief-price")).toHaveText("11,000.00");
+});
+
+test("A-share opens the saved quote when the detail request fails and keeps it over older data", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("tarobird.a-share.watchlist.v1", JSON.stringify([{ symbol: "sh600519", name: "贵州茅台" }]));
+  });
+  const snapshotTime = "20261202102800";
+  let detailUnavailable = true;
+  await page.route("https://qt.gtimg.cn/**", route => {
+    const symbol = route.request().url().split("=").at(-1);
+    if (symbol === "sh600519" && detailUnavailable) return route.abort("internetdisconnected");
+    const symbolQuote = (code, time, amount) => quote(time, amount, "0.23", { symbol: code, name: nameBySymbol[code] });
+    const rows = symbol.includes(",") ? indexRows(snapshotTime) : [symbolQuote(symbol, indexTime, "9.00")];
+    if (symbol.endsWith(",sh600519")) rows.push(symbolQuote("sh600519", snapshotTime, "10.50"));
+    return route.fulfill({ contentType: "text/plain; charset=utf-8", body: rows.join("\n") });
+  });
+  await page.goto(artifact("a-share"));
+  const search = page.getByRole("searchbox", { name: "股票代码" });
+  await search.fill("000001");
+  await search.press("Enter");
+  await expect(page.locator("#stock-name")).toHaveText("平安银行");
+  await page.locator("#watchlist-heading").click();
+  const saved = page.getByRole("button", { name: /^贵州茅台.*600519/ });
+  await expect(saved).toContainText("10.50");
+  await saved.press("Enter");
+  await expect(page.locator("#quote-status")).toContainText("600519 的上次行情");
+  await expect(page.locator("#stock-name")).toHaveText("贵州茅台");
+  await expect(page.locator("#quote-price")).toHaveText("10.50");
+
+  detailUnavailable = false;
+  await page.getByRole("button", { name: "刷新当前行情" }).click();
+  await expect(page.locator("#quote-status")).toContainText("已保留较新的行情");
+  await expect(page.locator("#quote-time")).toHaveAttribute("datetime", "2026-12-02T10:28:00+08:00");
 });

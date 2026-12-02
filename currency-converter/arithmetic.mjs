@@ -1,5 +1,6 @@
 const SAME_CURRENCY = { numerator: 1n, denominator: 1n };
 const MANUAL_RATE_LIMIT = 10n ** 12n;
+const MANUAL_RATE_DECIMALS = 24;
 
 export function parseAmount(text, decimalSeparator = ".") {
   const normalized = text.trim().replace(/[０-９．]/g, value => value.normalize("NFKC")).replace(decimalSeparator, ".");
@@ -8,7 +9,7 @@ export function parseAmount(text, decimalSeparator = ".") {
 
 export function parseManualRate(text, decimalSeparator = ".") {
   const normalized = text.trim().replace(/[０-９．]/g, value => value.normalize("NFKC")).replace(decimalSeparator, ".");
-  const rate = parseDecimal(normalized, 13, 24);
+  const rate = parseDecimal(normalized, 13, MANUAL_RATE_DECIMALS);
   if (!rate || rate.numerator * MANUAL_RATE_LIMIT < rate.denominator
     || rate.numerator > rate.denominator * MANUAL_RATE_LIMIT) return undefined;
   return rate;
@@ -41,7 +42,19 @@ export function convertAmount(amount, rate, places) {
 
 export function formatRatio(rate, places = 12) {
   const leadingPlaces = Math.max(0, String(rate.denominator).length - String(rate.numerator).length);
-  return fixedDecimal(rate.numerator, rate.denominator, places + leadingPlaces).replace(/(\.\d*?[1-9])0+$|\.0+$/, "$1");
+  return trimFraction(fixedDecimal(rate.numerator, rate.denominator, places + leadingPlaces));
+}
+
+export function formatManualRate({ numerator, denominator }) {
+  const scaled = numerator * 10n ** BigInt(MANUAL_RATE_DECIMALS);
+  return {
+    text: trimFraction(fixedDecimal(numerator, denominator, MANUAL_RATE_DECIMALS)),
+    exact: scaled % denominator === 0n,
+  };
+}
+
+function trimFraction(text) {
+  return text.replace(/(\.\d*?[1-9])0+$|\.0+$/, "$1");
 }
 
 function fixedDecimal(numerator, denominator, places) {

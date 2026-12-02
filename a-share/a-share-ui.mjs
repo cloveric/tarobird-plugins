@@ -268,17 +268,20 @@ async function loadQuote(symbol, trigger) {
   if (pending !== request) return;
   pending = undefined;
   refreshButton.removeAttribute("aria-disabled");
-  if (!response.ok) {
-    const message = errors[response.error] ?? errors.service;
-    setStatus("error", message + previousQuoteNotice());
-    return;
-  }
-  if (preservePrevious && response.data.time < quote.time) {
-    setStatus("error", "腾讯返回的行情时间早于上一次，已保留较新的行情。");
-    return;
-  }
   const tracked = marketQuotes.get(symbol);
-  quote = tracked && tracked.time > response.data.time ? tracked : response.data;
+  const previous = preservePrevious && (!tracked || quote.time >= tracked.time) ? quote : tracked;
+  if (!response.ok || (previous && response.data.time < previous.time)) {
+    if (previous && previous !== quote) {
+      quote = previous;
+      renderQuote(quote);
+      if (trigger !== refreshButton && document.activeElement === trigger) stockName.focus();
+    }
+    setStatus("error", response.ok
+      ? "腾讯返回的行情时间早于上一次，已保留较新的行情。"
+      : (errors[response.error] ?? errors.service) + previousQuoteNotice());
+    return;
+  }
+  quote = response.data;
   renderQuote(quote);
   if (savedStocks.some(stock => stock.symbol === symbol) && (!marketQuotes.has(symbol) || quote.time >= marketQuotes.get(symbol).time)) {
     marketQuotes.set(symbol, quote);
