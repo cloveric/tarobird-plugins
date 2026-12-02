@@ -386,11 +386,11 @@ test("weather accepts the full Chinese city and province names when only shorter
   expect(queries).toEqual(["南京市,江苏省", "南京,江苏"]);
 });
 
-function quote(time, price, change, { symbol = "sh600519", name = "测试股份", type = "GP-A" } = {}) {
+function quote(time, price, change, { symbol = "sh600519", name = "测试股份", type = "GP-A", extras = {} } = {}) {
   const fields = Array(62).fill("");
   Object.assign(fields, { 1: name, 2: symbol.slice(2), 3: price, 4: "10.00", 5: "10.10", 30: time,
     31: change, 32: String(Number(change) * 10), 33: "10.50", 34: "9.90", 35: price + "/1200/1250000",
-    36: "1200", 61: type });
+    36: "1200", 61: type, ...extras });
   return 'v_' + symbol + '="' + fields.join("~") + '";';
 }
 
@@ -400,6 +400,81 @@ const indexRows = time => [
   quote(time, "3500", "0.20", { symbol: "sh000001", name: nameBySymbol.sh000001, type: "ZS" }),
   quote(time, "11000", "-0.15", { symbol: "sz399001", name: nameBySymbol.sz399001, type: "ZS" }),
 ];
+
+test("stock quotes supports five markets and persists two independently selected benchmarks", async ({ page }, info) => {
+  await page.setViewportSize({ width: 280, height: 440 });
+  const symbols = [];
+  const foreignDate = "2026-12-02 14:30:00";
+  const stockRows = {
+    sh600519: quote(indexTime, "1481.78", "0.72", { name: "贵州茅台" }),
+    hk80700: quote("2026/12/02 16:08:19", "291.80", "-5.00", {
+      symbol: "hk80700", name: "腾讯控股-R", extras: { 0: "100", 63: "GP", 75: "CNY" },
+    }),
+    "usBRK.B": quote("2026-12-01 16:04:44", "573.72", "-0.40", {
+      symbol: "usBRK.B", name: "伯克希尔B", extras: { 0: "200", 2: "BRK.B.N", 35: "USD", 56: "GP" },
+    }),
+    jp285A: quote(foreignDate, "9644", "164", {
+      symbol: "jp285A", name: "Kioxia Holdings Corp.", extras: { 0: "351", 2: "285A.T" },
+    }),
+    kr247540: quote(foreignDate, "91400", "-1800", {
+      symbol: "kr247540", name: "Ecopro BM. Co., Ltd.", extras: { 0: "352", 2: "247540.KQ" },
+    }),
+    gzN225: 'v_gzN225="N225~日经225指数~2026-12-02 14:30:01~60632.51~276.66~0.46~AP~";',
+    gzKS11: 'v_gzKS11="KS11~韩国首尔综合~2026-12-02 14:32:50~5348.86~64.28~1.22~AP~";',
+  };
+  await page.route("https://qt.gtimg.cn/q=**", route => {
+    const batch = route.request().url().split("=").at(-1).split(",");
+    symbols.push(batch);
+    const rows = new Map([...indexRows(indexTime).map(row => [row.match(/^v_(.+?)=/)[1], row]), ...Object.entries(stockRows)]);
+    return route.fulfill({ contentType: "text/plain; charset=utf-8", body: batch.map(code => rows.get(code)).filter(Boolean).join("\n") });
+  });
+  await page.goto(artifact("a-share"));
+  const query = page.locator("#stock-query");
+  const marketSelect = page.locator("#stock-market");
+  for (const [market, input, name, currency, time] of [
+    ["cn", "600519", "贵州茅台", "CNY", "2026-12-02T10:00:00+08:00"],
+    ["hk", "80700", "腾讯控股-R", "CNY", "2026-12-02T16:08:19+08:00"],
+    ["us", "brk-b", "伯克希尔B", "USD", "2026-12-01T16:04:44-05:00"],
+    ["jp", "285A", "Kioxia Holdings Corp.", "JPY", "2026-12-02T15:30:00+09:00"],
+    ["kr", "247540", "Ecopro BM. Co., Ltd.", "KRW", "2026-12-02T15:30:00+09:00"],
+  ]) {
+    await marketSelect.selectOption(market);
+    await query.fill(input);
+    await query.press("Enter");
+    await expect(page.locator("#stock-name")).toHaveText(name);
+    await expect(page.locator("#quote-source")).toContainText(currency);
+    await expect(page.locator("#quote-time")).toHaveAttribute("datetime", time);
+    if (market === "jp" || market === "kr") {
+      await expect(page.locator("#quote-source")).toContainText("延迟");
+      await page.locator("#watch-button").click();
+    }
+  }
+  const first = page.locator("#index-first");
+  const second = page.locator("#index-second");
+  const settings = first.locator("xpath=ancestor::details").locator("summary");
+  await settings.press("Enter");
+  await first.selectOption("gzN225");
+  await second.selectOption("gzKS11");
+  await second.selectOption("gzN225");
+  await expect(first).toHaveValue("gzKS11");
+  await expect(second).toHaveValue("gzN225");
+  await settings.press("Enter");
+  const cards = page.locator("#market-indices .as-index-card");
+  await expect(cards.first()).toContainText("5,348.86");
+  await expect(cards.last()).toContainText("60,632.51");
+  await expect(page.locator("#market-indices")).toBeInViewport({ ratio: 1 });
+  await verifyScreen(page, "13-stock-quotes-global-compact", info);
+
+  await page.reload();
+  await expect(first).toHaveValue("gzKS11");
+  await expect(second).toHaveValue("gzN225");
+  await page.locator("#watchlist-heading").press("Enter");
+  await expect(page.locator("#watchlist li")).toHaveCount(2);
+  await expect.poll(() => symbols.some(batch => ["gzKS11", "gzN225", "jp285A", "kr247540"].every(symbol => batch.includes(symbol)))).toBe(true);
+  await page.getByRole("button", { name: /^Kioxia Holdings Corp\./ }).press("Enter");
+  await expect(page.locator("#stock-name")).toHaveText("Kioxia Holdings Corp.");
+  await expect(marketSelect).toHaveValue("jp");
+});
 
 test("A-share compact view fits the quote, watchlist and both indices on a short screen", async ({ page }, info) => {
   await page.setViewportSize({ width: 280, height: 440 });

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>A 股行情</title>
+  <title>股票行情</title>
   <style>
     /* Theme tokens scoped strictly to .as-page and .as-app (no global leakage) */
     .as-page,
@@ -443,12 +443,27 @@
       margin: 0;
     }
 
+    .as-query-grid {
+      display: grid;
+      grid-template-columns: 78px minmax(0, 1fr);
+      gap: 8px;
+      align-items: end;
+      min-width: 0;
+    }
+
+    .as-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
     .as-label-row {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 2px 8px;
+      gap: 2px 6px;
       min-width: 0;
     }
 
@@ -458,6 +473,82 @@
       letter-spacing: 0.01em;
       color: var(--as-text-secondary);
       user-select: none;
+    }
+
+    .as-select-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .as-select {
+      width: 100%;
+      min-width: 0;
+      min-height: 40px;
+      margin: 0;
+      padding: 8px 26px 8px 10px;
+      font-family: var(--as-font-sans);
+      font-size: 0.875rem;
+      font-weight: 550;
+      line-height: 1.35;
+      color: var(--as-text-primary);
+      background-color: var(--as-bg-input);
+      border: 1px solid var(--as-border-default);
+      border-radius: var(--as-radius-input);
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+    }
+
+    .as-select option,
+    .as-select optgroup {
+      background-color: var(--as-bg-input);
+      color: var(--as-text-primary);
+    }
+
+    .as-select:hover:not(:disabled) {
+      border-color: var(--as-border-strong);
+    }
+
+    .as-select:focus {
+      border-color: var(--as-focus-ring);
+      box-shadow: 0 0 0 3px var(--as-focus-halo);
+    }
+
+    .as-select:focus-visible {
+      border-color: var(--as-focus-ring);
+      outline: 2px solid var(--as-focus-ring);
+      outline-offset: 1px;
+      box-shadow: 0 0 0 4px var(--as-focus-halo);
+    }
+
+    .as-select:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .as-select-chevron {
+      position: absolute;
+      inset-inline-end: 8px;
+      width: 14px;
+      height: 14px;
+      color: var(--as-text-muted);
+      pointer-events: none;
+      flex-shrink: 0;
+      transition: color 140ms ease;
+    }
+
+    .as-select-wrap:hover .as-select-chevron,
+    .as-select:focus + .as-select-chevron {
+      color: var(--as-text-primary);
     }
 
     .as-search-row {
@@ -945,8 +1036,8 @@
     .as-quote-price {
       margin: 0;
       min-width: 0;
-      font-size: clamp(1.75rem, 11vw, 2.25rem);
-      font-size: clamp(1.75rem, 10.5cqi, 2.25rem);
+      font-size: clamp(1.5rem, 9.5vw, 2.0625rem);
+      font-size: clamp(1.5rem, 9.5cqi, 2.0625rem);
       font-weight: 740;
       line-height: 1.08;
       letter-spacing: -0.03em;
@@ -1043,15 +1134,23 @@
       color: var(--as-flat-text);
     }
 
-    /* Quote timestamp bar (#quote-time) */
+    /* Quote timestamp & source bar (#quote-time, #quote-source) */
     .as-time-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 2px 8px;
+      gap: 4px 8px;
       min-width: 0;
       padding-top: 5px;
       border-top: 1px solid var(--as-border-subtle);
+    }
+
+    .as-quote-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     .as-timestamp {
@@ -1060,6 +1159,21 @@
       flex-wrap: wrap;
       gap: 2px 5px;
       min-width: 0;
+    }
+
+    .as-quote-source {
+      display: block;
+      min-width: 0;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      line-height: 1.32;
+      color: var(--as-text-muted);
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    .as-quote-source:empty {
+      display: none;
     }
 
     .as-details-toggle::after {
@@ -1194,142 +1308,31 @@
       }
     }
 
-    /* Compact narrow column: viewport <= 300px */
-    @media (max-width: 300px) {
-      .as-page {
-        padding: 4px 6px;
-      }
-
-      .as-app {
-        padding: 10px;
-        gap: 7px;
-        border-radius: 14px;
-      }
+    .as-code-help {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      color: var(--as-accent-soft-text);
+      font-size: 0.71875rem;
+      font-weight: 550;
+      line-height: 1.3;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+      text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
+      border-radius: 4px;
+      overflow-wrap: anywhere;
+      transition: color 120ms ease, text-decoration-color 120ms ease;
     }
 
-    /* Compact narrow column: container <= 296px (280px TaroBird sidebar) */
-    @container as-shell (max-width: 296px) {
-      .as-search-row {
-        gap: 6px;
-      }
-
-      .as-input {
-        min-height: 38px;
-        padding: 7px 10px;
-        font-size: 0.875rem;
-      }
-
-      .as-submit-btn {
-        min-height: 38px;
-        padding: 7px 11px;
-        font-size: 0.84375rem;
-      }
-
-      .as-status {
-        padding: 7px 9px;
-        font-size: 0.75rem;
-      }
-
-      .as-hero-card {
-        padding: 10px;
-        gap: 6px;
-      }
-
-      .as-stock-name {
-        font-size: 1rem;
-      }
-
-      .as-refresh-btn {
-        min-height: 28px;
-        padding: 4px 8px;
-        font-size: 0.71875rem;
-      }
-
-      #refresh-button span { display: none; }
-
-      .as-price-block {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
-        align-items: center;
-        gap: 6px;
-      }
-      .as-quote-price { font-size: 1.625rem; }
-
-      .as-price-move {
-        padding: 3px 6px;
-        font-size: 0.75rem;
-        gap: 2px 5px;
-      }
-
-      .as-quote-time {
-        font-size: 0.71875rem;
-      }
-
-      .as-metrics {
-        gap: 5px;
-      }
-
-      .as-metric {
-        padding: 7px 8px;
-      }
-
-      .as-metric-value {
-        font-size: 0.84375rem;
-      }
+    .as-code-help:hover {
+      text-decoration-color: currentColor;
     }
 
-    /* Touch devices */
-    @media (pointer: coarse) {
-      .as-input {
-        min-height: 44px;
-        font-size: 1rem;
-      }
-
-      .as-submit-btn {
-        min-height: 44px;
-        padding: 8px 15px;
-      }
-
-      .as-refresh-btn {
-        min-height: 36px;
-        padding: 6px 11px;
-      }
+    .as-code-help:focus-visible {
+      outline: 2px solid var(--as-focus-ring);
+      outline-offset: 2px;
     }
-
-    /* High contrast / forced colors */
-    @media (forced-colors: active) {
-      .as-app,
-      .as-hero-card,
-      .as-price-move,
-      .as-metric,
-      .as-status,
-      .as-submit-btn,
-      .as-refresh-btn {
-        border: 1px solid ButtonBorder;
-      }
-
-      .as-app :focus-visible {
-        outline: 2px solid Highlight;
-        outline-offset: 2px;
-      }
-    }
-
-    /* Reduced motion */
-    @media (prefers-reduced-motion: reduce) {
-      .as-app,
-      .as-app *,
-      .as-app *::before,
-      .as-app *::after {
-        transition: none !important;
-        animation: none !important;
-      }
-
-      .as-submit-btn:active,
-      .as-refresh-btn:active {
-        transform: none !important;
-      }
-    }
-    .as-code-help { color: var(--as-accent-soft-text); font-size: 0.75rem; }
 
     .as-watchlist {
       border: 1px solid var(--as-border-default);
@@ -1342,7 +1345,13 @@
       color: var(--as-text-primary);
       font-size: 0.875rem;
       font-weight: 650;
+      border-radius: var(--as-radius-panel);
       cursor: pointer;
+    }
+
+    .as-watchlist summary:focus-visible {
+      outline: 2px solid var(--as-focus-ring);
+      outline-offset: -2px;
     }
 
     .as-watch-count,
@@ -1416,6 +1425,10 @@
       background: var(--as-accent-soft-bg);
     }
 
+    .as-market-overview {
+      min-width: 0;
+    }
+
     .as-market-heading {
       display: flex;
       align-items: center;
@@ -1444,6 +1457,115 @@
       font-weight: 650;
       font-size: 0.8125rem;
       line-height: 1.32;
+      overflow-wrap: anywhere;
+    }
+
+    .as-index-picker {
+      margin-top: 6px;
+      background: var(--as-bg-panel);
+      border: 1px solid var(--as-border-subtle);
+      border-radius: var(--as-radius-pill);
+      min-width: 0;
+    }
+
+    .as-index-picker-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 30px;
+      padding: 5px 10px;
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--as-text-secondary);
+      border-radius: var(--as-radius-pill);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 120ms ease, background-color 120ms ease;
+    }
+
+    .as-index-picker-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .as-index-picker-summary:hover {
+      color: var(--as-text-primary);
+      background-color: var(--as-btn-bg-hover);
+    }
+
+    .as-index-picker-summary:focus-visible {
+      outline: 2px solid var(--as-focus-ring);
+      outline-offset: -2px;
+    }
+
+    .as-index-picker[open] > .as-index-picker-summary {
+      color: var(--as-text-primary);
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      border-bottom: 1px solid var(--as-border-subtle);
+    }
+
+    .as-index-picker-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .as-index-picker-title svg {
+      width: 13px;
+      height: 13px;
+      color: var(--as-text-muted);
+      flex-shrink: 0;
+    }
+
+    .as-picker-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--as-text-muted);
+      flex-shrink: 0;
+      transition: transform 150ms ease, color 120ms ease;
+    }
+
+    .as-index-picker[open] > .as-index-picker-summary .as-picker-chevron {
+      transform: rotate(180deg);
+      color: var(--as-text-primary);
+    }
+
+    .as-index-picker-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+
+    .as-index-picker-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .as-picker-label {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .as-select-compact {
+      min-height: 34px;
+      padding: 5px 26px 5px 9px;
+      font-size: 0.8125rem;
+      border-radius: var(--as-radius-pill);
+    }
+
+    #market-status:not(:empty) {
+      margin-top: 4px;
     }
 
     .as-brief {
@@ -1472,8 +1594,208 @@
     .as-brief-time { flex-basis: 100%; }
     .as-brief-state[data-stale="true"] { color: var(--as-warning-text); }
 
+    /* Compact narrow column: viewport <= 300px */
+    @media (max-width: 300px) {
+      .as-page {
+        padding: 4px 6px;
+      }
+
+      .as-app {
+        padding: 9px 10px;
+        gap: 6px;
+        border-radius: 14px;
+      }
+    }
+
+    /* Compact narrow column: container <= 296px (280px TaroBird sidebar) */
+    @container as-shell (max-width: 296px) {
+      .as-header-meta {
+        font-size: 0.6875rem;
+        letter-spacing: -0.01em;
+      }
+
+      .as-query-grid {
+        grid-template-columns: 66px minmax(0, 1fr);
+        gap: 5px;
+      }
+
+      .as-field {
+        gap: 4px;
+      }
+
+      .as-search-row {
+        gap: 5px;
+      }
+
+      .as-select {
+        min-height: 36px;
+        padding: 6px 21px 6px 7px;
+        font-size: 0.8125rem;
+      }
+
+      .as-select-chevron {
+        inset-inline-end: 6px;
+        width: 13px;
+        height: 13px;
+      }
+
+      .as-input {
+        min-height: 36px;
+        padding: 6px 8px;
+        font-size: 0.84375rem;
+      }
+
+      .as-input::placeholder {
+        font-size: 0.78125rem;
+      }
+
+      .as-submit-btn {
+        min-height: 36px;
+        padding: 6px 10px;
+        font-size: 0.8125rem;
+      }
+
+      .as-status {
+        padding: 7px 9px;
+        font-size: 0.75rem;
+      }
+
+      .as-hero-card {
+        padding: 9px 10px;
+        gap: 5px;
+      }
+
+      .as-stock-name {
+        font-size: 1rem;
+      }
+
+      .as-quote-actions {
+        gap: 5px;
+      }
+
+      .as-refresh-btn {
+        min-height: 28px;
+        padding: 4px 8px;
+        font-size: 0.71875rem;
+      }
+
+      #refresh-button span { display: none; }
+
+      .as-price-block {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 4px 6px;
+        padding-block: 1px;
+      }
+
+      .as-quote-price {
+        font-size: clamp(1.25rem, 8.2vw, 1.4375rem);
+        font-size: clamp(1.25rem, 8.2cqi, 1.4375rem);
+      }
+
+      .as-price-move {
+        padding: 3px 6px;
+        font-size: 0.75rem;
+        gap: 2px 4px;
+      }
+
+      .as-time-bar {
+        padding-top: 4px;
+        gap: 4px 6px;
+      }
+
+      .as-quote-time {
+        font-size: 0.71875rem;
+      }
+
+      .as-quote-source {
+        font-size: 0.6875rem;
+        line-height: 1.28;
+      }
+
+      .as-metrics {
+        gap: 5px;
+      }
+
+      .as-metric {
+        padding: 7px 8px;
+      }
+
+      .as-metric-value {
+        font-size: 0.84375rem;
+      }
+
+      .as-watchlist summary {
+        padding: 5px 10px;
+        font-size: 0.84375rem;
+      }
+
+      #watchlist-status:empty {
+        margin-block: -3px;
+      }
+
+      .as-index-card {
+        padding: 5px 6px;
+      }
+
+      .as-index-card .as-brief {
+        font-size: 0.71875rem;
+        column-gap: 4px;
+        margin-top: 2px;
+      }
+
+      .as-index-card .as-brief-change {
+        font-size: 0.71875rem;
+      }
+
+      .as-index-picker {
+        margin-top: 5px;
+      }
+
+      .as-index-picker-summary {
+        min-height: 28px;
+        padding: 4px 9px;
+      }
+
+      .as-index-picker-body {
+        padding: 7px 8px;
+        gap: 5px;
+      }
+
+      .as-select-compact {
+        min-height: 32px;
+        padding: 5px 24px 5px 8px;
+        font-size: 0.78125rem;
+      }
+    }
+
+    /* Touch devices */
     @media (pointer: coarse) {
+      .as-query-grid {
+        grid-template-columns: 78px minmax(0, 1fr);
+      }
+
+      .as-input,
+      .as-select,
+      .as-select-compact {
+        min-height: 44px;
+        font-size: 1rem;
+      }
+
+      .as-submit-btn {
+        min-height: 44px;
+        padding: 8px 15px;
+      }
+
+      .as-refresh-btn {
+        min-height: 36px;
+        padding: 6px 11px;
+      }
+
       .as-watchlist summary { padding-block: 12px; }
+      .as-index-picker-summary { min-height: 44px; }
       #refresh-button { min-width: 44px; }
       .as-details-toggle,
       .as-watch-btn,
@@ -1481,10 +1803,48 @@
       #refresh-button,
       #market-refresh { min-height: 44px; }
     }
+
+    /* High contrast / forced colors */
+    @media (forced-colors: active) {
+      .as-app,
+      .as-select,
+      .as-hero-card,
+      .as-price-move,
+      .as-metric,
+      .as-status,
+      .as-submit-btn,
+      .as-refresh-btn,
+      .as-watchlist,
+      .as-index-card,
+      .as-index-picker {
+        border: 1px solid ButtonBorder;
+      }
+
+      .as-app :focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .as-app,
+      .as-app *,
+      .as-app *::before,
+      .as-app *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+
+      .as-submit-btn:active,
+      .as-refresh-btn:active {
+        transform: none !important;
+      }
+    }
   </style>
 </head>
 <body class="as-page">
-  <main class="as-app" aria-label="A 股行情查询">
+  <main class="as-app" aria-label="股票行情查询">
     <header class="as-header">
       <h1 class="as-title">
         <span class="as-title-mark" aria-hidden="true">
@@ -1493,32 +1853,51 @@
             <path d="M10.25 4.5h3.25v3.25"></path>
           </svg>
         </span>
-        <span>A 股行情</span>
+        <span>股票行情</span>
       </h1>
-      <span class="as-header-meta">沪 · 深 · 北</span>
+      <span class="as-header-meta">A·港·美·日·韩</span>
     </header>
 
     <form id="quote-form" class="as-query-form" aria-label="股票行情查询" novalidate>
-      <div class="as-label-row">
-        <label class="as-field-label" for="stock-query">股票代码</label>
-        <a class="as-code-help" href="https://stockapp.finance.qq.com/mstats/" target="_blank" rel="noreferrer">去腾讯查代码</a>
-      </div>
-      <div class="as-search-row">
-        <input
-          id="stock-query"
-          class="as-input as-query-input"
-          type="search"
-          inputmode="text"
-          enterkeyhint="search"
-          autocomplete="off"
-          autocapitalize="characters"
-          autocorrect="off"
-          spellcheck="false"
-          maxlength="32"
-          placeholder="如 600519 或 000001.SZ"
-          aria-describedby="quote-status"
-        >
-        <button type="submit" id="query-button" class="as-submit-btn">查询</button>
+      <div class="as-query-grid">
+        <div class="as-field as-market-field">
+          <label class="as-field-label" for="stock-market">市场</label>
+          <div class="as-select-wrap">
+            <select id="stock-market" class="as-select">
+              <option value="cn" selected>A 股</option>
+              <option value="hk">港股</option>
+              <option value="us">美股</option>
+              <option value="jp">日股</option>
+              <option value="kr">韩股</option>
+            </select>
+            <svg class="as-select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M4.5 6.25 8 9.75l3.5-3.5"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="as-field as-code-field">
+          <div class="as-label-row">
+            <label class="as-field-label" for="stock-query">股票代码</label>
+            <a id="market-link" class="as-code-help" href="https://stockapp.finance.qq.com/mstats/" target="_blank" rel="noreferrer">交易所查代码</a>
+          </div>
+          <div class="as-search-row">
+            <input
+              id="stock-query"
+              class="as-input as-query-input"
+              type="search"
+              inputmode="text"
+              enterkeyhint="search"
+              autocomplete="off"
+              autocapitalize="characters"
+              autocorrect="off"
+              spellcheck="false"
+              maxlength="32"
+              placeholder="600519 / AAPL"
+              aria-describedby="quote-status"
+            >
+            <button type="submit" id="query-button" class="as-submit-btn">查询</button>
+          </div>
+        </div>
       </div>
     </form>
 
@@ -1558,9 +1937,12 @@
         </div>
 
         <div class="as-time-bar">
-          <div class="as-timestamp">
-            <span class="as-time-label">时间</span>
-            <time id="quote-time" class="as-quote-time"></time>
+          <div class="as-quote-meta">
+            <div class="as-timestamp">
+              <span class="as-time-label">时间</span>
+              <time id="quote-time" class="as-quote-time"></time>
+            </div>
+            <small id="quote-source" class="as-quote-source"></small>
           </div>
           <button type="button" class="as-refresh-btn as-details-toggle" id="quote-details" aria-expanded="false" aria-controls="quote-metrics">明细</button>
         </div>
@@ -1601,19 +1983,49 @@
     </details>
     <p id="watchlist-status" class="as-watch-message" role="status" aria-atomic="true"></p>
 
-    <section id="market-overview" aria-labelledby="market-heading">
+    <section id="market-overview" class="as-market-overview" aria-labelledby="market-heading">
       <div class="as-market-heading">
-        <h2 id="market-heading">沪深指数</h2>
+        <h2 id="market-heading">大盘指数</h2>
         <button type="button" id="market-refresh" class="as-refresh-btn">刷新指数与自选</button>
       </div>
       <div id="market-indices" class="as-index-grid"></div>
+      <details id="index-picker" class="as-index-picker">
+        <summary class="as-index-picker-summary">
+          <span class="as-index-picker-title">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M2.5 5h11M2.5 11h11"></path>
+              <circle cx="5.5" cy="5" r="1.5" fill="currentColor" stroke="none"></circle>
+              <circle cx="10.5" cy="11" r="1.5" fill="currentColor" stroke="none"></circle>
+            </svg>
+            <span>切换指数</span>
+          </span>
+          <svg class="as-picker-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M4.5 6.25 8 9.75l3.5-3.5"></path>
+          </svg>
+        </summary>
+        <div class="as-index-picker-body">
+          <div class="as-index-picker-row">
+            <label class="as-field-label as-picker-label" for="index-first">指数一</label>
+            <div class="as-select-wrap">
+              <select id="index-first" class="as-select as-select-compact"></select>
+              <svg class="as-select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M4.5 6.25 8 9.75l3.5-3.5"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="as-index-picker-row">
+            <label class="as-field-label as-picker-label" for="index-second">指数二</label>
+            <div class="as-select-wrap">
+              <select id="index-second" class="as-select as-select-compact"></select>
+              <svg class="as-select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M4.5 6.25 8 9.75l3.5-3.5"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </details>
       <p id="market-status" class="as-watch-message" role="status" aria-atomic="true"></p>
     </section>
-
-    <footer class="as-footer" aria-label="数据来源说明">
-      <p class="as-attribution"><a class="as-source-name" href="https://gu.qq.com/" target="_blank" rel="noreferrer">腾讯自选股</a></p>
-      <p class="as-time-note">行情时间为北京时间</p>
-    </footer>
   </main>
   <!-- a-share-script -->
 </body>

@@ -1,38 +1,36 @@
-# China A-Share Quotes
+# Stock Quotes
 
-Download the released HTML file and open it in a browser. Enter a six-digit
-A-share ticker such as `600519`, `000001` or `920011`. You can include the
-exchange prefix or suffix, for example `SZ000001` or `000001.SZ`. Beijing listings use their current
-`920` codes. [Beijing Stock Exchange code conversion table](https://www.bse.cn/service/code_mapping.html)
+Download the released HTML file and open it in a browser. Choose a market
+and enter a ticker. An explicit exchange suffix also selects a market.
 
-If you only have the stock name, use the link on the search form to find its
-code in Tencent's market center. [Tencent market center](https://stockapp.finance.qq.com/mstats/)
+| Market | Example inputs | Quote time |
+| --- | --- | --- |
+| Mainland China | `600519`, `000001.SZ`, `920011.BJ` | Beijing |
+| Hong Kong | `00700`, `0700.HK` | Hong Kong |
+| United States | `AAPL`, `BRK.B`, `MSFT.US` | US Eastern |
+| Japan | `7203`, `285A.T` | Tokyo |
+| South Korea | `005930`, `247540.KQ` | Seoul |
 
-The compact quote card shows the latest available price, change and quote time.
-Select **明细** to see previous close, open, high, low, volume and turnover.
-Quote times are shown in Beijing time
-(UTC+08:00). Use **刷新** to request another snapshot. If a refresh fails, the
-last successful result stays visible with its original ticker and timestamp,
-including when a lookup for another ticker fails.
+The compact quote card shows the latest available price, its currency,
+change, and quote time. Quotes come from Tencent, require no login or API key,
+and may be delayed. The app shows a delay notice on Japanese and Korean
+quotes. **明细** expands open, high, low, previous close, volume, and turnover
+when the source supplies them. A failed refresh leaves the previous quote
+visible with its original timestamp.
 
-Select **加入自选** on a quote to save the stock. Open **自选股** beside the
-search area to see current prices and percentage changes, look up a stock,
-or remove it. The browser stores the list
-locally. Reopen the same HTML file in the same browser profile to find it
-again. If storage is disabled, the page reports that the list lasts only for
-the current page. The bottom panel shows the Shanghai Composite and Shenzhen
-Component indices even before a stock is searched. While the page is visible,
-the indices and the open watchlist refresh about every 30 seconds. The panel
-also has a manual refresh button. Each quote shows the time supplied by
-Tencent. If a quote can't be updated, its previous value and time stay visible
-with an update notice.
+Select **加入自选** to follow stocks from different markets in one list.
+The bottom panel lets you choose any two supported indices, including
+Shanghai Composite, Shenzhen Component, Hang Seng, S&P 500, Nikkei 225,
+TOPIX, KOSPI and KOSDAQ. It starts with Shanghai and Shenzhen. While the
+page is visible, the selected indices and expanded watchlist refresh about
+every 30 seconds. Manual refresh also updates a collapsed watchlist.
+The browser keeps the watchlist and index choices for the same local file
+path and profile.
 
-An individual lookup requests one ticker. The market summary batches symbols
-in requests to the same Tencent endpoint. The HTML decodes the
-response as text using its declared character encoding and displays only the
-selected quote fields. No account or API key is required. Prices and turnover
-are in CNY. The volume unit follows Tencent's feed for that board, in lots
-(手) or shares (股). [Tencent quote page](https://gu.qq.com/sh600519)
+The market summary batches symbols on the same
+[Tencent Quotes](https://stockapp.finance.qq.com/mstats/?id=indices) endpoint.
+It decodes and validates the response as text. Tickers absent from the
+provider's feed are reported as unavailable.
 
 ## Build and test
 

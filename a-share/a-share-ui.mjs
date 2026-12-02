@@ -1,12 +1,15 @@
-import { fetchMarketQuotes, fetchQuote, MARKET_INDICES, normalizeSymbol } from "./a-share-api.mjs";
+import { DEFAULT_INDICES, STOCK_MARKETS, MARKET_INDICES, marketForSymbol, normalizeSymbol, fetchMarketQuotes, fetchQuote } from "./a-share-api.mjs";
 
 const byId = id => document.getElementById(id);
 const form = byId("quote-form");
+const marketSelect = byId("stock-market");
+const marketLink = byId("market-link");
 const queryInput = byId("stock-query");
 const status = byId("quote-status");
 const result = byId("quote-result");
 const stockName = byId("stock-name");
 const quoteTime = byId("quote-time");
+const quoteSource = byId("quote-source");
 const quoteDetails = byId("quote-details");
 const quoteMetrics = byId("quote-metrics");
 const refreshButton = byId("refresh-button");
@@ -16,15 +19,23 @@ const watchlistPanel = byId("watchlist-panel");
 const watchlist = byId("watchlist");
 const watchlistStatus = byId("watchlist-status");
 const indices = byId("market-indices");
+const indexSelectors = [byId("index-first"), byId("index-second")];
 const marketRefresh = byId("market-refresh");
 const marketStatus = byId("market-status");
 const watchlistKey = "tarobird.a-share.watchlist.v1";
+const indicesKey = "tarobird.a-share.indices.v1";
 const sessionOnly = "浏览器无法保存自选股，列表仅保留在当前页面。";
 const pollMs = 30_000;
-const markets = { sh: "上交所", sz: "深交所", bj: "北交所" };
+const exchanges = { sh: "上交所", sz: "深交所", bj: "北交所", hk: "港股", us: "美股", jp: "日股", kr: "韩股" };
+const marketLinks = {
+  cn: "https://stockapp.finance.qq.com/mstats/",
+  hk: "https://www.hkex.com.hk/Market-Data/Securities-Prices/Equities?sc_lang=zh-HK",
+  us: "https://www.nasdaq.com/market-activity/stocks/screener",
+  jp: "https://www.jpx.co.jp/english/listing/co-search/index.html",
+  kr: "https://data.krx.co.kr/",
+};
 const errors = {
-  invalidCode: "请输入有效的 A 股代码，如 600519 或 SZ000001。",
-  notFound: "腾讯未返回这只 A 股的行情，请核对代码。",
+  notFound: "腾讯暂未返回该股票行情，请核对市场和代码。",
   timeout: "腾讯行情请求超时，请重试。",
   network: "无法连接腾讯行情，请检查网络后重试。",
   rateLimit: "腾讯行情请求过多，请稍后重试。",
@@ -43,6 +54,26 @@ const marketQuotes = new Map();
 const marketMisses = new Set();
 let marketRequest;
 let marketTimer;
+let selectedIndices = readIndices();
+let indexStorageNotice = "";
+
+function readIndices() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(indicesKey));
+    if (Array.isArray(stored) && stored.length === 2 && stored[0] !== stored[1]
+      && stored.every(symbol => typeof symbol === "string" && Object.hasOwn(MARKET_INDICES, symbol))) return stored;
+  } catch {
+    // Defaults are usable when storage is disabled or its contents are invalid.
+  }
+  return [...DEFAULT_INDICES];
+}
+
+function setSearchMarket(market) {
+  marketSelect.value = market;
+  queryInput.placeholder = "如 " + STOCK_MARKETS[market].examples[0];
+  marketLink.href = marketLinks[market];
+  marketLink.textContent = market === "cn" ? "去腾讯查代码" : "查股票代码";
+}
 
 function readWatchlist() {
   if (!canSave) return;
@@ -98,10 +129,11 @@ function renderWatchlist() {
     open.dataset.symbol = symbol;
     open.textContent = name + " ";
     code.className = "as-watch-code";
-    code.textContent = markets[symbol.slice(0, 2)] + " " + ticker;
+    code.textContent = exchanges[symbol.slice(0, 2)] + " " + ticker;
     open.append(code, makeBrief(symbol));
     open.addEventListener("click", () => {
       open.focus({ preventScroll: true });
+      setSearchMarket(marketForSymbol(symbol));
       queryInput.value = ticker;
       queryInput.removeAttribute("aria-invalid");
       loadQuote(symbol, open);
@@ -178,13 +210,16 @@ function renderBrief(brief) {
   const data = marketQuotes.get(symbol);
   const missed = marketMisses.has(symbol);
   const [price, change, time, note] = brief.children;
-  price.textContent = display(data?.price ?? null, priceFormat);
+  const market = marketForSymbol(symbol);
+  const suffix = !Object.hasOwn(MARKET_INDICES, symbol) && market !== "cn" && data?.currency ? " " + data.currency : "";
+  price.textContent = display(data?.price ?? null, priceFormat, suffix);
   change.textContent = display(data?.changePercent ?? null, signedFormat, "%");
   const delta = data?.changePercent ?? 0;
   change.dataset.trend = delta > 0 ? "up" : delta < 0 ? "down" : "flat";
   time.hidden = !data;
   time.dateTime = data?.time ?? "";
   time.textContent = data ? data.time.slice(5, 19).replace("T", " ") : "";
+  time.title = STOCK_MARKETS[market].zone + (market === "jp" || market === "kr" ? " · 行情可能延迟" : "");
   note.dataset.stale = String(missed);
   note.textContent = missed ? (data ? "未更新" : "暂不可用") : (data ? "" : "等待行情");
   note.hidden = !note.textContent;
@@ -199,7 +234,7 @@ function stopMarketRefresh() {
 
 async function refreshMarket({ allSaved = false, immediate = false } = {}) {
   if (document.hidden && !immediate) return;
-  const symbols = [...Object.keys(MARKET_INDICES), ...savedStocks
+  const symbols = [...selectedIndices, ...savedStocks
     .filter(stock => allSaved || watchlistPanel.open || stock.symbol === quote?.symbol)
     .map(stock => stock.symbol)];
   const key = symbols.join(",");
@@ -214,29 +249,30 @@ async function refreshMarket({ allSaved = false, immediate = false } = {}) {
   marketRefresh.removeAttribute("aria-busy");
   let missed = 0;
   for (const symbol of symbols) {
-    if (!Object.hasOwn(MARKET_INDICES, symbol) && !savedStocks.some(stock => stock.symbol === symbol)) continue;
+    if (!selectedIndices.includes(symbol) && !savedStocks.some(stock => stock.symbol === symbol)) continue;
     const data = updates.get(symbol);
     const previous = marketQuotes.get(symbol);
-    if (!data || (previous && data.time < previous.time)) {
+    if (!data || (previous && Date.parse(data.time) < Date.parse(previous.time))) {
       marketMisses.add(symbol);
       missed++;
       continue;
     }
     marketQuotes.set(symbol, data);
     marketMisses.delete(symbol);
-    if (quote?.symbol === symbol && !pending && data.time >= quote.time) {
+    if (quote?.symbol === symbol && !pending && Date.parse(data.time) >= Date.parse(quote.time)) {
       quote = data;
       renderQuote(quote);
     }
   }
   for (const brief of document.querySelectorAll(".as-brief")) renderBrief(brief);
-  marketStatus.textContent = missed ? "有行情未更新，可稍后重试。" : "";
+  marketStatus.textContent = (missed ? "有行情未更新，可稍后重试。" : "") + indexStorageNotice;
   if (!document.hidden) marketTimer = setTimeout(refreshMarket, pollMs);
 }
 
 function renderQuote(data) {
+  const market = marketForSymbol(data.symbol);
   stockName.textContent = data.name;
-  byId("stock-code").textContent = markets[data.market] + " " + data.code;
+  byId("stock-code").textContent = exchanges[data.market] + " " + data.code;
   byId("quote-price").textContent = display(data.price, priceFormat);
   byId("change-value").textContent = display(data.change, signedFormat);
   byId("change-percent").textContent = display(data.changePercent, signedFormat, "%");
@@ -244,6 +280,9 @@ function renderQuote(data) {
   priceMove.dataset.trend = direction > 0 ? "up" : direction < 0 ? "down" : "flat";
   quoteTime.dateTime = data.time;
   quoteTime.textContent = data.time.slice(0, 19).replace("T", " ");
+  quoteTime.title = STOCK_MARKETS[market].zone;
+  quoteSource.textContent = ["腾讯", STOCK_MARKETS[market].zone, data.currency,
+    market === "jp" || market === "kr" ? "行情可能延迟" : ""].filter(Boolean).join(" · ");
   byId("previous-close").textContent = display(data.previousClose, priceFormat);
   byId("open-price").textContent = display(data.open, priceFormat);
   byId("high-price").textContent = display(data.high, priceFormat);
@@ -252,9 +291,10 @@ function renderQuote(data) {
 
   const amount = byId("turnover");
   const divisor = data.turnover >= 1e8 ? 1e8 : data.turnover >= 1e4 ? 1e4 : 1;
-  const unit = divisor === 1e8 ? " 亿元" : divisor === 1e4 ? " 万元" : " 元";
-  amount.textContent = data.turnover === null ? "—" : moneyFormat.format(data.turnover / divisor) + unit;
-  amount.title = display(data.turnover, moneyFormat, " 元");
+  const scale = divisor === 1e8 ? " 亿" : divisor === 1e4 ? " 万" : "";
+  const unit = data.currency === "CNY" ? (scale || " ") + "元" : scale + (data.currency ? " " + data.currency : "");
+  amount.textContent = display(data.turnover === null ? null : data.turnover / divisor, moneyFormat, unit);
+  amount.title = display(data.turnover, moneyFormat, data.currency === "CNY" ? " 元" : data.currency ? " " + data.currency : "");
   renderWatchButton();
   result.hidden = false;
 }
@@ -271,8 +311,8 @@ async function loadQuote(symbol, trigger) {
   pending = undefined;
   refreshButton.removeAttribute("aria-disabled");
   const tracked = marketQuotes.get(symbol);
-  const previous = preservePrevious && (!tracked || quote.time >= tracked.time) ? quote : tracked;
-  if (!response.ok || (previous && response.data.time < previous.time)) {
+  const previous = preservePrevious && (!tracked || Date.parse(quote.time) >= Date.parse(tracked.time)) ? quote : tracked;
+  if (!response.ok || (previous && Date.parse(response.data.time) < Date.parse(previous.time))) {
     if (previous && previous !== quote) {
       quote = previous;
       renderQuote(quote);
@@ -285,7 +325,8 @@ async function loadQuote(symbol, trigger) {
   }
   quote = response.data;
   renderQuote(quote);
-  if (savedStocks.some(stock => stock.symbol === symbol) && (!marketQuotes.has(symbol) || quote.time >= marketQuotes.get(symbol).time)) {
+  if (savedStocks.some(stock => stock.symbol === symbol)
+    && (!marketQuotes.has(symbol) || Date.parse(quote.time) >= Date.parse(marketQuotes.get(symbol).time))) {
     marketQuotes.set(symbol, quote);
     marketMisses.delete(symbol);
     for (const brief of watchlist.querySelectorAll(".as-brief")) renderBrief(brief);
@@ -296,26 +337,34 @@ async function loadQuote(symbol, trigger) {
 
 form.addEventListener("submit", event => {
   event.preventDefault();
-  const symbol = normalizeSymbol(queryInput.value);
+  const market = marketSelect.value;
+  const symbol = normalizeSymbol(queryInput.value, market);
   if (!symbol) {
     pending?.abort();
     pending = undefined;
     refreshButton.removeAttribute("aria-disabled");
     queryInput.setAttribute("aria-invalid", "true");
-    setStatus("error", errors.invalidCode + previousQuoteNotice());
+    const { label, examples } = STOCK_MARKETS[market];
+    setStatus("error", "请输入 " + label + "代码，如 " + examples.join(" 或 ") + "。" + previousQuoteNotice());
     queryInput.focus();
     return;
   }
   queryInput.removeAttribute("aria-invalid");
+  setSearchMarket(marketForSymbol(symbol));
   loadQuote(symbol, document.activeElement);
 });
 
-queryInput.addEventListener("input", () => {
+function resetLookup() {
   pending?.abort();
   pending = undefined;
   refreshButton.removeAttribute("aria-disabled");
   queryInput.removeAttribute("aria-invalid");
   setStatus("", previousQuoteNotice().trim());
+}
+queryInput.addEventListener("input", resetLookup);
+marketSelect.addEventListener("change", () => {
+  setSearchMarket(marketSelect.value);
+  resetLookup();
 });
 refreshButton.addEventListener("click", () => {
   if (quote && !pending) loadQuote(quote.symbol, refreshButton);
@@ -334,6 +383,11 @@ watchButton.addEventListener("click", () => {
 });
 
 window.addEventListener("storage", event => {
+  if (event.key === indicesKey || event.key === null) {
+    selectedIndices = readIndices();
+    renderIndices();
+    refreshMarket();
+  }
   if (!canSave || (event.key !== watchlistKey && event.key !== null)) return;
   readWatchlist();
   renderWatchlist();
@@ -349,14 +403,45 @@ document.addEventListener("visibilitychange", () => {
   else refreshMarket();
 });
 
-for (const [symbol, name] of Object.entries(MARKET_INDICES)) {
-  const card = document.createElement("div");
-  card.className = "as-index-card";
-  card.dataset.symbol = symbol;
-  card.textContent = name;
-  card.append(makeBrief(symbol));
-  indices.append(card);
+function renderIndices() {
+  indices.replaceChildren(...selectedIndices.map((symbol, slot) => {
+    indexSelectors[slot].value = symbol;
+    const card = document.createElement("div");
+    card.className = "as-index-card";
+    card.dataset.symbol = symbol;
+    card.textContent = MARKET_INDICES[symbol].name;
+    card.append(makeBrief(symbol));
+    return card;
+  }));
 }
+
+for (const [slot, select] of indexSelectors.entries()) {
+  for (const [market, { label }] of Object.entries(STOCK_MARKETS)) {
+    const group = document.createElement("optgroup");
+    group.label = label;
+    for (const [symbol, index] of Object.entries(MARKET_INDICES)) {
+      if (index.market === market) group.append(new Option(index.name, symbol));
+    }
+    select.append(group);
+  }
+  select.addEventListener("change", () => {
+    const symbol = select.value;
+    if (!Object.hasOwn(MARKET_INDICES, symbol)) return;
+    const otherSlot = 1 - slot;
+    if (selectedIndices[otherSlot] === symbol) selectedIndices[otherSlot] = selectedIndices[slot];
+    selectedIndices[slot] = symbol;
+    try {
+      localStorage.setItem(indicesKey, JSON.stringify(selectedIndices));
+    } catch {
+      indexStorageNotice = "指数选择仅保留在当前页面。";
+    }
+    marketStatus.textContent = indexStorageNotice;
+    renderIndices();
+    refreshMarket({ immediate: true });
+  });
+}
+setSearchMarket(marketSelect.value);
+renderIndices();
 readWatchlist();
 renderWatchlist();
 refreshMarket({ immediate: true });

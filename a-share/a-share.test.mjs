@@ -24,9 +24,31 @@ test("normalizes Shanghai, Shenzhen and current Beijing code ranges", () => {
   assert.equal(normalizeSymbol("SH: 600519"), "sh600519");
   assert.equal(normalizeSymbol("301308"), "sz301308");
   assert.equal(normalizeSymbol("BJ920011"), "bj920011");
-  for (const code of ["sh000001", "sz159915", "sh689009", "001100", "830799", "hk00700", "600519.SZ", "SH600519.SH", "600519,sz000001", "https://example.com"]) {
+  for (const code of ["sh000001", "sz159915", "sh689009", "001100", "830799", "600519.SZ", "SH600519.SH", "600519,sz000001", "https://example.com"]) {
     assert.equal(normalizeSymbol(code), "", code);
   }
+});
+
+test("uses the selected market for ambiguous codes and accepts explicit market notation", () => {
+  for (const [value, market, symbol] of [
+    ["700", "hk", "hk00700"],
+    ["80700.HK", "cn", "hk80700"],
+    ["aapl.us", "cn", "usAAPL"],
+    ["us:aapl", "cn", "usAAPL"],
+    ["USB", "us", "usUSB"],
+    ["BRK-B", "us", "usBRK.B"],
+    ["7203", "jp", "jp7203"],
+    ["２８５Ａ.Ｔ", "cn", "jp285A"],
+    ["1A00.T", "cn", "jp1A00"],
+    ["000001", "kr", "kr000001"],
+    ["00088K.KS", "cn", "kr00088K"],
+    ["247540.KQ", "us", "kr247540"],
+    ["000001", "cn", "sz000001"],
+    ["000000", "kr", ""],
+    ["0", "hk", ""],
+    ["us.AAPL,usTSLA", "us", ""],
+    ["gzN225", "jp", ""],
+  ]) assert.equal(normalizeSymbol(value, market), symbol, value);
 });
 
 test("GBK responses are decoded as text, preserving source timestamp and yuan amounts", async () => {
@@ -42,10 +64,36 @@ test("GBK responses are decoded as text, preserving source timestamp and yuan am
     return text(payload, "GBK");
   } });
   assert.deepEqual(response, { ok: true, data: {
-    symbol: "sh600519", code: "600519", market: "sh", name: "贵州茅台", time: "2026-12-02T15:02:04+08:00",
+    symbol: "sh600519", code: "600519", market: "sh", name: "贵州茅台", time: "2026-12-02T15:02:04+08:00", currency: "CNY",
     price: 12.34, previousClose: 12.3, open: 12.32, high: 12.43, low: 12.08,
     change: 0.04, changePercent: 0.33, volume: 3100, volumeUnit: "手", turnover: 3814239,
   } });
+});
+
+test("validates Tencent's market layouts, currencies and local timestamps", async () => {
+  const cases = [
+    ["80700.HK", "hk80700", { 0: "100", 2: "80700", 30: "2026/12/02 16:08:19", 36: "4000.0", 37: "291800.42", 63: "GP", 75: "CNY" },
+      "CNY", "2026-12-02T16:08:19+08:00", 4000, 291800.42],
+    ["BRK-B.US", "usBRK.B", { 0: "200", 2: "BRK.B.N", 30: "2026-07-01 16:04:44", 35: "USD", 36: "1000", 37: "12345", 56: "GP" },
+      "USD", "2026-07-01T16:04:44-04:00", 1000, 12345],
+    ["AAPL.US", "usAAPL", { 0: "200", 2: "AAPL.OQ", 30: "2026-12-01 16:00:01", 35: "USD", 56: "GP" },
+      "USD", "2026-12-01T16:00:01-05:00", 3100, null],
+    ["285A.T", "jp285A", { 0: "351", 2: "285A.T", 30: "2026-12-02 14:30:00", 37: "0" },
+      "JPY", "2026-12-02T15:30:00+09:00", 3100, null],
+    ["247540.KQ", "kr247540", { 0: "352", 2: "247540.KQ", 30: "2026-12-02 14:30:18" },
+      "KRW", "2026-12-02T15:30:18+09:00", 3100, null],
+  ];
+  for (const [value, symbol, fields, currency, time, volume, turnover] of cases) {
+    const result = await fetchQuote(value, { send: async url => {
+      assert.equal(url, "https://qt.gtimg.cn/q=" + symbol);
+      return text(row(symbol, fields));
+    } });
+    assert.equal(result.ok, true, value);
+    assert.deepEqual(result.data, { ...result.data, currency, time, volume, turnover, volumeUnit: "股" });
+  }
+  const mismatched = await fetchQuote("7203.T", { send: async () =>
+    text(row("jp7203", { 0: "351", 2: "7203.KS", 30: "2026-12-02 14:30:00" })) });
+  assert.deepEqual(mismatched, { ok: false, error: "invalidResponse" });
 });
 
 test("uses shares for STAR Market and remembers zero is different from missing", async () => {
@@ -93,4 +141,20 @@ test("market batches keep correctly typed indices distinct from stocks and toler
   assert.deepEqual([...result.keys()], ["sh000001", "sz000001"]);
   assert.equal(result.get("sh000001").name, "上证指数");
   assert.equal(result.get("sz000001").name, "平安银行");
+});
+
+test("one batch handles different index formats and a mixed-market watchlist", async () => {
+  const quotes = await fetchMarketQuotes(["gzN225", "gzKS11", "hkHSI", "us.INX", "usAAPL"], { send: async url => {
+    assert.equal(url, "https://qt.gtimg.cn/q=gzN225,gzKS11,hkHSI,us.INX,usAAPL");
+    return text([
+      'v_gzN225="N225~日经225指数~2026-12-02 14:30:01~60632.51~276.66~0.46~AP~";',
+      'v_gzKS11="N225~错误行情~2026-12-02 14:32:50~5348.86~64.28~1.22~AP~";',
+      row("hkHSI", { 0: "100", 2: "HSI", 30: "2026/12/02 17:01:07", 63: "ZS", 75: "HKD" }),
+      row("us.INX", { 0: "200", 2: ".INX", 30: "2026-12-01 16:50:35", 35: "USD", 56: "ZS" }),
+      row("usAAPL", { 0: "200", 2: "AAPL.OQ", 30: "2026-12-01 16:00:01", 35: "USD", 56: "GP" }),
+    ].join("\n"));
+  } });
+  assert.deepEqual([...quotes.keys()], ["gzN225", "hkHSI", "us.INX", "usAAPL"]);
+  assert.equal(quotes.get("gzN225").time, "2026-12-02T15:30:01+09:00");
+  assert.equal(quotes.get("gzN225").price, 60632.51);
 });
