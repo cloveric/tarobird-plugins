@@ -71,6 +71,7 @@ export function bindConverter(root, { locale, refreshTable, readCache, writeCach
     amount.setAttribute("aria-invalid", String(amountInvalid));
     manualRate.setAttribute("aria-invalid", String(rateInvalid));
     refresh.disabled = manual || refreshPending || !refreshTable;
+    refresh.hidden = manual;
     refresh.setAttribute("aria-busy", String(refreshPending));
     refresh.title = refreshTable ? "" : labels.refreshDisabled;
     copy.disabled = !copyValue || copyPending || !writeResult;
@@ -110,6 +111,9 @@ export function bindConverter(root, { locale, refreshTable, readCache, writeCach
     render();
   }
 
+  amount.addEventListener("focus", () => {
+    if (amount.value === amount.defaultValue) amount.select();
+  }, { ...listen, once: true });
   amount.addEventListener("input", update, listen);
   for (const select of [from, to]) select.addEventListener("change", () => {
     manualRate.value = "";

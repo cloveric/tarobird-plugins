@@ -1,7 +1,7 @@
 # Currency Converter
 
 Open the release HTML in a browser. Select two currencies and enter an amount.
-The offline reference table has an observation date. **Refresh** retrieves the
+The rate source and observation date appear beside the result. **Refresh** retrieves the
 latest complete European Central Bank table available from Frankfurter. If the
 refresh fails, the current dated table stays usable. You can also enter a
 manual rate and swap the currency pair to see the reciprocal.

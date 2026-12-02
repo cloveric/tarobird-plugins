@@ -55,6 +55,10 @@ test("calculator handles exact continuation and keyboard-only use offline", asyn
   await expression.fill("1/0");
   await expression.press("Enter");
   await expect(part(page, "calculator", "status")).toContainText("除数不能为零");
+  await expression.fill("200 + 10%");
+  await expression.press("Enter");
+  await expect(result).toHaveText("200.1");
+  await expect(part(page, "calculator", "percentage-help")).toContainText("乘以 1.1 或 0.9");
 });
 
 test("currency converter preserves dated rates on failure and can still swap and copy", async ({ page }, info) => {
@@ -64,12 +68,17 @@ test("currency converter preserves dated rates on failure and can still swap and
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async text => { window.lastCopied = text; } } });
   });
   await page.goto(artifact("currency-converter"));
+  await page.keyboard.press("Tab");
+  await expect(fx("amount")).toBeFocused();
+  await page.keyboard.type("100");
+  await expect(fx("amount")).toHaveValue("100");
   const date = await fx("as-of").locator("time").textContent();
   await fx("refresh").click();
   await expect(fx("status")).toContainText("刷新失败");
   await expect(fx("as-of").locator("time")).toHaveText(date);
   await verifyScreen(page, "02-currency", info);
   await fx("manual-mode").click();
+  await expect(fx("refresh")).toBeHidden();
   await fx("amount").fill("120");
   await fx("manual-rate").fill("3");
   await fx("swap").click();
@@ -95,10 +104,13 @@ test("dictionary recovers from a provider failure without losing its session key
   await dict("term").fill("resilient");
   await dict("lookup").click();
   await expect(dict("api-key")).toBeFocused();
+  await expect(dict("key-help")).toHaveAttribute("href", "https://platform.deepseek.com/api_keys");
+  await expect(dict("key-save")).toHaveText("使用密钥并查词");
+  await verifyScreen(page, "03-dictionary-setup", info);
   await dict("api-key").fill("test-dictionary-key");
   await dict("key-save").click();
-  await dict("lookup").click();
   await expect(dict("status")).toContainText("暂时不可用");
+  expect(keys).toEqual(["Bearer test-dictionary-key"]);
   failing = false;
   await dict("lookup").click();
   await expect(dict("entry")).toContainText("有韧性的");
@@ -122,6 +134,8 @@ test("dictionary keeps provider keys separate and handles Gemini permissions", a
   await page.goto(artifact("dictionary"));
   await dict("settings").locator("summary").click();
   await dict("provider").selectOption("gemini");
+  await expect(dict("key-help")).toHaveAttribute("href", "https://aistudio.google.com/apikeys");
+  await expect(dict("key-save")).toHaveText("在本页使用");
   await dict("api-key").fill("test-gemini-key");
   await dict("key-save").click();
   await dict("term").fill("breeze");
@@ -186,6 +200,32 @@ test("weather loads without a key and keeps optional summaries separate", async 
   await expect(page.locator("#summary-text")).toBeHidden();
 });
 
+test("weather lets users switch a same-name location and keeps the last forecast after a failed search", async ({ page }) => {
+  const alternative = { name: "上海", admin2: "绍兴市", admin1: "浙江", country: "中国", latitude: 29.33, longitude: 121.05 };
+  let searches = 0;
+  await page.route("https://geocoding-api.open-meteo.com/**", route => {
+    searches++;
+    return searches === 1 ? route.fulfill({ json: { results: [...places, alternative] } }) : route.fulfill({ status: 503 });
+  });
+  await page.route("https://api.open-meteo.com/**", route => route.fulfill({ json: forecast }));
+  await page.goto(artifact("weather"));
+  const city = page.locator("#city-query");
+  await city.fill("上海");
+  await city.press("Enter");
+  await page.getByRole("button", { name: /上海市/ }).click();
+  await expect(page.locator("#location-name")).toContainText("上海市");
+  await page.getByRole("button", { name: "换地点" }).click();
+  await expect(page.getByRole("button", { name: "收起候选" })).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("button", { name: /浙江/ }).click();
+  await expect(page.locator("#location-name")).toContainText("浙江");
+  expect(searches).toBe(1);
+  await city.fill("深圳");
+  await city.press("Enter");
+  await expect(page.locator("#search-status")).toContainText("仍显示上次");
+  await expect(page.locator("#weather-result")).toBeVisible();
+  await expect(page.locator("#location-name")).toContainText("浙江");
+});
+
 function quote(time, price, change) {
   const fields = Array(62).fill("");
   Object.assign(fields, { 1: "测试股份", 2: "600519", 3: price, 4: "10.00", 5: "10.10", 30: time,
@@ -203,6 +243,7 @@ test("A-share preserves the last valid quote when refresh fails or returns an ol
   });
   await page.route("https://qt.gtimg.cn/q=sz000001", route => route.fulfill({ status: 503 }));
   await page.goto(artifact("a-share"));
+  await expect(page.getByRole("link", { name: "不知道代码？去腾讯自选股查找" })).toHaveAttribute("href", "https://stockapp.finance.qq.com/mstats/");
   await page.locator("#stock-query").fill("600519.SH");
   await page.locator("#stock-query").press("Enter");
   await expect(page.locator("#quote-price")).toHaveText("10.20");

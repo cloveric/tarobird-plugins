@@ -5,6 +5,9 @@ A-share ticker such as `600519`, `000001` or `920011`. You can include the
 exchange prefix or suffix, for example `SZ000001` or `000001.SZ`. Beijing listings use their current
 `920` codes. [Beijing Stock Exchange code conversion table](https://www.bse.cn/service/code_mapping.html)
 
+If you only have the stock name, use the link on the search form to find its
+code in Tencent's market center. [Tencent market center](https://stockapp.finance.qq.com/mstats/)
+
 The page shows the latest available price and change, previous close, open,
 high, low, volume and turnover. Quote times are shown in Beijing time
 (UTC+08:00). Use **刷新** to request another snapshot. If a refresh fails, the

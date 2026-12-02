@@ -5,6 +5,8 @@ Gemini and enter that provider's API Key. Choose a definition language, then
 look up a word or phrase. The result can include
 pronunciation, part of speech, definitions, examples and example translations.
 
+If you start a lookup without a key, the settings show where to get one.
+Select **使用密钥并查词** to continue the same lookup.
 Keys are kept separately in page memory for the current session. Lookups sent
 to DeepSeek use `deepseek-flash`. Lookups sent to Gemini use
 `gemini-3.5-flash-lite`. Each response is validated and rendered as text. Lookup

@@ -2,6 +2,7 @@ export const messages = {
   en: {
     title: "Calculator", expression: "Expression", result: "Result", copy: "Copy",
     rounded: "Rounded for display",
+    percentageHelp: "10% means 0.1. To increase or decrease a number by 10%, multiply by 1.1 or 0.9.",
     clear: "Clear", backspace: "Backspace", keypad: "Keypad", placeholder: "e.g. (12 + 8) × 15%",
     openParenthesis: "Open parenthesis", closeParenthesis: "Close parenthesis", percent: "Percent",
     divide: "Divide", multiply: "Multiply", subtract: "Subtract", add: "Add", decimal: "Decimal point", equals: "Equals",
@@ -12,6 +13,7 @@ export const messages = {
   zh: {
     title: "计算器", expression: "算式", result: "结果", copy: "复制",
     rounded: "显示值已舍入",
+    percentageHelp: "10% 表示 0.1。在原数上增加或减少 10%，可乘以 1.1 或 0.9。",
     clear: "清空", backspace: "退格", keypad: "数字键盘", placeholder: "例如 (12 + 8) × 15%",
     openParenthesis: "左括号", closeParenthesis: "右括号", percent: "百分号",
     divide: "除", multiply: "乘", subtract: "减", add: "加", decimal: "小数点", equals: "等于",
@@ -22,6 +24,7 @@ export const messages = {
   ja: {
     title: "電卓", expression: "式", result: "結果", copy: "コピー",
     rounded: "表示値は丸めています",
+    percentageHelp: "10% は 0.1 です。元の数を 10% 増減するには 1.1 または 0.9 を掛けます。",
     clear: "クリア", backspace: "一文字削除", keypad: "キーパッド", placeholder: "例 (12 + 8) × 15%",
     openParenthesis: "開き括弧", closeParenthesis: "閉じ括弧", percent: "パーセント",
     divide: "割る", multiply: "掛ける", subtract: "引く", add: "足す", decimal: "小数点", equals: "イコール",

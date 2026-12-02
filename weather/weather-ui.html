@@ -1503,6 +1503,8 @@
       outline-offset: 2px;
     }
     .wx-refresh-btn[aria-disabled="true"] { cursor: progress; }
+    .wx-location-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    .wx-key-hint a { color: var(--wx-accent-soft-text); }
     @media (pointer: coarse) {
       .wx-refresh-btn { min-height: 44px; }
     }
@@ -1555,7 +1557,10 @@
           <h2 id="location-name" class="wx-location-name" tabindex="-1"></h2>
           <div class="wx-time-row">
             <div class="wx-time">当地时间 <time id="weather-time"></time></div>
-            <button type="button" id="refresh-weather" class="wx-refresh-btn" aria-label="刷新当前地点天气">刷新</button>
+            <div class="wx-location-actions">
+              <button type="button" id="refresh-weather" class="wx-refresh-btn" aria-label="刷新当前地点天气">刷新</button>
+              <button type="button" id="choose-place" class="wx-refresh-btn" aria-controls="places" aria-expanded="false" hidden>换地点</button>
+            </div>
           </div>
         </header>
 
@@ -1624,7 +1629,8 @@
                 aria-describedby="summary-notice summary-status"
               >
             </div>
-            <p class="wx-key-hint">密钥仅保留在当前页面内存，刷新或关闭即清除。</p>
+            <p class="wx-key-hint"><a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noreferrer">获取 DeepSeek API Key</a></p>
+            <p class="wx-key-hint">本页只需输入一次。刷新或关闭页面会清除密钥。</p>
           </div>
         </details>
 

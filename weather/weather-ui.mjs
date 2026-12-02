@@ -8,6 +8,7 @@ const placesList = byId("places");
 const result = byId("weather-result");
 const locationName = byId("location-name");
 const refreshButton = byId("refresh-weather");
+const choosePlaceButton = byId("choose-place");
 const summaryForm = byId("summary-form");
 const apiKeyInput = byId("api-key");
 const keyDetails = apiKeyInput.closest("details");
@@ -57,14 +58,20 @@ function clearSummary() {
   summaryButton.disabled = false;
 }
 
-function clearWeather() {
+function cancelWeather() {
   weatherRequest?.abort();
   weatherRequest = undefined;
-  weather = undefined;
-  currentPlace = undefined;
   refreshButton.removeAttribute("aria-disabled");
-  result.hidden = true;
-  clearSummary();
+}
+
+function updatePlaceControl() {
+  choosePlaceButton.hidden = placesList.childElementCount < 2;
+  choosePlaceButton.setAttribute("aria-expanded", String(!placesList.hidden));
+  choosePlaceButton.textContent = placesList.hidden ? "换地点" : "收起候选";
+}
+
+function previousWeatherNotice() {
+  return weather ? " 仍显示上次获取的天气。" : "";
 }
 
 function renderForecast(days) {
@@ -105,12 +112,12 @@ function renderWeather(place, { current, days }) {
   result.hidden = false;
 }
 
-function weatherError(error, suffix = "") {
-  showStatus(searchStatus, "error", (weatherErrors[error] ?? weatherErrors.service) + suffix);
+function weatherError(error) {
+  showStatus(searchStatus, "error", (weatherErrors[error] ?? weatherErrors.service) + previousWeatherNotice());
 }
 
 async function selectPlace(place, trigger, refresh = false) {
-  if (!refresh) clearWeather();
+  cancelWeather();
   const request = new AbortController();
   weatherRequest = request;
   refreshButton.setAttribute("aria-disabled", "true");
@@ -120,7 +127,7 @@ async function selectPlace(place, trigger, refresh = false) {
   weatherRequest = undefined;
   refreshButton.removeAttribute("aria-disabled");
   if (!response.ok) {
-    weatherError(response.error, refresh ? " 仍显示上次获取的天气。" : "");
+    weatherError(response.error);
     return;
   }
   if (refresh && response.data.current.localTime < weather.current.localTime) {
@@ -128,11 +135,12 @@ async function selectPlace(place, trigger, refresh = false) {
     return;
   }
   currentPlace = place;
-  if (refresh) clearSummary();
+  clearSummary();
   weather = response.data;
   renderWeather(place, weather);
   const shouldFocus = document.activeElement === trigger || placesList.contains(document.activeElement);
   placesList.hidden = true;
+  updatePlaceControl();
   showStatus(searchStatus, refresh ? "ok" : "", refresh ? "已刷新天气。" : "");
   if (!refresh && shouldFocus) locationName.focus();
 }
@@ -148,14 +156,16 @@ function renderPlaces(places) {
     return item;
   }));
   placesList.hidden = false;
+  updatePlaceControl();
 }
 
 searchForm.addEventListener("submit", async event => {
   event.preventDefault();
   const trigger = document.activeElement;
-  clearWeather();
+  cancelWeather();
   placesList.hidden = true;
   placesList.replaceChildren();
+  updatePlaceControl();
   const city = normalizeCity(cityInput.value);
   if (!city) {
     cityInput.setAttribute("aria-invalid", "true");
@@ -165,7 +175,7 @@ searchForm.addEventListener("submit", async event => {
   }
   const request = new AbortController();
   weatherRequest = request;
-  showStatus(searchStatus, "loading", "正在查找城市…");
+  showStatus(searchStatus, "loading", "正在查找城市…" + previousWeatherNotice());
   const response = await findPlaces(city, { signal: request.signal });
   if (weatherRequest !== request) return;
   weatherRequest = undefined;
@@ -175,7 +185,7 @@ searchForm.addEventListener("submit", async event => {
   }
   const places = response.data;
   if (!places.length) {
-    showStatus(searchStatus, "empty", "没有找到匹配的城市，请检查名称后重试。");
+    showStatus(searchStatus, "empty", "没有找到这个地点。可试试「城市，省份」。" + previousWeatherNotice());
     return;
   }
   renderPlaces(places);
@@ -183,11 +193,16 @@ searchForm.addEventListener("submit", async event => {
     await selectPlace(places[0], trigger);
     return;
   }
-  showStatus(searchStatus, "", "找到 " + places.length + " 个地点，请选择。");
+  showStatus(searchStatus, "", "找到 " + places.length + " 个地点，请选择。" + previousWeatherNotice());
   if (document.activeElement === trigger) placesList.querySelector("button")?.focus();
 });
 
 cityInput.addEventListener("input", () => cityInput.removeAttribute("aria-invalid"));
+choosePlaceButton.addEventListener("click", () => {
+  placesList.hidden = !placesList.hidden;
+  updatePlaceControl();
+  if (!placesList.hidden) placesList.querySelector("button")?.focus();
+});
 refreshButton.addEventListener("click", () => {
   if (currentPlace && !weatherRequest) void selectPlace(currentPlace, refreshButton, true);
 });
@@ -228,9 +243,7 @@ summaryForm.addEventListener("submit", async event => {
 window.addEventListener("pagehide", () => {
   apiKeyInput.value = "";
   if (weatherRequest) {
-    weatherRequest.abort();
-    weatherRequest = undefined;
-    refreshButton.removeAttribute("aria-disabled");
+    cancelWeather();
     showStatus(searchStatus, "", "");
   }
   clearSummary();

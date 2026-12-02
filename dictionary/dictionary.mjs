@@ -7,6 +7,10 @@ const MAX_RESPONSE_BYTES = 48 * 1024;
 const LOOKUP_TIMEOUT = 30_000;
 const languageNames = { zh: "Simplified Chinese", en: "English" };
 const providerNames = { deepseek: "DeepSeek", gemini: "Gemini" };
+const providerKeyPages = {
+  deepseek: "https://platform.deepseek.com/api_keys",
+  gemini: "https://aistudio.google.com/apikeys",
+};
 
 export function normalizeDictionaryKey(value) {
   if (typeof value !== "string") return "";
@@ -198,8 +202,9 @@ export async function lookupDictionary(input, { send = fetch, signal } = {}) {
 const labels = {
   en: {
     title: "Dictionary", term: "Word or phrase", lookup: "Look up", language: "Definition language",
-    keyTitle: "API settings", provider: "Provider", keyInput: "API Key", keySave: "Use in this session", keyClear: "Clear",
-    keyPrivacy: "Each key stays in this page session.",
+    keyTitle: "Lookup service and API key", provider: "Provider", keyInput: "API Key", keySave: "Use in this session", keyClear: "Clear",
+    keySaveAndLookup: "Use key and look up", keyHelp: "Get a {provider} API key",
+    keyPrivacy: "Enter the key once per page. Reloading or closing the page clears it.",
     providerNotice: "Lookup text is sent to {provider}.",
     copy: "Copy", entry: "Dictionary entry", chinese: "Chinese", english: "English",
     keyMissing: "{provider} key required", keyActive: "{provider} key set for this session", keyInvalid: "Enter a valid API Key.",
@@ -217,8 +222,9 @@ const labels = {
   },
   zh: {
     title: "词典", term: "单词或短语", lookup: "查词", language: "释义语言",
-    keyTitle: "API 设置", provider: "查词服务", keyInput: "API Key", keySave: "在本次会话使用", keyClear: "清除",
-    keyPrivacy: "各服务的密钥仅保留在本页面会话内。",
+    keyTitle: "查词服务与密钥", provider: "查词服务", keyInput: "API Key", keySave: "在本页使用", keyClear: "清除",
+    keySaveAndLookup: "使用密钥并查词", keyHelp: "获取 {provider} API Key",
+    keyPrivacy: "本页只需输入一次。刷新或关闭页面会清除密钥。",
     providerNotice: "查词时会将输入发送给 {provider}。",
     copy: "复制", entry: "词条", chinese: "中文", english: "英文",
     keyMissing: "待设置 {provider} 密钥", keyActive: "已为本次会话设置 {provider} 密钥", keyInvalid: "请输入有效的 API Key。",
@@ -248,8 +254,11 @@ export function mountDictionary(root, {
     "lookup-form", "term", "language", "lookup", "settings", "provider", "provider-notice", "api-key",
     "key-save", "key-clear", "key-status", "status", "entry", "headword", "pronunciation", "senses", "copy",
   ].map(part);
+  const keyHelp = part("key-help");
+  const keyAction = part("key-action");
   const sessionKeys = new Map();
   let activeRequest;
+  let pendingTerm = "";
   let shownEntry;
   let feedback = "";
   let keyFeedback = "keyMissing";
@@ -261,6 +270,9 @@ export function mountDictionary(root, {
 
   function render() {
     const hasKey = sessionKeys.has(provider.value);
+    keyHelp.href = providerKeyPages[provider.value];
+    keyHelp.textContent = localized("keyHelp");
+    keyAction.textContent = messages[pendingTerm ? "keySaveAndLookup" : "keySave"];
     const keyProblem = keyFeedback === "keyRejected" || keyFeedback === "keyInvalid";
     keyStatus.textContent = localized(keyFeedback);
     keyStatus.dataset.state = keyProblem ? "error" : hasKey ? "ready" : "missing";
@@ -319,20 +331,23 @@ export function mountDictionary(root, {
 
   function saveKey() {
     const candidate = normalizeDictionaryKey(keyInput.value);
-    keyInput.value = "";
+    const shouldResume = pendingTerm && pendingTerm === term.value.trim();
     if (!candidate) {
       keyFeedback = "keyInvalid";
       render();
       keyInput.focus();
       return;
     }
+    keyInput.value = "";
     cancelLookup();
     sessionKeys.set(provider.value, candidate);
+    if (!shouldResume) pendingTerm = "";
     keyFeedback = "keyActive";
     feedback = "";
     settings.open = false;
     render();
     term.focus();
+    if (shouldResume) form.requestSubmit();
   }
 
   function resetKeyField(keyState) {
@@ -345,6 +360,7 @@ export function mountDictionary(root, {
 
   function onEdit() {
     cancelLookup();
+    pendingTerm = "";
     display(undefined);
     feedback = "";
     render();
@@ -364,6 +380,7 @@ export function mountDictionary(root, {
     const activeProvider = provider.value;
     const apiKey = sessionKeys.get(activeProvider);
     if (!apiKey) {
+      pendingTerm = wanted;
       feedback = "missingKey";
       settings.open = true;
       render();
@@ -371,6 +388,7 @@ export function mountDictionary(root, {
       return;
     }
 
+    pendingTerm = "";
     const request = new AbortController();
     activeRequest = request;
     display(undefined);
@@ -392,6 +410,7 @@ export function mountDictionary(root, {
       feedback = Object.hasOwn(messages, reply.error) ? reply.error : "unavailable";
       if (reply.error === "auth") {
         sessionKeys.delete(activeProvider);
+        pendingTerm = wanted;
         keyFeedback = "keyRejected";
         settings.open = true;
       }
@@ -403,6 +422,7 @@ export function mountDictionary(root, {
   keySave.addEventListener("click", saveKey);
   keyClear.addEventListener("click", () => {
     sessionKeys.delete(provider.value);
+    pendingTerm = "";
     resetKeyField("keyCleared");
     keyInput.focus();
   });
@@ -439,6 +459,7 @@ export function mountDictionary(root, {
   });
   window.addEventListener("pagehide", () => {
     sessionKeys.clear();
+    pendingTerm = "";
     resetKeyField("keyMissing");
   });
   term.maxLength = DICTIONARY_TERM_MAX;

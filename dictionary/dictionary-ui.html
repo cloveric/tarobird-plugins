@@ -1116,6 +1116,7 @@
     .dict-submit-btn[aria-disabled="true"] {
       cursor: progress;
     }
+    .dict-key-help { color: var(--dict-accent-soft-text); }
   </style>
 </head>
 <body class="dict-page">
@@ -1267,11 +1268,14 @@
             >
           </div>
 
-          <p id="key-session-note" class="dict-key-note" data-i18n="keyPrivacy">Each key stays in this page session.</p>
+          <p class="dict-key-note">
+            <a class="dict-key-help" data-dictionary-part="key-help" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noreferrer">Get a DeepSeek API key</a>
+          </p>
+          <p id="key-session-note" class="dict-key-note" data-i18n="keyPrivacy">Reloading or closing the page clears the key.</p>
 
           <div class="dict-key-actions">
             <button type="button" id="key-save" data-dictionary-part="key-save" class="dict-btn dict-btn-soft">
-              <span data-i18n="keySave">Use for session</span>
+              <span data-dictionary-part="key-action">Use in this session</span>
             </button>
             <button type="button" id="key-clear" data-dictionary-part="key-clear" class="dict-btn dict-btn-util">
               <span data-i18n="keyClear">Clear</span>

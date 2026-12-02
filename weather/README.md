@@ -9,6 +9,8 @@ precipitation probability. A dash indicates missing data.
 
 Use **刷新** to reload the selected location. When a refresh fails or the service
 returns an older record, the existing forecast and its timestamp stay visible.
+Use **换地点** to reopen the results of a search with multiple matches.
+A failed search keeps the previous forecast visible.
 
 City searches and forecast requests use Open-Meteo. The public endpoint is for
 non-commercial use. Geocoding data comes from GeoNames. Current conditions are

@@ -22,7 +22,7 @@ const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'no
 const html = template.replace("<head>", "<head>\n  " + csp)
   .replace(marker, () => `<script type="module">${script}</script>`);
 const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: base, encoding: "utf8" }).trim();
-const version = "1.1.0";
+const version = "1.2.0";
 const entry = `dictionary-${version}.html`;
 const manifest = {
   schemaVersion: 1,

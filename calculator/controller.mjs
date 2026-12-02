@@ -10,6 +10,7 @@ export function bindCalculator(root, { locale, writeResult, keyboardTarget = roo
   const expression = root.querySelector("[data-calculator-part=expression]");
   const result = root.querySelector("[data-calculator-part=result]");
   const precision = root.querySelector("[data-calculator-part=precision]");
+  const percentageHelp = root.querySelector("[data-calculator-part=percentage-help]");
   const status = root.querySelector("[data-calculator-part=status]");
   const copy = root.querySelector("[data-calculator-part=copy]");
 
@@ -23,6 +24,7 @@ export function bindCalculator(root, { locale, writeResult, keyboardTarget = roo
     const invalid = feedback !== "" && feedback !== "copied" && feedback !== "copyFailed";
     result.textContent = answer?.text ?? "—";
     precision.hidden = !answer?.rounded;
+    percentageHelp.hidden = !answer || !/[+＋−－–-]\s*[0-9０-９.．]+\s*[%％]/.test(expression.value);
     copy.disabled = answer === null || copying;
     status.textContent = messages[language][feedback] ?? "";
     status.dataset.state = invalid ? "error" : feedback === "copied" ? "copied" : "normal";
