@@ -1216,6 +1216,16 @@ test("drawing board groups a keyboard stroke and restores the latest local draft
   await page.reload();
   expect(await pixel()).toEqual([255, 255, 255, 255]);
   await expect(page.locator("#export")).toBeDisabled();
+
+  const brushSize = page.locator("#size");
+  await brushSize.focus();
+  await brushSize.press("ArrowRight");
+  await board.click();
+  await expect(board).toBeFocused();
+  await expect(undo).toBeEnabled();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(undo).toBeDisabled();
+  await expect(redo).toBeEnabled();
 });
 
 test("drawing board accepts touch without scrolling the page", async ({ browser, browserName }, info) => {
@@ -1259,4 +1269,38 @@ test("drawing board accepts touch without scrolling the page", async ({ browser,
   } finally {
     await context.close();
   }
+});
+
+test("drawing board keeps a stationary click at its target after scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 280, height: 320 });
+  await page.goto(artifact("drawing-board"));
+  const board = page.locator("#board");
+  const undo = page.locator("#undo");
+  await board.click();
+  await expect(undo).toBeEnabled();
+  await page.locator("#clear").click();
+  await expect(page.locator("#status")).toContainText("已清空");
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const box = await board.boundingBox();
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height * 0.9;
+  expect(y).toBeGreaterThan(0);
+  expect(y).toBeLessThan(320);
+  await page.mouse.click(x, y);
+  await expect(undo).toBeEnabled();
+
+  const drawnRows = await board.evaluate(canvas => {
+    const width = 20;
+    const pixels = canvas.getContext("2d").getImageData(canvas.width / 2 - width / 2, 0, width, canvas.height).data;
+    const rows = [];
+    for (let y = 0; y < canvas.height; y++) {
+      const row = pixels.subarray(y * width * 4, (y + 1) * width * 4);
+      if (row.some((color, channel) => channel % 4 === 0 && color < 230)) rows.push(y);
+    }
+    return rows;
+  });
+  expect(drawnRows.length).toBeGreaterThan(0);
+  expect(drawnRows.length).toBeLessThanOrEqual(8);
+  expect(drawnRows[0]).toBeGreaterThan(800);
+  expect(drawnRows.at(-1)).toBeLessThan(820);
 });

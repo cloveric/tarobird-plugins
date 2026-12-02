@@ -76,10 +76,9 @@ function beginStroke(point) {
     hasInk: tool === "pen" || drawing.hasInk,
   };
   drawing.extend(stroke, point);
-  say("");
 }
 
-function finishStroke() {
+function finishStroke(clearStatus = true) {
   if (!stroke) return;
   if (stroke.hasInk) {
     drawing.record(stroke);
@@ -88,6 +87,7 @@ function finishStroke() {
   stroke = null;
   if (draftDirty) queueDraft();
   updateButtons();
+  if (clearStatus) say("");
 }
 
 function clamp(value, min, max) {
@@ -104,7 +104,9 @@ function pointerPoint(event, box) {
 function startPointer(event) {
   if (!ready || event.button !== 0 || activePointer !== null) return;
   event.preventDefault();
-  finishStroke();
+  // A moving layout would shift the pointer coordinates before the gesture ends.
+  finishStroke(false);
+  board.focus({ preventScroll: true });
   cursor.hidden = true;
   activePointer = event.pointerId;
   board.setPointerCapture(event.pointerId);

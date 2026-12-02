@@ -23,7 +23,7 @@ For marketplace extensions, the App carries the exact size and SHA-256 it accept
 | Weather | [`weather-v1.3.2`](https://github.com/cloveric/tarobird-plugins/releases/tag/weather-v1.3.2) | Standalone HTML. Open-Meteo current conditions and three-day forecast. |
 | Stock Quotes | [`a-share-v2.0.1`](https://github.com/cloveric/tarobird-plugins/releases/tag/a-share-v2.0.1) | Standalone HTML. Tencent quotes for five markets, a local watchlist, and two selectable benchmarks. |
 | Image Compressor | [`image-compressor-v1.0.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/image-compressor-v1.0.0) | Standalone HTML. Local resizing, quality controls, and PNG, JPEG, or WebP export. |
-| Drawing Board | [`drawing-board-v1.0.1`](https://github.com/cloveric/tarobird-plugins/releases/tag/drawing-board-v1.0.1) | Standalone HTML. Offline drawing, a local draft, and PNG export. |
+| Drawing Board | [`drawing-board-v1.0.2`](https://github.com/cloveric/tarobird-plugins/releases/tag/drawing-board-v1.0.2) | Standalone HTML. Offline drawing, a local draft, and PNG export. |
 
 ## Source and licences
 

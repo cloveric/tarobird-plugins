@@ -1,6 +1,6 @@
 # 绘画板
 
-在[发布页](https://github.com/cloveric/tarobird-plugins/releases/tag/drawing-board-v1.0.1)下载 `drawing-board-1.0.1.html`，用浏览器打开。
+在[发布页](https://github.com/cloveric/tarobird-plugins/releases/tag/drawing-board-v1.0.2)下载 `drawing-board-1.0.2.html`，用浏览器打开。
 
 - 用鼠标、触控或触控笔绘画，选择颜色和线宽，切换橡皮擦。
 - 撤销、重做保留最近 50 步，清空也可以撤销。
