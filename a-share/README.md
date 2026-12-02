@@ -15,7 +15,8 @@ The compact quote card shows the latest available price, its currency,
 change, and quote time. Quotes come from Tencent, require no login or API key,
 and may be delayed. The app shows a delay notice on Japanese and Korean
 quotes. **明细** expands open, high, low, previous close, volume, and turnover
-when the source supplies them. A failed refresh leaves the previous quote
+when the source supplies them. After a valid price is displayed, a failed
+refresh or a snapshot missing the latest price leaves the previous quote
 visible with its original timestamp.
 
 Select **加入自选** to follow stocks from different markets in one list.

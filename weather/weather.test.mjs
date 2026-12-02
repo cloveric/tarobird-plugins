@@ -22,7 +22,7 @@ test("search validates and encodes Chinese names, keeps distinct matches, and om
     assert.equal(request.searchParams.get("name"), "上海");
     assert.equal(init.headers, undefined);
     return json({ results: [
-      { name: "上海", admin1: "上海市", admin2: "上海市", country: "中国", ...position },
+      { name: "上海", admin1: "上海市", admin2: "上海市", country: "中国", feature_code: "PPLA", ...position },
       { name: "上海", admin1: "浙江", admin2: "绍兴市", country: "中国", latitude: 29, longitude: 121 },
       { name: "invalid coordinate", latitude: 180, longitude: 121 },
       { name: "上海", ...position },
@@ -52,6 +52,20 @@ test("qualified city search can add 市 without discarding the province", async 
   assert.deepEqual(result, { ok: true, data: [
     { label: "长沙市 · 湖南", latitude: city.latitude, longitude: city.longitude },
   ] });
+});
+
+test("unqualified Chinese city names include the city when the source indexes only the other form", async () => {
+  const changsha = { name: "长沙市", admin1: "湖南", country: "中国", latitude: 28.19874, longitude: 112.97087, feature_code: "PPLA" };
+  const town = { name: "长沙", admin1: "重庆市", country: "中国", latitude: 30.99997, longitude: 108.30463, feature_code: "PPLA4" };
+  const shanghai = { name: "上海", admin1: "上海市", country: "中国", ...position, feature_code: "PPLA" };
+  const namesake = { name: "上海市", admin1: "伊利诺伊州", country: "美国", latitude: 41.05, longitude: -90.49, feature_code: "PPL" };
+  const responses = { 长沙: [town], 长沙市: [changsha], 上海市: [namesake], 上海: [shanghai] };
+  const send = async url => json({ results: responses[new URL(url).searchParams.get("name")] });
+  const places = [await findPlaces("长沙", { send }), await findPlaces("上海市", { send })];
+  assert.deepEqual(places.map(result => result.data.map(place => place.label)), [
+    ["长沙市 · 湖南 · 中国", "长沙 · 重庆市 · 中国"],
+    ["上海 · 上海市 · 中国", "上海市 · 伊利诺伊州 · 美国"],
+  ]);
 });
 
 test("forecast uses the city's calendar, excludes today, and preserves zero and missing values", async () => {

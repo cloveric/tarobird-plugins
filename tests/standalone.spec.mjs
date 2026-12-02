@@ -302,7 +302,7 @@ test("dictionary drops an old contextual reply after editing and allows another 
   await expect(dict("senses")).toContainText("收费");
 });
 
-const places = [{ name: "上海", admin1: "上海市", country: "中国", latitude: 31.22, longitude: 121.45 }];
+const places = [{ name: "上海", admin1: "上海市", country: "中国", latitude: 31.22, longitude: 121.45, feature_code: "PPLA" }];
 const forecast = {
   current_units: { temperature_2m: "°C", apparent_temperature: "°C", relative_humidity_2m: "%", wind_speed_10m: "km/h" },
   current: { time: "2026-12-02T14:00", temperature_2m: 20.3, apparent_temperature: 19.8, relative_humidity_2m: 75, wind_speed_10m: 9, weather_code: 2 },
@@ -538,6 +538,35 @@ test("A-share preserves the last valid quote when refresh fails or returns an ol
   await page.locator("#stock-query").press("Enter");
   await expect(page.locator("#quote-status")).toContainText("600519 的上次行情");
   await expect(page.locator("#stock-code")).toContainText("600519");
+});
+
+test("stock quotes keep a valid price when a newer snapshot has only the previous close", async ({ page }) => {
+  const ticker = "usAAPL";
+  let incomplete = false;
+  const availableTime = "2026-12-01 16:00:01";
+  await page.route("https://qt.gtimg.cn/q=**", route => {
+    const symbols = route.request().url().split("=").at(-1).split(",");
+    const rows = symbols.includes("sh000001") ? indexRows(indexTime) : [];
+    if (symbols.includes(ticker)) rows.push(quote(incomplete ? "2026-12-01 16:00:02" : availableTime,
+      incomplete ? "" : "351.19", "0.23", { symbol: ticker, name: "苹果", extras: { 0: "200", 2: "AAPL.OQ", 35: "USD", 56: "GP" } }));
+    return route.fulfill({ contentType: "text/plain; charset=utf-8", body: rows.join("\n") });
+  });
+  await page.goto(artifact("a-share"));
+  await page.locator("#stock-query").fill("AAPL.US");
+  await page.locator("#stock-query").press("Enter");
+  await expect(page.locator("#quote-price")).toHaveText("351.19");
+  await page.locator("#watch-button").click();
+  await page.locator("#watchlist-heading").click();
+  await expect(page.locator("#market-refresh")).not.toHaveAttribute("aria-busy", "true");
+  const saved = page.locator("#watchlist .as-brief");
+  incomplete = true;
+  await page.locator("#market-refresh").click();
+  await expect(saved).toContainText("未更新");
+  await expect(saved.locator(".as-brief-price")).toHaveText("351.19 USD");
+  await page.locator("#refresh-button").click();
+  await expect(page.locator("#quote-status")).toContainText("未返回最新价");
+  await expect(page.locator("#quote-time")).toHaveAttribute("datetime", "2026-12-01T16:00:01-05:00");
+  await expect(page.locator("#quote-price")).toHaveText("351.19");
 });
 
 test("A-share watchlist survives reload, reopens a quote and removes saved stocks with the keyboard", async ({ page }, info) => {

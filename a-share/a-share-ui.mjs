@@ -157,7 +157,7 @@ function changeWatchlist(symbol, name, add) {
   savedStocks = savedStocks.filter(stock => stock.symbol !== symbol);
   if (add) {
     savedStocks.unshift({ symbol, name });
-    if (quote?.symbol === symbol) marketQuotes.set(symbol, quote);
+    if (quote?.symbol === symbol && canUpdateQuote(marketQuotes.get(symbol), quote)) marketQuotes.set(symbol, quote);
   } else {
     marketQuotes.delete(symbol);
     marketMisses.delete(symbol);
@@ -232,6 +232,11 @@ function stopMarketRefresh() {
   marketRefresh.removeAttribute("aria-busy");
 }
 
+function canUpdateQuote(previous, incoming) {
+  return !previous || (Date.parse(incoming.time) >= Date.parse(previous.time)
+    && (incoming.price !== null || previous.price === null));
+}
+
 async function refreshMarket({ allSaved = false, immediate = false } = {}) {
   if (document.hidden && !immediate) return;
   const symbols = [...selectedIndices, ...savedStocks
@@ -252,14 +257,14 @@ async function refreshMarket({ allSaved = false, immediate = false } = {}) {
     if (!selectedIndices.includes(symbol) && !savedStocks.some(stock => stock.symbol === symbol)) continue;
     const data = updates.get(symbol);
     const previous = marketQuotes.get(symbol);
-    if (!data || (previous && Date.parse(data.time) < Date.parse(previous.time))) {
+    if (!data || !canUpdateQuote(previous, data)) {
       marketMisses.add(symbol);
       missed++;
       continue;
     }
     marketQuotes.set(symbol, data);
     marketMisses.delete(symbol);
-    if (quote?.symbol === symbol && !pending && Date.parse(data.time) >= Date.parse(quote.time)) {
+    if (quote?.symbol === symbol && !pending && canUpdateQuote(quote, data)) {
       quote = data;
       renderQuote(quote);
     }
@@ -311,22 +316,24 @@ async function loadQuote(symbol, trigger) {
   pending = undefined;
   refreshButton.removeAttribute("aria-disabled");
   const tracked = marketQuotes.get(symbol);
-  const previous = preservePrevious && (!tracked || Date.parse(quote.time) >= Date.parse(tracked.time)) ? quote : tracked;
-  if (!response.ok || (previous && Date.parse(response.data.time) < Date.parse(previous.time))) {
+  const previous = preservePrevious && (!tracked || !canUpdateQuote(quote, tracked)) ? quote : tracked;
+  if (!response.ok || !canUpdateQuote(previous, response.data)) {
     if (previous && previous !== quote) {
       quote = previous;
       renderQuote(quote);
       if (trigger !== refreshButton && document.activeElement === trigger) stockName.focus();
     }
-    setStatus("error", response.ok
-      ? "腾讯返回的行情时间早于上一次，已保留较新的行情。"
-      : (errors[response.error] ?? errors.service) + previousQuoteNotice());
+    const message = response.ok
+      ? response.data.price === null && previous.price !== null
+        ? "腾讯未返回最新价，已保留上次行情。"
+        : "腾讯返回的行情时间早于上一次，已保留较新的行情。"
+      : (errors[response.error] ?? errors.service) + previousQuoteNotice();
+    setStatus("error", message);
     return;
   }
   quote = response.data;
   renderQuote(quote);
-  if (savedStocks.some(stock => stock.symbol === symbol)
-    && (!marketQuotes.has(symbol) || Date.parse(quote.time) >= Date.parse(marketQuotes.get(symbol).time))) {
+  if (savedStocks.some(stock => stock.symbol === symbol) && canUpdateQuote(marketQuotes.get(symbol), quote)) {
     marketQuotes.set(symbol, quote);
     marketMisses.delete(symbol);
     for (const brief of watchlist.querySelectorAll(".as-brief")) renderBrief(brief);

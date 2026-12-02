@@ -45,18 +45,25 @@ function parsePlaces(data) {
   if (data && typeof data.generationtime_ms === "number" && !Object.hasOwn(data, "results")) return [];
   if (!Array.isArray(data?.results)) return undefined;
   const places = [];
-  const seen = new Set();
   for (const row of data.results.slice(0, placeCount)) {
     const name = placeName(row?.name);
     if (!name || !validNumber(row.latitude, -90, 90) || !validNumber(row.longitude, -180, 180)) continue;
     const coordinateKey = row.latitude + "," + row.longitude;
-    if (seen.has(coordinateKey)) continue;
-    seen.add(coordinateKey);
     const label = [...new Set([name, placeName(row.admin2), placeName(row.admin1), placeName(row.country) || placeName(row.country_code)])]
       .filter(Boolean).join(" · ");
-    places.push({ label, latitude: row.latitude, longitude: row.longitude });
+    const majorCity = /^PPL(?:C|A[23]?)$/.test(row.feature_code) ? name : "";
+    places.push({ coordinateKey, majorCity, place: { label, latitude: row.latitude, longitude: row.longitude } });
   }
   return places.length || data.results.length === 0 ? places : undefined;
+}
+
+function placeResults(matches) {
+  const places = new Map();
+  for (const { coordinateKey, place } of matches) {
+    if (!places.has(coordinateKey)) places.set(coordinateKey, place);
+    if (places.size === placeCount) break;
+  }
+  return { ok: true, data: [...places.values()] };
 }
 
 function dateStamp(date) {
@@ -155,12 +162,24 @@ export async function findPlaces(city, options) {
     return request(geocodingEndpoint + "?" + params, parsePlaces, options);
   };
   const result = await search(query);
-  if (!result.ok || result.data.length || options?.signal?.aborted) return result;
+  if (!result.ok) return result;
+  if (options?.signal?.aborted) return fail("cancelled");
 
   // GeoNames may index a Chinese city with or without 市. Keep the region on every retry.
   const parts = query.split(",");
   const cityName = parts[0].trim();
   const shortName = cityName.replace(/^(\p{Script=Han}{2,})[市县縣]$/u, "$1");
+  if (parts.length === 1 && /^\p{Script=Han}{2,}$/u.test(cityName) && !/[县縣区區镇鎮乡鄉]$/u.test(cityName)) {
+    const cityForms = [shortName, shortName + "市"];
+    const isExactCity = match => cityForms.includes(match.majorCity);
+    if (result.data.some(isExactCity)) return placeResults(result.data);
+    const alternative = await search(cityName === shortName ? cityForms[1] : cityForms[0]);
+    if (options?.signal?.aborted) return fail("cancelled");
+    if (!alternative.ok) return result.data.length ? placeResults(result.data) : alternative;
+    if (!result.data.length) return placeResults(alternative.data);
+    return placeResults([...alternative.data.filter(isExactCity), ...result.data]);
+  }
+  if (result.data.length) return placeResults(result.data);
   const shortRegion = parts[1]?.trim().replace(/^(\p{Script=Han}{2,}?)(?:省|(?:维吾尔|壮族|回族)?自治区)$/u, "$1");
   const shortened = [shortName, shortRegion, ...parts.slice(2)].filter(part => part !== undefined).join(",");
   const alternatives = new Set([shortened]);
@@ -172,9 +191,10 @@ export async function findPlaces(city, options) {
   for (const name of alternatives) {
     if (options?.signal?.aborted) return fail("cancelled");
     const reply = await search(name);
-    if (!reply.ok || reply.data.length) return reply;
+    if (!reply.ok) return reply;
+    if (reply.data.length) return placeResults(reply.data);
   }
-  return result;
+  return placeResults(result.data);
 }
 
 export function loadWeather(place, options) {
