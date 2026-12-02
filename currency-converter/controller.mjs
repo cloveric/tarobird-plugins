@@ -111,9 +111,6 @@ export function bindConverter(root, { locale, refreshTable, readCache, writeCach
     render();
   }
 
-  amount.addEventListener("focus", () => {
-    if (amount.value === amount.defaultValue) amount.select();
-  }, { ...listen, once: true });
   amount.addEventListener("input", update, listen);
   for (const select of [from, to]) select.addEventListener("change", () => {
     manualRate.value = "";

@@ -68,10 +68,18 @@ test("currency converter preserves dated rates on failure and can still swap and
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async text => { window.lastCopied = text; } } });
   });
   await page.goto(artifact("currency-converter"));
+  await expect(fx("amount")).toHaveValue("");
+  await expect(fx("result")).toHaveText("—");
+  await expect(fx("copy")).toBeDisabled();
   await page.keyboard.press("Tab");
   await expect(fx("amount")).toBeFocused();
   await page.keyboard.type("100");
   await expect(fx("amount")).toHaveValue("100");
+  await page.reload();
+  await fx("amount").click();
+  await page.keyboard.insertText("350");
+  await expect(fx("amount")).toHaveValue("350");
+  await expect(fx("result")).not.toHaveText("—");
   const date = await fx("as-of").locator("time").textContent();
   await fx("refresh").click();
   await expect(fx("status")).toContainText("刷新失败");

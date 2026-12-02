@@ -2,7 +2,11 @@
 
 Optional extensions and standalone downloads for [TaroBird](https://github.com/cloveric/tarobird).
 
-The TaroBird marketplace uses the catalog compiled into the App. The Host downloads large catalog bundles such as Infinite Canvas. Standalone HTML releases can be downloaded and opened directly in a browser.
+The TaroBird marketplace uses the catalog compiled into the App. The Host downloads large catalog bundles such as Infinite Canvas.
+
+For the five standalone tools below, open the release, download the versioned `.html` file from **Assets**, and open the file in a browser. TaroBird 1.7.0 does not list these tools in its marketplace or load standalone HTML from a local folder.
+
+计算器、汇率换算、词典、天气和 A 股行情都可独立使用。打开下方对应的发布页，在 **Assets** 下载带版本号的 `.html`，再用浏览器打开。TaroBird 1.7.0 的插件市场尚无这五项，开发者模式也暂不支持从本地导入这些 HTML。
 
 ## How a file is trusted
 
@@ -14,7 +18,7 @@ For marketplace extensions, the App carries the exact size and SHA-256 it accept
 | --- | --- | --- |
 | Infinite Canvas | [`infinite-canvas-v1.0.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/infinite-canvas-v1.0.0) | Desktop App and desktop Chromium browsers |
 | Calculator | [`calculator-v1.2.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/calculator-v1.2.0) | Standalone HTML. Works offline in a browser. |
-| Currency Converter | [`currency-converter-v1.2.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/currency-converter-v1.2.0) | Standalone HTML. Supports online refresh and offline conversion. |
+| Currency Converter | [`currency-converter-v1.2.1`](https://github.com/cloveric/tarobird-plugins/releases/tag/currency-converter-v1.2.1) | Standalone HTML. Supports online refresh and offline conversion. |
 | Dictionary | [`dictionary-v1.2.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/dictionary-v1.2.0) | Standalone HTML. Supports DeepSeek and Gemini. |
 | Weather | [`weather-v1.2.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/weather-v1.2.0) | Standalone HTML. Current conditions and three-day forecast, with optional DeepSeek summaries. |
 | China A-Share Quotes | [`a-share-v1.2.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/a-share-v1.2.0) | Standalone HTML. Shanghai, Shenzhen and Beijing A-share quotes from Tencent. |
