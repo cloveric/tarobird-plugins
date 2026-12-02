@@ -38,7 +38,7 @@ function conditionName(code) {
 
 export function normalizeCity(value) {
   if (typeof value !== "string") return "";
-  const query = value.trim();
+  const query = value.trim().replace(/，/g, ",");
   return query.length <= 80 && [...query].length >= 2 && !/[\p{Cc}\p{Bidi_Control}]/u.test(query) ? query : "";
 }
 

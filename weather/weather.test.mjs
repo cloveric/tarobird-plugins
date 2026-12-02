@@ -33,6 +33,10 @@ test("search validates and encodes Chinese names, keeps distinct matches, and om
     { label: "上海 · 绍兴市 · 浙江 · 中国", latitude: 29, longitude: 121 },
   ] });
   assert.deepEqual(await findPlaces("京"), { ok: false, error: "invalidCity" });
+  await findPlaces("上海，浙江", { send: async url => {
+    assert.equal(new URL(url).searchParams.get("name"), "上海,浙江");
+    return json({ results: [] });
+  } });
   assert.deepEqual(await findPlaces("未找到", { send: async () => json({ generationtime_ms: 0.1 }) }), { ok: true, data: [] });
 });
 

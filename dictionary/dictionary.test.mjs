@@ -62,6 +62,10 @@ test("recognizes Gemini key rejection and blocked prompts", async () => {
     error: { message: "upstream detail", details: [{ reason: "API_KEY_INVALID" }] },
   }, { status: 400 }) });
   assert.deepEqual(auth, { ok: false, error: "auth" });
+  const permission = await lookupDictionary(request, { send: async () => Response.json({
+    error: { status: "PERMISSION_DENIED", details: [{ reason: "API_KEY_SERVICE_BLOCKED" }] },
+  }, { status: 403 }) });
+  assert.deepEqual(permission, { ok: false, error: "permission" });
   const blocked = await lookupDictionary(request, {
     send: async () => Response.json({ promptFeedback: { blockReason: "SAFETY" } }),
   });

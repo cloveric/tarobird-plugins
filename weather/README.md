@@ -1,7 +1,8 @@
 # Weather
 
 Download the released HTML file and open it in a browser. Search for a city by
-name and choose a match if several places are listed. The results show current
+name and choose a match if several places are listed. Add a province or country
+after a comma to narrow the search, for example `上海，浙江`. The results show current
 conditions and the next three local calendar days. Temperatures are in Celsius
 and wind speed is in km/h. The forecast shows each day's highest hourly
 precipitation probability. A dash indicates missing data.

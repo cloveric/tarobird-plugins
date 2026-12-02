@@ -2,7 +2,7 @@
 
 Download the released HTML file and open it in a browser. Enter a six-digit
 A-share ticker such as `600519`, `000001` or `920011`. You can include the
-exchange prefix, for example `SZ000001`. Beijing listings use their current
+exchange prefix or suffix, for example `SZ000001` or `000001.SZ`. Beijing listings use their current
 `920` codes. [Beijing Stock Exchange code conversion table](https://www.bse.cn/service/code_mapping.html)
 
 The page shows the latest available price and change, previous close, open,

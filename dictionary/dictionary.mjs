@@ -170,10 +170,13 @@ export async function lookupDictionary(input, { send = fetch, signal } = {}) {
     }
     if (response.redirected || (response.url && response.url !== endpoint)) return fail("unavailable");
     if (!response.ok) {
-      if (gemini && response.status === 400) {
+      if (gemini && (response.status === 400 || response.status === 403)) {
         const payload = await readResponse(response).catch(() => undefined);
+        if (timeout.aborted || signal?.aborted) return fail(signal?.aborted ? "cancelled" : "timeout");
         const details = payload?.error?.details;
-        if (Array.isArray(details) && details.some(info => info?.reason === "API_KEY_INVALID")) return fail("auth");
+        if (Array.isArray(details) && details.some(info =>
+          info?.reason === "API_KEY_INVALID" || info?.reason === "API_KEY_EXPIRED")) return fail("auth");
+        if (response.status === 403) return fail("permission");
       }
       return fail(statusErrors[response.status] ?? "unavailable");
     }
@@ -205,6 +208,7 @@ const labels = {
     invalidInput: "Enter a word or phrase of up to 120 characters.",
     loading: "Looking up…", notFound: "No entry found. Check the spelling or try a shorter phrase.",
     auth: "{provider} rejected the key. Enter a valid key to continue.", balance: "The {provider} account has insufficient balance.",
+    permission: "Gemini denied access. Check this key's project and API permissions.",
     rateLimit: "{provider} is rate limiting requests. Try again shortly.", service: "{provider} is temporarily unavailable.",
     timeout: "The lookup timed out. Try again.", network: "Could not reach {provider}. Check your connection.",
     unavailable: "{provider} could not complete this lookup.",
@@ -223,6 +227,7 @@ const labels = {
     invalidInput: "请输入不超过 120 字符的单词或短语。",
     loading: "正在查词…", notFound: "没有找到词条。请检查拼写或尝试更短的短语。",
     auth: "{provider} 拒绝了密钥。请更换后重试。", balance: "{provider} 账户余额不足。",
+    permission: "Gemini 拒绝访问，请检查密钥所属项目和 API 权限。",
     rateLimit: "{provider} 请求过于频繁，请稍后重试。", service: "{provider} 暂时不可用。",
     timeout: "查词超时，请重试。", network: "无法连接 {provider}，请检查网络后重试。",
     unavailable: "{provider} 未能完成这次查词。",
@@ -391,6 +396,7 @@ export function mountDictionary(root, {
       }
     }
     render();
+    if (!reply.ok && reply.error === "auth") keyInput.focus();
   });
   keySave.addEventListener("click", saveKey);
   keyClear.addEventListener("click", () => {

@@ -146,6 +146,7 @@ searchForm.addEventListener("submit", async event => {
   placesList.replaceChildren();
   const city = normalizeCity(cityInput.value);
   if (!city) {
+    cityInput.setAttribute("aria-invalid", "true");
     weatherError("invalidCity");
     cityInput.focus();
     return;
@@ -174,6 +175,10 @@ searchForm.addEventListener("submit", async event => {
   if (document.activeElement === trigger) placesList.querySelector("button")?.focus();
 });
 
+cityInput.addEventListener("input", () => cityInput.removeAttribute("aria-invalid"));
+apiKeyInput.addEventListener("input", () => {
+  if (summaryRequest) clearSummary();
+});
 apiKeyInput.addEventListener("invalid", () => { keyDetails.open = true; });
 summaryForm.addEventListener("submit", async event => {
   event.preventDefault();

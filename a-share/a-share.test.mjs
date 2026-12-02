@@ -20,9 +20,11 @@ function text(body, charset = "UTF-8") {
 test("normalizes Shanghai, Shenzhen and current Beijing code ranges", () => {
   assert.equal(normalizeSymbol(" ６００５１９ "), "sh600519");
   assert.equal(normalizeSymbol("SZ000001"), "sz000001");
+  assert.equal(normalizeSymbol("000001.SZ"), "sz000001");
+  assert.equal(normalizeSymbol("SH: 600519"), "sh600519");
   assert.equal(normalizeSymbol("301308"), "sz301308");
   assert.equal(normalizeSymbol("BJ920011"), "bj920011");
-  for (const code of ["sh000001", "sz159915", "sh689009", "001100", "830799", "hk00700", "600519,sz000001", "https://example.com"]) {
+  for (const code of ["sh000001", "sz159915", "sh689009", "001100", "830799", "hk00700", "600519.SZ", "SH600519.SH", "600519,sz000001", "https://example.com"]) {
     assert.equal(normalizeSymbol(code), "", code);
   }
 });

@@ -1,0 +1,6 @@
+Source of the bundled reference data: European Central Bank.
+EUR observations dated 2026-12-01.
+Feed: https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml
+Data reuse: https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html
+The converter calculates currency cross rates from those EUR observations.
+Online refresh retrieves the ECB table via https://frankfurter.dev/providers/ecb/.

@@ -13,12 +13,12 @@ For marketplace extensions, the App carries the exact size and SHA-256 it accept
 | Extension | Release | Runs in |
 | --- | --- | --- |
 | Infinite Canvas | [`infinite-canvas-v1.0.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/infinite-canvas-v1.0.0) | Desktop App and desktop Chromium browsers |
-| Calculator | [`calculator-v1.0.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/calculator-v1.0.0) | Standalone HTML. Works offline in a browser. |
-| Currency Converter | [`currency-converter-v1.0.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/currency-converter-v1.0.0) | Standalone HTML. Supports online refresh and offline conversion. |
-| Dictionary | [`dictionary-v1.0.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/dictionary-v1.0.0) | Standalone HTML. Supports DeepSeek and Gemini. |
-| Weather | [`weather-v1.0.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/weather-v1.0.0) | Standalone HTML. Current conditions and three-day forecast, with optional DeepSeek summaries. |
-| China A-Share Quotes | [`a-share-v1.0.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/a-share-v1.0.0) | Standalone HTML. Shanghai, Shenzhen and Beijing A-share quotes from Tencent. |
+| Calculator | [`calculator-v1.0.1`](https://github.com/cloveric/tarobird-plugins/releases/tag/calculator-v1.0.1) | Standalone HTML. Works offline in a browser. |
+| Currency Converter | [`currency-converter-v1.0.1`](https://github.com/cloveric/tarobird-plugins/releases/tag/currency-converter-v1.0.1) | Standalone HTML. Supports online refresh and offline conversion. |
+| Dictionary | [`dictionary-v1.0.1`](https://github.com/cloveric/tarobird-plugins/releases/tag/dictionary-v1.0.1) | Standalone HTML. Supports DeepSeek and Gemini. |
+| Weather | [`weather-v1.0.1`](https://github.com/cloveric/tarobird-plugins/releases/tag/weather-v1.0.1) | Standalone HTML. Current conditions and three-day forecast, with optional DeepSeek summaries. |
+| China A-Share Quotes | [`a-share-v1.0.1`](https://github.com/cloveric/tarobird-plugins/releases/tag/a-share-v1.0.1) | Standalone HTML. Shanghai, Shenzhen and Beijing A-share quotes from Tencent. |
 
 ## Source and licences
 
-Releases include the applicable licence and source links. Currency Converter includes a dated European Central Bank reference table. See [Dictionary](dictionary/), [Weather](weather/) and [China A-Share Quotes](a-share/) for source and build instructions.
+Releases include the applicable licence and source links. Currency Converter includes a dated European Central Bank reference table. See [Calculator](calculator/), [Currency Converter](currency-converter/), [Dictionary](dictionary/), [Weather](weather/) and [China A-Share Quotes](a-share/) for source and build instructions.

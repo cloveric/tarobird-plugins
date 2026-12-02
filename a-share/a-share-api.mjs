@@ -24,11 +24,13 @@ function exchangeFor(code) {
 
 export function normalizeSymbol(value) {
   if (typeof value !== "string" || value.length > 32) return "";
-  const match = /^(sh|sz|bj)?(\d{6})$/i.exec(value.normalize("NFKC").trim());
+  const match = /^(?:(sh|sz|bj)[.:]?\s*)?(\d{6})(?:\.(sh|sz|bj))?$/i.exec(value.normalize("NFKC").trim());
   if (!match) return "";
-  const [, prefix, code] = match;
+  const [, prefix, code, suffix] = match;
+  if (prefix && suffix) return "";
   const market = exchangeFor(code);
-  return market && (!prefix || prefix.toLowerCase() === market) ? market + code : "";
+  const suppliedMarket = (prefix ?? suffix)?.toLowerCase();
+  return market && (!suppliedMarket || suppliedMarket === market) ? market + code : "";
 }
 
 function decimal(input) {

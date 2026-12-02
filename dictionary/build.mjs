@@ -7,20 +7,22 @@ import { DICTIONARY_DOMAINS } from "./dictionary.mjs";
 
 const base = new URL(".", import.meta.url);
 const outputDir = resolve(process.argv[2] ?? fileURLToPath(new URL("dist", base)));
-const [template, script] = await Promise.all([
+const [template, source] = await Promise.all([
   readFile(new URL("dictionary-ui.html", base), "utf8"),
   readFile(new URL("dictionary.mjs", base), "utf8"),
 ]);
 const marker = "<!-- dictionary-script -->";
-if (template.split(marker).length !== 2 || /<\/script/i.test(script)) {
+if (template.split(marker).length !== 2 || !template.includes("<head>") || /<\/script/i.test(source)) {
   throw new Error("Expected one inline script marker and a script safe to embed");
 }
 const hosts = DICTIONARY_DOMAINS.map(domain => "https://" + domain).join(" ");
-const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src ${hosts}; base-uri 'none'; form-action 'none'">`;
+const script = "\n" + source.trimEnd() + "\n";
+const scriptHash = createHash("sha256").update(script).digest("base64");
+const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${scriptHash}'; style-src 'unsafe-inline'; connect-src ${hosts}; base-uri 'none'; form-action 'none'">`;
 const html = template.replace("<head>", "<head>\n  " + csp)
-  .replace(marker, () => `<script type="module">\n${script.trimEnd()}\n</script>`);
+  .replace(marker, () => `<script type="module">${script}</script>`);
 const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: base, encoding: "utf8" }).trim();
-const version = "1.0.0";
+const version = "1.0.1";
 const entry = `dictionary-${version}.html`;
 const manifest = {
   schemaVersion: 1,
