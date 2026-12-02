@@ -7,10 +7,12 @@
   },
   "scripts": {
     "build": "node scripts/build-all.mjs",
+    "build:catalog": "node scripts/official-catalog.mjs build --spec catalog/official-catalog.spec.json --out catalog/official-catalog.v1.json",
     "test": "node --test */*.test.mjs",
     "test:browser": "playwright test",
-    "check": "npm test && npm run build && npm run verify:packages && npm run test:browser",
-    "verify:packages": "node scripts/verify-packages.mjs"
+    "check": "npm test && npm run build && npm run verify:packages && npm run verify:catalog && npm run test:browser",
+    "verify:packages": "node scripts/verify-packages.mjs",
+    "verify:catalog": "node scripts/official-catalog.mjs verify --catalog catalog/official-catalog.v1.json"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
