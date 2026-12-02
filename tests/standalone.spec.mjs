@@ -311,7 +311,7 @@ test("A-share compact view fits the quote, watchlist and both indices on a short
 
 test("A-share preserves the last valid quote when refresh fails or returns an older timestamp", async ({ page }, info) => {
   let state = "initial";
-  await page.route("https://qt.gtimg.cn/q=sh000001,sz399001", route => route.fulfill({ body: indexRows(indexTime).join("\n") }));
+  await page.route("https://qt.gtimg.cn/q=sh000001,sz399001", route => route.fulfill({ contentType: "text/plain; charset=utf-8", body: indexRows(indexTime).join("\n") }));
   await page.route("https://qt.gtimg.cn/q=sh600519", route => {
     if (state === "failed") return route.fulfill({ status: 503 });
     const body = state === "older" ? quote("20261202100000", "9.95", "-0.05") : quote("20261202100100", "10.20", "+0.20");
@@ -492,4 +492,265 @@ test("A-share opens the saved quote when the detail request fails and keeps it o
   await page.getByRole("button", { name: "刷新当前行情" }).click();
   await expect(page.locator("#quote-status")).toContainText("已保留较新的行情");
   await expect(page.locator("#quote-time")).toHaveAttribute("datetime", "2026-12-02T10:28:00+08:00");
+});
+
+// Hold an actual browser request so input edits and provider switches race a late response.
+async function holdResponse(page, pattern, response) {
+  let started, release;
+  const requested = new Promise(resolve => { started = resolve; });
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route(pattern, async route => {
+    started();
+    await gate;
+    await route.fulfill(response).catch(() => {}); // Aborted requests may already be closed.
+  });
+  return { requested, release };
+}
+
+test("weather editing a city cancels geocoding and discards old candidates", async ({ page }) => {
+  const held = await holdResponse(page, "https://geocoding-api.open-meteo.com/**", { json: { results: places } });
+  await page.route("https://api.open-meteo.com/**", route => route.fulfill({ json: forecast }));
+  await page.goto(artifact("weather"));
+  const city = page.locator("#city-query");
+  await city.fill("上海");
+  await city.press("Enter");
+  await held.requested;
+  await city.fill("深圳");
+  held.release();
+  await expect(page.locator("#search-status")).not.toHaveAttribute("data-state", "loading");
+  await expect(page.locator("#weather-result")).toBeHidden();
+  await expect(page.locator("#places")).toBeHidden();
+  await page.unroute("https://geocoding-api.open-meteo.com/**");
+  await page.route("https://geocoding-api.open-meteo.com/**", route => route.fulfill({ json: { results: [
+    ...places, { ...places[0], admin1: "浙江", latitude: 29 },
+  ] } }));
+  await city.fill("上海");
+  await city.press("Enter");
+  await expect(page.locator("#places button")).toHaveCount(2);
+  await city.fill("深圳");
+  await expect(page.locator("#places")).toBeHidden();
+  await expect(page.locator("#choose-place")).toBeHidden();
+});
+
+test("weather reselecting the same location cannot roll its forecast backwards", async ({ page }) => {
+  let older = false;
+  await page.route("https://geocoding-api.open-meteo.com/**", route => route.fulfill({ json: { results: [
+    ...places, { ...places[0], admin1: "浙江", latitude: 29 },
+  ] } }));
+  await page.route("https://api.open-meteo.com/**", route => {
+    const data = structuredClone(forecast);
+    if (older) data.current.time = "2026-12-02T13:00";
+    return route.fulfill({ json: data });
+  });
+  await page.goto(artifact("weather"));
+  await page.locator("#city-query").fill("上海");
+  await page.locator("#city-query").press("Enter");
+  await page.getByRole("button", { name: /上海市/ }).click();
+  await expect(page.locator("#weather-time")).toHaveAttribute("datetime", forecast.current.time);
+  older = true;
+  await page.locator("#choose-place").click();
+  await page.getByRole("button", { name: /上海市/ }).click();
+  await expect(page.locator("#search-status")).toContainText("保留较新的天气");
+  await expect(page.locator("#weather-time")).toHaveAttribute("datetime", forecast.current.time);
+  // Another place can legitimately have an earlier local time (including a different timezone).
+  await page.getByRole("button", { name: /浙江/ }).click();
+  await expect(page.locator("#location-name")).toContainText("浙江");
+  await expect(page.locator("#weather-time")).toHaveAttribute("datetime", "2026-12-02T13:00");
+});
+
+test("A-share clearing a pending search cancels it and allows a fresh lookup", async ({ page }) => {
+  await page.route("https://qt.gtimg.cn/q=sh000001,sz399001", route => route.fulfill({ contentType: "text/plain; charset=utf-8", body: indexRows(indexTime).join("\n") }));
+  const held = await holdResponse(page, "https://qt.gtimg.cn/q=sh600519", {
+    contentType: "text/plain; charset=utf-8", body: quote(indexTime, "10.20", "0.20"),
+  });
+  await page.route("https://qt.gtimg.cn/q=sz000001", route => route.fulfill({
+    contentType: "text/plain; charset=utf-8", body: quote(indexTime, "12", "0.20", { symbol: "sz000001", name: "平安银行" }),
+  }));
+  await page.goto(artifact("a-share"));
+  const input = page.locator("#stock-query");
+  await input.fill("600519");
+  await input.press("Enter");
+  await held.requested;
+  await input.fill("");
+  held.release();
+  await expect(page.locator("#quote-status")).not.toHaveAttribute("data-state", "loading");
+  await expect(page.locator("#quote-result")).toBeHidden();
+  await expect(page.locator("#refresh-button")).not.toHaveAttribute("aria-disabled", "true");
+  await input.fill("000001");
+  await input.press("Enter");
+  await expect(page.locator("#stock-name")).toHaveText("平安银行");
+});
+
+test("calculator recovers from boundary errors and ignores a stale clipboard completion", async ({ page }, info) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: () => new Promise(resolve => { window.finishCopy = resolve; }) } });
+  });
+  await page.goto(artifact("calculator"));
+  const calc = name => part(page, "calculator", name);
+  await calc("expression").fill("（１２＋８）×１５％");
+  await calc("expression").press("Enter");
+  await expect(calc("result")).toHaveText("3");
+  await calc("copy").click();
+  await calc("expression").fill("1/0");
+  await calc("expression").press("Enter");
+  await page.evaluate(() => window.finishCopy());
+  await expect(calc("status")).toContainText("除数不能为零");
+  await expect(calc("copy")).toBeDisabled();
+  await calc("expression").fill("1e1001");
+  await calc("expression").press("Enter");
+  await expect(calc("expression")).toHaveAttribute("aria-invalid", "true");
+  await calc("expression").fill("0.1 + 0.2");
+  await calc("expression").press("Enter");
+  await expect(calc("result")).toHaveText("0.3");
+  await expect(calc("expression")).toHaveAttribute("aria-invalid", "false");
+  await calc("expression").fill("9999999999999999");
+  await calc("expression").press("Enter");
+  await verifyScreen(page, "09-calculator-boundary", info);
+});
+
+test("currency retries a failed refresh and keeps a manual conversion during a late response", async ({ page }, info) => {
+  const snapshot = JSON.parse(readFileSync(new URL("../currency-converter/reference-snapshot.json", import.meta.url), "utf8"));
+  const rows = Object.entries(snapshot.rates).filter(([quote]) => quote !== "EUR")
+    .map(([quote, rate]) => ({ date: snapshot.date, base: "EUR", quote, rate: Number(rate) }));
+  const pattern = "https://api.frankfurter.dev/**";
+  await page.route(pattern, route => route.abort("internetdisconnected"));
+  await page.goto(artifact("currency-converter"));
+  const fx = name => part(page, "fx", name);
+  await fx("refresh").click();
+  await expect(fx("status")).toContainText("刷新失败");
+  await page.unroute(pattern);
+  const held = await holdResponse(page, pattern, { json: rows });
+  await fx("refresh").click();
+  await held.requested;
+  await fx("manual-mode").click();
+  await fx("amount").fill("0");
+  await fx("manual-rate").fill("0");
+  await expect(fx("manual-rate")).toHaveAttribute("aria-invalid", "true");
+  await expect(fx("result")).toHaveText("—");
+  await fx("manual-rate").fill("3");
+  await expect(fx("result")).toContainText("0.00");
+  await fx("amount").fill("999999999999999");
+  held.release();
+  await expect(fx("refresh")).toHaveAttribute("aria-busy", "false");
+  await expect(fx("result")).toContainText("2,999,999,999,999,997.00");
+  await expect(fx("as-of")).toHaveAttribute("data-state", "manual");
+  expect(await fx("result").evaluate(node => node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight)).toBe(true);
+  await verifyScreen(page, "10-currency-boundary", info);
+  await fx("reference-mode").click();
+  await expect(fx("as-of")).toHaveAttribute("data-state", "online");
+  await fx("amount").fill("-1");
+  await expect(fx("amount")).toHaveAttribute("aria-invalid", "true");
+  await expect(fx("copy")).toBeDisabled();
+  await fx("amount").fill("100");
+  await expect(fx("amount")).toHaveAttribute("aria-invalid", "false");
+  await expect(fx("result")).not.toHaveText("—");
+});
+
+test("dictionary cancels old providers, preserves separate keys and retries a malformed response", async ({ page }) => {
+  const dict = name => part(page, "dictionary", name);
+  const held = await holdResponse(page, "https://api.deepseek.com/chat/completions", { status: 401 });
+  let malformed = true;
+  const keys = [];
+  await page.route("https://generativelanguage.googleapis.com/**", route => {
+    keys.push(route.request().headers()["x-goog-api-key"]);
+    const entry = { found: true, headword: "breeze", senses: [{ definition: "微风" }] };
+    return route.fulfill({ json: malformed ? {} : { candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify(entry) }] } }] } });
+  });
+  await page.goto(artifact("dictionary"));
+  await dict("term").fill("moss");
+  await dict("lookup").click();
+  await dict("api-key").fill("test-deepseek-isolated");
+  await dict("key-save").click();
+  await held.requested;
+  await dict("settings").locator("summary").click();
+  await dict("provider").selectOption("gemini");
+  held.release();
+  await expect(dict("lookup")).toHaveAttribute("aria-busy", "false");
+  await expect(dict("status")).toBeEmpty();
+  await dict("api-key").fill("test-gemini-isolated");
+  await dict("key-save").click();
+  await dict("term").fill("breeze");
+  await dict("lookup").click();
+  await expect(dict("status")).toContainText("词条不完整");
+  malformed = false;
+  await dict("lookup").click();
+  await expect(dict("entry")).toContainText("微风");
+  expect(keys).toEqual(["test-gemini-isolated", "test-gemini-isolated"]);
+  await dict("settings").locator("summary").click();
+  await dict("provider").selectOption("deepseek");
+  await expect(dict("key-status")).toContainText("已为本次会话设置 DeepSeek");
+  await dict("key-clear").click();
+  await expect(dict("key-status")).toContainText("密钥已清除");
+  await dict("provider").selectOption("gemini");
+  await expect(dict("key-status")).toContainText("已为本次会话设置 Gemini");
+});
+
+async function trackRequestAborts(page) {
+  await page.addInitScript(() => {
+    window.abortedRequests = [];
+    const send = window.fetch;
+    window.fetch = (url, init) => {
+      init?.signal?.addEventListener("abort", () => window.abortedRequests.push(String(url)), { once: true });
+      return send(url, init);
+    };
+  });
+}
+
+test("weather cancels an in-flight location switch and preserves the last forecast until a new one arrives", async ({ page }) => {
+  await trackRequestAborts(page);
+  const shenzhen = { name: "深圳", admin1: "广东", country: "中国", latitude: 22.54, longitude: 114.06 };
+  await page.route("https://geocoding-api.open-meteo.com/**", route => route.fulfill({ json: { results:
+    new URL(route.request().url()).searchParams.get("name") === "深圳" ? [shenzhen] : [
+      ...places, { ...places[0], admin1: "浙江", latitude: 29 },
+    ],
+  } }));
+  await page.route("https://api.open-meteo.com/**", route => route.fulfill({ json: forecast }));
+  const held = await holdResponse(page, /https:\/\/api.open-meteo.com\/.*latitude=29&/, { json: forecast });
+  await page.goto(artifact("weather"));
+  const city = page.locator("#city-query");
+  await city.fill("上海");
+  await city.press("Enter");
+  await page.getByRole("button", { name: /上海市/ }).click();
+  await expect(page.locator("#location-name")).toContainText("上海市");
+  await page.locator("#choose-place").click();
+  await page.getByRole("button", { name: /浙江/ }).click();
+  await held.requested;
+  await city.fill("深圳");
+  await expect.poll(() => page.evaluate(() => window.abortedRequests.some(url => url.includes("latitude=29&")))).toBe(true);
+  await expect(page.locator("#location-name")).toContainText("上海市");
+  await expect(page.locator("#refresh-weather")).not.toHaveAttribute("aria-disabled", "true");
+  await city.press("Enter");
+  await expect(page.locator("#location-name")).toContainText("深圳");
+  held.release();
+  await expect(page.locator("#location-name")).toContainText("深圳");
+});
+
+test("A-share keeps the latest overlapping search and recovers unavailable indices", async ({ page }) => {
+  await trackRequestAborts(page);
+  let offline = true;
+  await page.route("https://qt.gtimg.cn/q=sh000001,sz399001", route => offline
+    ? route.abort("internetdisconnected") : route.fulfill({ contentType: "text/plain; charset=utf-8", body: indexRows(indexTime).join("\n") }));
+  const held = await holdResponse(page, "https://qt.gtimg.cn/q=sh600519", {
+    contentType: "text/plain; charset=utf-8", body: quote(indexTime, "10.20", "0.20"),
+  });
+  await page.route("https://qt.gtimg.cn/q=sz000001", route => route.fulfill({
+    contentType: "text/plain; charset=utf-8", body: quote(indexTime, "12", "0.20", { symbol: "sz000001", name: "平安银行" }),
+  }));
+  await page.goto(artifact("a-share"));
+  await expect(page.locator("#market-status")).toContainText("有行情未更新");
+  offline = false;
+  await page.locator("#market-refresh").click();
+  await expect(page.locator("#market-indices time")).toHaveCount(2);
+  await expect(page.locator("#market-status")).toBeEmpty();
+  const input = page.locator("#stock-query");
+  await input.fill("600519");
+  await input.press("Enter");
+  await held.requested;
+  await input.fill("000001");
+  await expect.poll(() => page.evaluate(() => window.abortedRequests.some(url => url.endsWith("q=sh600519")))).toBe(true);
+  await input.press("Enter");
+  await expect(page.locator("#stock-name")).toHaveText("平安银行");
+  held.release();
+  await expect(page.locator("#stock-code")).toContainText("000001");
+  await expect(page.locator("#quote-time")).toHaveAttribute("datetime", "2026-12-02T10:00:00+08:00");
 });

@@ -488,21 +488,10 @@ body { margin: 0; min-height: 100dvh; background: #f3f5f8; }
   text-align: left;
   direction: ltr;
   color: var(--fx-text-primary);
-  white-space: nowrap;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
+  white-space: normal;
+  overflow-wrap: anywhere;
   user-select: text;
   transition: color 140ms ease, opacity 140ms ease;
-}
-
-.fx-result-value::-webkit-scrollbar {
-  height: 4px;
-}
-
-.fx-result-value::-webkit-scrollbar-thumb {
-  background-color: var(--fx-border-default);
-  border-radius: 999px;
 }
 
 .fx-rate-value {
