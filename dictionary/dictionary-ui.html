@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Dictionary</title>
+  <style>
+    .dict-page,
+    .dict-app {
+      color-scheme: light dark;
+
+      --dict-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+        "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+
+      --dict-bg-page: light-dark(#f3f5f8, #0d1117);
+      --dict-bg-surface: light-dark(#ffffff, #161b22);
+      --dict-bg-display: light-dark(#f8f9fc, #10151c);
+      --dict-bg-input: light-dark(#ffffff, #0d1117);
+      --dict-bg-subtle: light-dark(#f1f4f8, #19202a);
+
+      --dict-border-subtle: light-dark(rgba(15, 23, 42, 0.08), rgba(240, 246, 252, 0.08));
+      --dict-border-default: light-dark(rgba(15, 23, 42, 0.13), rgba(240, 246, 252, 0.14));
+      --dict-border-strong: light-dark(rgba(15, 23, 42, 0.22), rgba(240, 246, 252, 0.24));
+
+      --dict-text-primary: light-dark(#0f172a, #f1f5f9);
+      --dict-text-secondary: light-dark(#475569, #94a3b8);
+      --dict-text-muted: light-dark(#5b6b82, #8b9bb0);
+      --dict-text-placeholder: light-dark(#94a3b8, #64748b);
+
+      --dict-accent: #2563eb;
+      --dict-accent-hover: light-dark(#1d4ed8, #3b82f6);
+      --dict-accent-active: light-dark(#1e40af, #1d4ed8);
+      --dict-on-accent: #ffffff;
+
+      --dict-accent-soft-bg: light-dark(#eff6ff, rgba(59, 130, 246, 0.15));
+      --dict-accent-soft-bg-hover: light-dark(#dbeafe, rgba(59, 130, 246, 0.24));
+      --dict-accent-soft-bg-active: light-dark(#bfdbfe, rgba(59, 130, 246, 0.32));
+      --dict-accent-soft-border: light-dark(rgba(37, 99, 235, 0.18), rgba(96, 165, 250, 0.26));
+      --dict-accent-soft-text: light-dark(#1d4ed8, #93c5fd);
+
+      --dict-btn-bg: light-dark(#ffffff, #1c232d);
+      --dict-btn-bg-hover: light-dark(#f1f5f9, #26303d);
+      --dict-btn-bg-active: light-dark(#e2e8f0, #151b23);
+
+      --dict-util-bg: light-dark(#f1f4f8, #19202a);
+      --dict-util-bg-hover: light-dark(#e5eaf1, #232c39);
+      --dict-util-bg-active: light-dark(#d9e1ec, #141a22);
+      --dict-util-border: light-dark(rgba(15, 23, 42, 0.08), rgba(240, 246, 252, 0.09));
+      --dict-util-text: light-dark(#334155, #cbd5e1);
+
+      --dict-status-dot: light-dark(#94a3b8, #64748b);
+
+      --dict-danger: light-dark(#b91c1c, #fca5a5);
+      --dict-danger-dot: light-dark(#dc2626, #f87171);
+      --dict-danger-bg: light-dark(#fef2f2, rgba(239, 68, 68, 0.12));
+      --dict-danger-border: light-dark(rgba(220, 38, 38, 0.34), rgba(248, 113, 113, 0.38));
+
+      --dict-success: light-dark(#15803d, #86efac);
+      --dict-success-dot: light-dark(#16a34a, #4ade80);
+      --dict-success-bg: light-dark(#f0fdf4, rgba(34, 197, 94, 0.14));
+      --dict-success-border: light-dark(rgba(21, 128, 61, 0.30), rgba(74, 222, 128, 0.34));
+
+      --dict-warning: light-dark(#b45309, #fcd34d);
+      --dict-warning-dot: light-dark(#d97706, #fbbf24);
+
+      --dict-focus-ring: light-dark(#2563eb, #60a5fa);
+      --dict-focus-halo: light-dark(rgba(37, 99, 235, 0.18), rgba(96, 165, 250, 0.24));
+
+      --dict-shadow-shell: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 20px rgba(15, 23, 42, 0.05);
+      --dict-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(37, 99, 235, 0.28);
+
+      --dict-radius-shell: 16px;
+      --dict-radius-panel: 12px;
+      --dict-radius-input: 10px;
+      --dict-radius-pill: 8px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .dict-page,
+      .dict-app {
+        --dict-shadow-shell: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.30);
+        --dict-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.34);
+      }
+    }
+
+    /* Standalone page host */
+    .dict-page {
+      box-sizing: border-box;
+      margin: 0;
+      min-height: 100dvh;
+      padding: clamp(8px, 3vw, 16px);
+      font-family: var(--dict-font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--dict-text-primary);
+      background-color: var(--dict-bg-page);
+      -webkit-text-size-adjust: 100%;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .dict-page > .dict-app {
+      margin-inline: auto;
+    }
+
+    /* Scoped box-sizing and hidden guarantee */
+    .dict-app,
+    .dict-app *,
+    .dict-app *::before,
+    .dict-app *::after {
+      box-sizing: border-box;
+    }
+
+    .dict-app [hidden] {
+      display: none !important;
+    }
+
+    /* Main dictionary shell (reusable standalone or embedded in 280px TaroBird sidebar) */
+    .dict-app {
+      width: 100%;
+      max-width: 380px;
+      min-width: 0;
+      container-type: inline-size;
+      container-name: dict-shell;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: clamp(10px, 3.5vw, 14px);
+      font-family: var(--dict-font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--dict-text-primary);
+      background-color: var(--dict-bg-surface);
+      border: 1px solid var(--dict-border-subtle);
+      border-radius: var(--dict-radius-shell);
+      box-shadow: var(--dict-shadow-shell);
+      -webkit-text-size-adjust: 100%;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Lookup form section */
+    .dict-lookup-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      margin: 0;
+    }
+
+    .dict-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .dict-field-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--dict-text-secondary);
+      user-select: none;
+    }
+
+    .dict-input {
+      width: 100%;
+      min-width: 0;
+      min-height: 40px;
+      margin: 0;
+      padding: 8px 11px;
+      font-family: var(--dict-font-sans);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--dict-text-primary);
+      background-color: var(--dict-bg-input);
+      border: 1px solid var(--dict-border-default);
+      border-radius: var(--dict-radius-input);
+      outline: none;
+      appearance: none;
+      transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+    }
+
+    .dict-input::placeholder {
+      color: var(--dict-text-placeholder);
+      font-weight: 400;
+    }
+
+    .dict-input:hover:not(:disabled) {
+      border-color: var(--dict-border-strong);
+    }
+
+    .dict-input:focus,
+    .dict-input:focus-visible {
+      border-color: var(--dict-focus-ring);
+      box-shadow: 0 0 0 3px var(--dict-focus-halo);
+    }
+
+    .dict-input:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .dict-term-input {
+      min-height: 42px;
+      padding: 8px 12px;
+      font-size: 0.96875rem;
+      font-weight: 550;
+    }
+
+    .dict-controls-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dict-select-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .dict-select {
+      width: 100%;
+      min-width: 0;
+      min-height: 38px;
+      margin: 0;
+      padding: 7px 32px 7px 10px;
+      font-family: var(--dict-font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--dict-text-primary);
+      background-color: var(--dict-bg-input);
+      border: 1px solid var(--dict-border-default);
+      border-radius: var(--dict-radius-input);
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+    }
+
+    .dict-select option {
+      background-color: var(--dict-bg-input);
+      color: var(--dict-text-primary);
+    }
+
+    .dict-select:hover:not(:disabled) {
+      border-color: var(--dict-border-strong);
+    }
+
+    .dict-select:focus,
+    .dict-select:focus-visible {
+      border-color: var(--dict-focus-ring);
+      box-shadow: 0 0 0 3px var(--dict-focus-halo);
+    }
+
+    .dict-select:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .dict-select-chevron {
+      position: absolute;
+      inset-inline-end: 9px;
+      width: 15px;
+      height: 15px;
+      color: var(--dict-text-muted);
+      pointer-events: none;
+      flex-shrink: 0;
+      transition: color 140ms ease;
+    }
+
+    .dict-select-wrap:hover .dict-select-chevron,
+    .dict-select:focus + .dict-select-chevron {
+      color: var(--dict-text-primary);
+    }
+
+    /* Primary submit button (#lookup) */
+    .dict-submit-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 38px;
+      padding: 7px 13px;
+      margin: 0;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--dict-on-accent);
+      background-color: var(--dict-accent);
+      border: 1px solid transparent;
+      border-radius: var(--dict-radius-input);
+      box-shadow: var(--dict-shadow-primary);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 120ms ease, transform 90ms ease, opacity 120ms ease;
+    }
+
+    .dict-submit-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .dict-submit-btn:hover:not(:disabled) {
+      background-color: var(--dict-accent-hover);
+    }
+
+    .dict-submit-btn:active:not(:disabled) {
+      background-color: var(--dict-accent-active);
+      transform: translateY(1px) scale(0.985);
+    }
+
+    .dict-submit-btn:focus-visible {
+      outline: 2px solid var(--dict-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .dict-submit-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .dict-submit-btn[aria-busy="true"] svg,
+    .dict-submit-btn[data-state="loading"] svg {
+      animation: dict-pulse 1s ease-in-out infinite;
+    }
+
+    /* DeepSeek transmission notice */
+    .dict-notice {
+      margin: 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      min-width: 0;
+      font-size: 0.72rem;
+      font-weight: 450;
+      line-height: 1.35;
+      color: var(--dict-text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .dict-notice svg {
+      width: 13px;
+      height: 13px;
+      margin-top: 1px;
+      flex-shrink: 0;
+      color: var(--dict-text-muted);
+    }
+
+    /* Result & lookup status panel (sibling of Calculator/FX display panel) */
+    .dict-result-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      padding: 10px 12px;
+      background-color: var(--dict-bg-display);
+      border: 1px solid var(--dict-border-subtle);
+      border-radius: var(--dict-radius-panel);
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .dict-result-panel:has(> #entry[hidden]):has(> #status:empty) {
+      display: none;
+    }
+
+    /* Dictionary entry (#entry, initially hidden) */
+    .dict-entry {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      transition: opacity 140ms ease;
+    }
+
+    .dict-entry-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dict-entry-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .dict-headword {
+      margin: 0;
+      min-width: 0;
+      font-size: clamp(1.125rem, 6.2vw, 1.375rem);
+      font-size: clamp(1.125rem, 6.4cqi, 1.375rem);
+      font-weight: 680;
+      line-height: 1.24;
+      letter-spacing: -0.02em;
+      color: var(--dict-text-primary);
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    .dict-headword:empty {
+      display: none;
+    }
+
+    .dict-pronunciation {
+      margin: 0;
+      min-width: 0;
+      font-size: 0.8125rem;
+      font-weight: 450;
+      line-height: 1.35;
+      letter-spacing: 0.005em;
+      color: var(--dict-text-muted);
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    .dict-pronunciation:empty {
+      display: none;
+    }
+
+    /* Compact action button (#copy) */
+    .dict-action-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 28px;
+      padding: 4px 9px;
+      margin: 0;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 550;
+      line-height: 1;
+      color: var(--dict-text-secondary);
+      background-color: var(--dict-btn-bg);
+      border: 1px solid var(--dict-border-default);
+      border-radius: var(--dict-radius-pill);
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 120ms ease, border-color 120ms ease,
+        color 120ms ease, transform 90ms ease;
+    }
+
+    .dict-action-btn svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    .dict-action-btn:hover:not(:disabled) {
+      color: var(--dict-text-primary);
+      background-color: var(--dict-btn-bg-hover);
+      border-color: var(--dict-border-strong);
+    }
+
+    .dict-action-btn:active:not(:disabled) {
+      background-color: var(--dict-btn-bg-active);
+      transform: translateY(1px);
+    }
+
+    .dict-action-btn:focus-visible {
+      outline: 2px solid var(--dict-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .dict-action-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .dict-copy-btn[data-state="copied"] {
+      color: var(--dict-success);
+      background-color: var(--dict-success-bg);
+      border-color: var(--dict-success-border);
+    }
+
+    /* Senses container (#senses) — resilient styles for dynamically inserted entries */
+    .dict-senses {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .dict-senses:empty {
+      display: none;
+    }
+
+    .dict-senses > * {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      padding: 8px 10px;
+      background-color: var(--dict-bg-surface);
+      border: 1px solid var(--dict-border-subtle);
+      border-radius: var(--dict-radius-input);
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    .dict-senses p,
+    .dict-senses blockquote,
+    .dict-senses dl,
+    .dict-senses dt,
+    .dict-senses dd,
+    .dict-senses figure {
+      margin: 0;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .dict-senses ul,
+    .dict-senses ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    /* Part of speech badge */
+    .dict-senses .dict-pos {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      font-style: normal;
+      line-height: 1.3;
+      letter-spacing: 0.015em;
+      color: var(--dict-accent-soft-text);
+      background-color: var(--dict-accent-soft-bg);
+      border: 1px solid var(--dict-accent-soft-border);
+      border-radius: 999px;
+      max-width: 100%;
+    }
+
+    /* Definition text */
+    .dict-senses .dict-definition {
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1.48;
+      color: var(--dict-text-primary);
+    }
+
+    .dict-senses > * > p:not([class]):first-of-type {
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1.48;
+      color: var(--dict-text-primary);
+    }
+
+    /* Example block & sentences */
+    .dict-senses blockquote,
+    .dict-senses .dict-example,
+    .dict-senses .dict-examples {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-inline-start: 8px;
+      border-inline-start: 2px solid var(--dict-accent-soft-border);
+      font-size: 0.8125rem;
+      font-weight: 450;
+      line-height: 1.45;
+      color: var(--dict-text-secondary);
+    }
+
+    /* Avoid double border when an .examples list wraps .example children */
+    .dict-senses .dict-examples:has(.dict-example) {
+      padding-inline-start: 0;
+      border-inline-start: none;
+      gap: 6px;
+    }
+
+    .dict-senses .dict-example-text,
+    .dict-senses dt {
+      font-size: 0.8125rem;
+      font-weight: 450;
+      line-height: 1.45;
+      color: var(--dict-text-secondary);
+    }
+
+    /* Example translation */
+    .dict-senses .dict-translation,
+    .dict-senses .dict-example-translation,
+    .dict-senses blockquote small,
+    .dict-senses blockquote footer,
+    .dict-senses figcaption,
+    .dict-senses dd {
+      font-size: 0.75rem;
+      font-weight: 450;
+      line-height: 1.42;
+      color: var(--dict-text-muted);
+    }
+
+    /* Status lines (#status and #key-status) */
+    .dict-status,
+    .dict-key-status {
+      margin: 0;
+      min-width: 0;
+      min-height: 1.35em;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1.38;
+      color: var(--dict-text-muted);
+      overflow-wrap: anywhere;
+      transition: color 140ms ease;
+    }
+
+    .dict-status:empty,
+    .dict-key-status:empty {
+      display: none;
+    }
+
+    .dict-entry:not([hidden]) + .dict-status {
+      padding-top: 8px;
+      border-top: 1px solid var(--dict-border-subtle);
+    }
+
+    .dict-status::before,
+    .dict-key-status::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      margin-top: 0.45em;
+      border-radius: 50%;
+      background-color: var(--dict-status-dot);
+      flex-shrink: 0;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    /* Status semantic states: success / ready / connected */
+    .dict-status[data-state="ready"],
+    .dict-status[data-state="copied"],
+    .dict-key-status[data-state="ready"] {
+      color: var(--dict-success);
+    }
+
+    .dict-status[data-state="ready"]::before,
+    .dict-status[data-state="copied"]::before,
+    .dict-key-status[data-state="ready"]::before {
+      background-color: var(--dict-success-dot);
+    }
+
+    /* Status semantic states: loading / busy */
+    .dict-status[data-state="loading"],
+    .dict-status[aria-busy="true"],
+    .dict-app[aria-busy="true"] .dict-status,
+    .dict-key-status[data-state="loading"],
+    .dict-key-status[aria-busy="true"] {
+      color: var(--dict-accent-soft-text);
+    }
+
+    .dict-status[data-state="loading"]::before,
+    .dict-status[aria-busy="true"]::before,
+    .dict-app[aria-busy="true"] .dict-status::before,
+    .dict-key-status[data-state="loading"]::before,
+    .dict-key-status[aria-busy="true"]::before {
+      width: 10px;
+      height: 10px;
+      margin-top: 0.25em;
+      background-color: transparent;
+      border: 1.75px solid var(--dict-accent-soft-border);
+      border-top-color: var(--dict-accent);
+      animation: dict-spin 750ms linear infinite;
+    }
+
+    .dict-result-panel:has(#status[data-state="loading"]),
+    .dict-result-panel:has(#status[aria-busy="true"]),
+    .dict-app[aria-busy="true"] .dict-result-panel {
+      border-color: var(--dict-accent-soft-border);
+    }
+
+    .dict-app[aria-busy="true"] .dict-entry,
+    .dict-result-panel:has(#status[data-state="loading"]) .dict-entry,
+    .dict-entry[aria-busy="true"],
+    .dict-entry[data-state="loading"] {
+      opacity: 0.55;
+    }
+
+    /* Status semantic states: warning / missing key */
+    .dict-status[data-state="warning"],
+    .dict-key-status[data-state="warning"],
+    .dict-key-status[data-state="missing"] {
+      color: var(--dict-warning);
+    }
+
+    .dict-status[data-state="warning"]::before,
+    .dict-key-status[data-state="warning"]::before,
+    .dict-key-status[data-state="missing"]::before {
+      background-color: var(--dict-warning-dot);
+    }
+
+    /* Status semantic states: error */
+    .dict-status[data-state="error"],
+    .dict-app:has(#term[aria-invalid="true"]) .dict-status,
+    .dict-key-status[data-state="error"] {
+      color: var(--dict-danger);
+    }
+
+    .dict-status[data-state="error"]::before,
+    .dict-app:has(#term[aria-invalid="true"]) .dict-status::before,
+    .dict-key-status[data-state="error"]::before {
+      background-color: var(--dict-danger-dot);
+    }
+
+    /* Error hooks on inputs & result panel */
+    .dict-input[aria-invalid="true"],
+    .dict-input[data-state="error"] {
+      border-color: var(--dict-danger-border);
+    }
+
+    .dict-input[aria-invalid="true"]:focus,
+    .dict-input[data-state="error"]:focus {
+      border-color: var(--dict-danger-dot);
+      box-shadow: 0 0 0 3px var(--dict-danger-bg);
+    }
+
+    .dict-result-panel:has(#status[data-state="error"]),
+    .dict-app:has(#term[aria-invalid="true"]) .dict-result-panel {
+      background-color: var(--dict-danger-bg);
+      border-color: var(--dict-danger-border);
+    }
+
+    @keyframes dict-spin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes dict-pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.45;
+      }
+    }
+
+    /* Collapsible API Key section */
+    .dict-key-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--dict-border-subtle);
+      min-width: 0;
+    }
+
+    .dict-key-details {
+      min-width: 0;
+      background-color: var(--dict-bg-display);
+      border: 1px solid var(--dict-border-subtle);
+      border-radius: var(--dict-radius-panel);
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .dict-key-panel:has(#key-status[data-state="error"]) .dict-key-details,
+    .dict-key-panel:has(#api-key[aria-invalid="true"]) .dict-key-details {
+      border-color: var(--dict-danger-border);
+    }
+
+    .dict-key-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 36px;
+      padding: 7px 10px;
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--dict-text-secondary);
+      border-radius: var(--dict-radius-panel);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 120ms ease, background-color 120ms ease;
+    }
+
+    .dict-key-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .dict-key-summary:hover {
+      color: var(--dict-text-primary);
+      background-color: var(--dict-bg-subtle);
+    }
+
+    .dict-key-summary:focus-visible {
+      outline: 2px solid var(--dict-focus-ring);
+      outline-offset: -2px;
+    }
+
+    .dict-key-details[open] > .dict-key-summary {
+      color: var(--dict-text-primary);
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      border-bottom: 1px solid var(--dict-border-subtle);
+    }
+
+    .dict-key-summary-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .dict-key-summary-title svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      color: var(--dict-text-muted);
+    }
+
+    .dict-key-chevron {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      color: var(--dict-text-muted);
+      transition: transform 150ms ease, color 140ms ease;
+    }
+
+    .dict-key-details[open] > .dict-key-summary .dict-key-chevron {
+      transform: rotate(180deg);
+      color: var(--dict-text-primary);
+    }
+
+    .dict-key-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .dict-key-input {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 0.875rem;
+    }
+
+    .dict-key-note {
+      margin: 0;
+      font-size: 0.72rem;
+      font-weight: 450;
+      line-height: 1.38;
+      color: var(--dict-text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .dict-key-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .dict-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 32px;
+      padding: 5px 11px;
+      margin: 0;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.2;
+      border-radius: var(--dict-radius-pill);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 120ms ease, border-color 120ms ease,
+        color 120ms ease, transform 90ms ease;
+    }
+
+    .dict-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .dict-btn:focus-visible {
+      outline: 2px solid var(--dict-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .dict-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .dict-btn-soft {
+      flex: 1 1 auto;
+      color: var(--dict-accent-soft-text);
+      background-color: var(--dict-accent-soft-bg);
+      border: 1px solid var(--dict-accent-soft-border);
+    }
+
+    .dict-btn-soft:hover:not(:disabled) {
+      background-color: var(--dict-accent-soft-bg-hover);
+    }
+
+    .dict-btn-soft:active:not(:disabled) {
+      background-color: var(--dict-accent-soft-bg-active);
+    }
+
+    .dict-btn-util {
+      flex: 0 1 auto;
+      color: var(--dict-util-text);
+      background-color: var(--dict-util-bg);
+      border: 1px solid var(--dict-util-border);
+    }
+
+    .dict-btn-util:hover:not(:disabled) {
+      color: var(--dict-danger);
+      background-color: var(--dict-danger-bg);
+      border-color: var(--dict-danger-border);
+    }
+
+    .dict-btn-util:active:not(:disabled) {
+      color: var(--dict-danger);
+      background-color: var(--dict-danger-bg);
+      border-color: var(--dict-danger-border);
+    }
+
+    .dict-key-status {
+      padding-inline: 2px;
+    }
+
+    /* Compact narrow column: viewport <= 300px */
+    @media (max-width: 300px) {
+      .dict-page {
+        padding: 6px;
+      }
+
+      .dict-app {
+        padding: 10px;
+        gap: 8px;
+        border-radius: 14px;
+      }
+    }
+
+    /* Compact narrow column: container <= 296px (280px TaroBird sidebar) */
+    @container dict-shell (max-width: 296px) {
+      .dict-lookup-form {
+        gap: 7px;
+      }
+
+      .dict-term-input {
+        min-height: 38px;
+        padding: 7px 10px;
+        font-size: 0.9375rem;
+      }
+
+      .dict-controls-row {
+        gap: 6px;
+      }
+
+      .dict-select {
+        min-height: 36px;
+        padding: 6px 28px 6px 9px;
+        font-size: 0.8125rem;
+      }
+
+      .dict-select-chevron {
+        inset-inline-end: 8px;
+        width: 14px;
+        height: 14px;
+      }
+
+      .dict-submit-btn {
+        min-height: 36px;
+        padding: 6px 11px;
+        font-size: 0.8125rem;
+      }
+
+      .dict-result-panel {
+        padding: 9px 10px;
+        gap: 8px;
+      }
+
+      .dict-entry {
+        gap: 8px;
+      }
+
+      .dict-senses {
+        gap: 6px;
+      }
+
+      .dict-senses > * {
+        padding: 7px 9px;
+      }
+
+      .dict-key-panel {
+        padding-top: 8px;
+      }
+
+      .dict-key-summary {
+        min-height: 34px;
+        padding: 6px 9px;
+      }
+
+      .dict-key-body {
+        padding: 8px 9px;
+        gap: 7px;
+      }
+    }
+
+    /* Touch devices */
+    @media (pointer: coarse) {
+      .dict-term-input,
+      .dict-key-input {
+        min-height: 44px;
+        font-size: 1rem;
+      }
+
+      .dict-select {
+        min-height: 44px;
+        font-size: 1rem;
+      }
+
+      .dict-submit-btn {
+        min-height: 44px;
+        padding: 8px 14px;
+      }
+
+      .dict-action-btn {
+        min-height: 34px;
+        padding: 6px 11px;
+      }
+
+      .dict-key-summary {
+        min-height: 42px;
+      }
+
+      .dict-btn {
+        min-height: 38px;
+        padding: 7px 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dict-app,
+      .dict-app *,
+      .dict-app *::before,
+      .dict-app *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+
+      .dict-submit-btn:active,
+      .dict-action-btn:active,
+      .dict-btn:active {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="dict-page">
+  <main class="dict-app" data-dictionary aria-label="Dictionary" data-i18n-label="title">
+    <form
+      id="lookup-form" data-dictionary-part="lookup-form"
+      class="dict-lookup-form"
+      aria-label="Word lookup"
+      data-i18n-label="lookup"
+      method="post"
+      novalidate
+    >
+      <div class="dict-field">
+        <label class="dict-field-label" for="term" data-i18n="term">Word or phrase</label>
+        <input
+          id="term" data-dictionary-part="term"
+          class="dict-input dict-term-input"
+          type="text"
+          inputmode="text"
+          enterkeyhint="search"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          placeholder="Enter word or phrase"
+          aria-describedby="status"
+        >
+      </div>
+
+      <div class="dict-controls-row">
+        <div class="dict-field">
+          <label class="dict-field-label" for="language" data-i18n="language">Definition language</label>
+          <div class="dict-select-wrap">
+            <select id="language" data-dictionary-part="language" class="dict-select">
+              <option value="en" selected data-i18n="english">English</option>
+              <option value="zh" data-i18n="chinese">Chinese</option>
+            </select>
+            <svg class="dict-select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 6.25 8 9.75l3.5-3.5"></path>
+            </svg>
+          </div>
+        </div>
+
+        <button type="submit" id="lookup" data-dictionary-part="lookup" class="dict-submit-btn">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="7.25" cy="7.25" r="4.75"></circle>
+            <path d="M13.5 13.5 10.65 10.65"></path>
+          </svg>
+          <span data-i18n="lookup">Look up</span>
+        </button>
+      </div>
+
+      <p class="dict-notice">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="8" cy="8" r="6"></circle>
+          <path d="M8 7.25V11"></path>
+          <circle cx="8" cy="5.25" r="0.6" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <span data-dictionary-part="provider-notice">Lookup text is sent to DeepSeek.</span>
+      </p>
+    </form>
+
+    <section class="dict-result-panel" aria-label="Lookup result" data-i18n-label="entry">
+      <article
+        id="entry" data-dictionary-part="entry"
+        class="dict-entry"
+        aria-label="Dictionary entry"
+        data-i18n-label="entry"
+        hidden
+      >
+        <header class="dict-entry-header">
+          <div class="dict-entry-title">
+            <h2 id="headword" data-dictionary-part="headword" class="dict-headword"></h2>
+            <p id="pronunciation" data-dictionary-part="pronunciation" class="dict-pronunciation"></p>
+          </div>
+
+          <button
+            type="button"
+            id="copy" data-dictionary-part="copy"
+            class="dict-action-btn dict-copy-btn"
+            aria-label="Copy entry"
+            data-i18n-label="copy"
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect>
+              <path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"></path>
+            </svg>
+            <span data-i18n="copy">Copy</span>
+          </button>
+        </header>
+
+        <ol id="senses" data-dictionary-part="senses" class="dict-senses"></ol>
+      </article>
+
+      <p
+        id="status" data-dictionary-part="status"
+        class="dict-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      ></p>
+    </section>
+
+    <section class="dict-key-panel" aria-label="API key settings" data-i18n-label="keyTitle">
+      <details class="dict-key-details" data-dictionary-part="settings">
+        <summary class="dict-key-summary">
+          <span class="dict-key-summary-title">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="5.5" cy="8" r="2.75"></circle>
+              <path d="M8.25 8H14"></path>
+              <path d="M11.75 8v2"></path>
+              <path d="M13.5 8v1.5"></path>
+            </svg>
+            <span data-i18n="keyTitle">API settings</span>
+          </span>
+          <svg class="dict-key-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 6.25 8 9.75l3.5-3.5"></path>
+          </svg>
+        </summary>
+
+        <div class="dict-key-body">
+          <div class="dict-field">
+            <label class="dict-field-label" for="provider" data-i18n="provider">Provider</label>
+            <div class="dict-select-wrap">
+              <select id="provider" class="dict-select" data-dictionary-part="provider">
+                <option value="deepseek">DeepSeek</option>
+                <option value="gemini">Gemini</option>
+              </select>
+              <svg class="dict-select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.5 6.25 8 9.75l3.5-3.5"></path>
+              </svg>
+            </div>
+          </div>
+          <div class="dict-field">
+            <label class="dict-field-label" for="api-key" data-i18n="keyInput">API Key</label>
+            <input
+              id="api-key" data-dictionary-part="api-key"
+              class="dict-input dict-key-input"
+              type="password"
+              inputmode="text"
+              enterkeyhint="done"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              placeholder="Enter API key"
+              aria-describedby="key-session-note key-status"
+            >
+          </div>
+
+          <p id="key-session-note" class="dict-key-note" data-i18n="keyPrivacy">Each key stays in this page session.</p>
+
+          <div class="dict-key-actions">
+            <button type="button" id="key-save" data-dictionary-part="key-save" class="dict-btn dict-btn-soft">
+              <span data-i18n="keySave">Use for session</span>
+            </button>
+            <button type="button" id="key-clear" data-dictionary-part="key-clear" class="dict-btn dict-btn-util">
+              <span data-i18n="keyClear">Clear</span>
+            </button>
+          </div>
+        </div>
+      </details>
+
+      <p
+        id="key-status" data-dictionary-part="key-status"
+        class="dict-key-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >DeepSeek key required</p>
+    </section>
+  </main>
+  <!-- dictionary-script -->
+</body>
+</html>

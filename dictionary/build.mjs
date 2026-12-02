@@ -1,0 +1,50 @@
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { mkdir, readFile, writeFile, copyFile } from "node:fs/promises";
+import { resolve, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { DICTIONARY_DOMAINS } from "./dictionary.mjs";
+
+const base = new URL(".", import.meta.url);
+const outputDir = resolve(process.argv[2] ?? fileURLToPath(new URL("dist", base)));
+const [template, script] = await Promise.all([
+  readFile(new URL("dictionary-ui.html", base), "utf8"),
+  readFile(new URL("dictionary.mjs", base), "utf8"),
+]);
+const marker = "<!-- dictionary-script -->";
+if (template.split(marker).length !== 2 || /<\/script/i.test(script)) {
+  throw new Error("Expected one inline script marker and a script safe to embed");
+}
+const hosts = DICTIONARY_DOMAINS.map(domain => "https://" + domain).join(" ");
+const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src ${hosts}; base-uri 'none'; form-action 'none'">`;
+const html = template.replace("<head>", "<head>\n  " + csp)
+  .replace(marker, () => `<script type="module">\n${script.trimEnd()}\n</script>`);
+const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: base, encoding: "utf8" }).trim();
+const version = "1.0.0";
+const entry = `dictionary-${version}.html`;
+const manifest = {
+  schemaVersion: 1,
+  id: "cloveric.dictionary",
+  name: "Dictionary",
+  nameZh: "词典",
+  version,
+  description: "Look up words and short phrases with definitions and examples from DeepSeek or Gemini.",
+  descriptionZh: "使用 DeepSeek 或 Gemini 查单词和短语，查看中英文释义和例句。",
+  icon: "notes",
+  source: { repository: "cloveric/tarobird-plugins", commit: revision },
+  artifact: { sha256: createHash("sha256").update(html).digest("hex"), sizeBytes: Buffer.byteLength(html) },
+  entry,
+  platforms: ["desktop"],
+  contributions: [{ kind: "side-panel", id: "dictionary", title: "Dictionary", titleZh: "词典", icon: "notes" }],
+  domains: DICTIONARY_DOMAINS,
+  capabilities: ["clipboard.write", "network.domains"],
+  requiresHost: false,
+  official: false,
+};
+await mkdir(outputDir, { recursive: true });
+await Promise.all([
+  writeFile(join(outputDir, entry), html),
+  writeFile(join(outputDir, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n"),
+  copyFile(new URL("LICENSE", base), join(outputDir, "LICENSE")),
+]);
+console.log(`${entry}: ${manifest.artifact.sizeBytes} bytes, SHA-256 ${manifest.artifact.sha256}`);
