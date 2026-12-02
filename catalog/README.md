@@ -2,6 +2,13 @@
 
 This directory holds the machine-readable source specification (`official-catalog.spec.json`) and generated catalog (`official-catalog.v1.json`) for TaroBird's online official plugin discovery (`cloveric/tarobird#385`).
 
+## Immutable Release Entries
+
+Each entry in `catalog/official-catalog.spec.json` pins the **immutable manifest** (`source.commit`, exact `artifact.sha256`, exact `artifact.sizeBytes`), release tag, download URL, and compatibility bounds of a cut GitHub Release rather than reading mutable local `*/dist/` builds at test time. That ensures:
+
+- Clean checkouts run `npm test` and `npm run verify:catalog` without pre-built `*/dist/` artifacts.
+- Subsequent unrelated commits to this repository never drift `source.commit` or break reproducibility of earlier published plugin entries.
+
 ## Publishing a Stable Plugin Release to the Official Catalog
 
 TaroBird discovers newly listed official plugins and updates from the **`official-catalog-v1`** GitHub Release in `cloveric/tarobird-plugins`:
@@ -11,19 +18,24 @@ TaroBird discovers newly listed official plugins and updates from the **`officia
 
 ### Step-by-step Maintainer Checklist
 
-1. **Build, verify, and publish the plugin's stable GitHub Release** first (for example `calculator-v1.2.0` containing `calculator-1.2.0.html`).
+1. **Build, verify, and publish the plugin's stable GitHub Release** from the release commit first (for example `calculator-v1.2.0` containing `calculator-1.2.0.html`):
    ```sh
    npm run check
    ```
-2. **Promote or update the entry in `catalog/official-catalog.spec.json`**:
-   - Increment `catalogVersion` monotonically (TaroBird Hosts reject rollbacks).
-   - Add or update the plugin entry with `slug`, `releaseTag`, and explicit `compatibility` bounds (`minClientVersion`, `minHostVersion`, `requiredHostCapabilities`, `platforms`, `runtimes`: `"electron"`, `"web-chromium"`, `"native-desktop"`, `"native-mobile"`, `"web"`).
+2. **Import the immutable release artifact into `catalog/official-catalog.spec.json`** (reads the built `<slug>/dist/manifest.json` + HTML bundle from the release build, verifies exact `sizeBytes` + `SHA-256`, pins its immutable `source.commit`, increments `catalogVersion`, and validates against TaroBird Host's exact schema):
+   ```sh
+   node scripts/official-catalog.mjs import-release \
+     --spec catalog/official-catalog.spec.json \
+     --slug calculator \
+     --release-tag calculator-v1.2.0 \
+     --compat-json '{"minClientVersion":"1.7.0","minHostVersion":"1.7.0","requiredHostCapabilities":["plugins.official-catalog.v1"],"platforms":["desktop"],"runtimes":["electron","web-chromium"]}' \
+     --bump-version
+   ```
 3. **Rebuild and preflight-check `catalog/official-catalog.v1.json`**:
    ```sh
    npm run build:catalog
    npm run verify:catalog
    ```
-   `build:catalog` reads each built `<slug>/dist/manifest.json` and HTML artifact, verifies exact `sizeBytes` and `SHA-256`, and validates the entire catalog against the same strict schema and download URL prefix enforced by the TaroBird Host.
 4. **Sign offline with the TaroBird desktop update minisign key** (the same key used by desktop updates; never commit private keys or run production signing in CI):
    ```sh
    TRUSTED_COMMENT=$(node scripts/official-catalog.mjs trusted-comment --catalog catalog/official-catalog.v1.json)
