@@ -148,7 +148,7 @@ function paintText(context, action) {
 }
 
 function initialState() {
-  return { active: "layer-1", layers: [{ id: "layer-1", name: "图层 1", visible: true, image: null, actions: [] }] };
+  return { active: "layer-1", transparent: false, layers: [{ id: "layer-1", name: "图层 1", visible: true, image: null, actions: [] }] };
 }
 
 export class Drawing {

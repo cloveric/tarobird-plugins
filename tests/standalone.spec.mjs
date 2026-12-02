@@ -1401,12 +1401,20 @@ test("drawing board keeps editable layers when reopening a saved project", async
   const data = readFileSync(await projectFile.path());
   const saved = JSON.parse(data);
   expect(saved.layers[2]).toMatchObject({ name: "标签", actions: [{ tool: "rectangle", fill: true }] });
+  await page.locator("#transparent").check();
   await page.locator("#layer-remove").click();
   expect(await paperPixel(board, 500, 300)).toEqual([9, 102, 106, 255]);
   await page.locator("#project-file").setInputFiles({ name: "saved.tarodraw", mimeType: "application/octet-stream", buffer: data });
   await expect(page.locator("#status")).toContainText("已打开工程");
   await expect(top).toContainText("标签");
   expect(await paperPixel(board, 500, 300)).toEqual(shapePixel);
+  await expect(page.locator("#transparent")).not.toBeChecked();
+  await page.locator("#undo").click();
+  expect(await paperPixel(board, 500, 300)).toEqual([9, 102, 106, 255]);
+  await expect(page.locator("#transparent")).toBeChecked();
+  await page.locator("#redo").click();
+  expect(await paperPixel(board, 500, 300)).toEqual(shapePixel);
+  await expect(page.locator("#transparent")).not.toBeChecked();
   await page.locator("#project-file").setInputFiles({
     name: "invalid.tarodraw", mimeType: "application/octet-stream", buffer: Buffer.from('{"format":"tarobird-drawing"}'),
   });
@@ -1430,6 +1438,91 @@ test("drawing board keeps editable layers when reopening a saved project", async
     decoded.close();
     return context.getImageData(1199, 899, 1, 1).data[3];
   }, Array.from(pngData))).toBe(0);
+});
+
+test("drawing board preserves fresh ink if a pending file read is interrupted", async ({ page }) => {
+  await page.goto(artifact("drawing-board"));
+  const board = page.locator("#board");
+  const undo = page.locator("#undo");
+  await page.evaluate(() => {
+    const read = Blob.prototype.text;
+    Blob.prototype.text = function () {
+      return this instanceof File ? new Promise(() => {}) : read.call(this);
+    };
+  });
+
+  await board.focus();
+  await page.keyboard.press("Space");
+  await expect(undo).toBeEnabled();
+  const ink = await paperPixel(board, 600, 450);
+  expect(ink).not.toEqual([255, 255, 255, 255]);
+  await page.locator("#project-file").setInputFiles({
+    name: "delayed.tarodraw", mimeType: "application/octet-stream", buffer: Buffer.from("{}"),
+  });
+  await expect(page.locator("#status")).toContainText("正在打开工程");
+  await page.reload();
+  await expect(page.locator("#status")).toContainText("已恢复");
+  expect(await paperPixel(board, 600, 450)).toEqual(ink);
+});
+
+test("drawing board shows when automatic draft saving fails until it works again", async ({ page }) => {
+  await page.goto(artifact("drawing-board"));
+  const board = page.locator("#board");
+  const warning = page.locator("#draft-status");
+  await page.evaluate(() => {
+    const store = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, data) {
+      if (key === "tarobird.drawing-board.project.v1") throw new DOMException("Draft storage is full", "QuotaExceededError");
+      store.call(this, key, data);
+    };
+    window.addEventListener("restore-test-storage", () => { Storage.prototype.setItem = store; }, { once: true });
+  });
+
+  await board.click();
+  await expect(warning).toHaveText("本机草稿未更新，请保存工程。");
+  await board.click();
+  await expect(warning).toHaveText("本机草稿未更新，请保存工程。");
+  await page.evaluate(() => window.dispatchEvent(new Event("restore-test-storage")));
+  await board.click();
+  await expect(warning).toBeEmpty();
+  await page.reload();
+  await expect(page.locator("#status")).toContainText("已恢复");
+});
+
+test("drawing board keeps a Shift-constrained line at 45 degrees against the paper edge", async ({ page }) => {
+  await page.goto(artifact("drawing-board"));
+  await page.locator('[data-tool="line"]').click();
+  const board = page.locator("#board");
+  await board.scrollIntoViewIfNeeded();
+  const box = await board.boundingBox();
+  const x = paperX => box.x + box.width * paperX / 1200;
+  const y = paperY => box.y + box.height * paperY / 900;
+  await page.mouse.move(x(1100), y(400));
+  await page.keyboard.down("Shift");
+  await page.mouse.down();
+  await page.mouse.move(x(1190), y(550), { steps: 3 });
+  await page.mouse.up();
+  await page.keyboard.up("Shift");
+  const [file] = await Promise.all([page.waitForEvent("download"), page.locator("#save-project").click()]);
+  const { layers: [{ actions: [{ points: [start, end] }] }] } = JSON.parse(readFileSync(await file.path()));
+  expect(end.x).toBe(1200);
+  expect(end.x - start.x).toBeCloseTo(end.y - start.y, 5);
+});
+
+test("drawing board keeps long layer names and visibility controls inside a narrow view", async ({ page }) => {
+  await page.setViewportSize({ width: 280, height: 440 });
+  await page.goto(artifact("drawing-board"));
+  await page.locator("#layer-add").click();
+  const name = "ABCDEFGHIJKLMNOPQRSTUVWX";
+  await page.locator("#layer-name").fill(name);
+  await page.locator("#layer-name").press("Enter");
+  const visibility = page.getByRole("button", { name: "隐藏 " + name });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(280);
+  const box = await visibility.boundingBox();
+  expect(box.x + box.width).toBeLessThanOrEqual(280);
+  await visibility.click();
+  await expect(page.getByRole("button", { name: "显示 " + name })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(280);
 });
 
 test("drawing board keeps a previous PNG draft as an editable background layer", async ({ page }) => {

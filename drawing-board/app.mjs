@@ -10,6 +10,7 @@ const fill = element("fill");
 const textValue = element("text-value");
 const transparent = element("transparent");
 const status = element("status");
+const draftStatus = element("draft-status");
 const cursor = element("board-cursor");
 const undo = element("undo");
 const redo = element("redo");
@@ -47,7 +48,6 @@ let busy = true;
 let frame;
 let draftDirty = false;
 let draftTimer;
-let storageWarning = false;
 let recent = [];
 let recentDirty = false;
 let nextLayer = 1;
@@ -74,7 +74,8 @@ function refreshControls() {
   lowerLayer.disabled = busy || index === 0;
   layerName.value = layer.name;
   layerName.disabled = busy;
-  board.dataset.transparent = String(transparent.checked);
+  transparent.checked = drawing.state.transparent;
+  transparent.disabled = busy;
 }
 
 function syncLayers() {
@@ -197,12 +198,12 @@ function constrained(point, action) {
     return { ...point, x: a.x + side * (dx < 0 ? -1 : 1), y: a.y + side * (dy < 0 ? -1 : 1) };
   }
   const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
-  const length = Math.hypot(dx, dy);
-  return {
-    ...point,
-    x: clamp(a.x + Math.cos(angle) * length, 0, boardWidth),
-    y: clamp(a.y + Math.sin(angle) * length, 0, boardHeight),
-  };
+  const xDirection = Math.round(Math.cos(angle));
+  const yDirection = Math.round(Math.sin(angle));
+  const length = Math.min(Math.hypot(dx, dy) / Math.hypot(xDirection, yDirection),
+    xDirection === 0 ? Infinity : xDirection < 0 ? a.x : boardWidth - a.x,
+    yDirection === 0 ? Infinity : yDirection < 0 ? a.y : boardHeight - a.y);
+  return { ...point, x: a.x + xDirection * length, y: a.y + yDirection * length };
 }
 
 function startMark(point) {
@@ -374,7 +375,7 @@ function appendLayer(image = null, label) {
   const id = "layer-" + nextLayer;
   const layer = { id, name: label || "图层 " + nextLayer, visible: true, image, actions: [] };
   const layers = [...drawing.state.layers, layer];
-  drawing.change({ active: id, layers });
+  drawing.change({ ...drawing.state, active: id, layers });
   syncLayers();
   queueDraft();
 }
@@ -402,13 +403,12 @@ function saveDraft() {
   if (!draftDirty || drawing.live || busy) return;
   draftDirty = false;
   try {
-    const data = packProject(drawing.state, transparent.checked);
-    if (data.length > 4_000_000) throw new Error("Draft is too large");
+    const data = packProject(drawing.state);
+    if (data.length > projectBytes) throw new Error("Draft is too large");
     localStorage.setItem(draftKey, data);
-    storageWarning = false;
+    draftStatus.textContent = "";
   } catch {
-    if (!storageWarning) say("本机草稿空间不足。请用「保存工程」保留当前作品。");
-    storageWarning = true;
+    draftStatus.textContent = "本机草稿未更新，请保存工程。";
   }
 }
 
@@ -426,7 +426,7 @@ function savePNG() {
   finishKeyboard();
   if (!drawing.hasInk) return;
   try {
-    const data = drawing.png(transparent.checked).toDataURL("image/png");
+    const data = drawing.png(drawing.state.transparent).toDataURL("image/png");
     if (!data.startsWith("data:image/png;base64,")) throw new Error("PNG encode failed");
     downloadURL(data, "绘画板.png");
     say("已生成 PNG", "success");
@@ -439,22 +439,21 @@ function saveDrawingFile() {
   if (busy || activePointer !== null) return;
   finishKeyboard();
   try {
-    const blob = new Blob([packProject(drawing.state, transparent.checked)], { type: "application/octet-stream" });
+    const blob = new Blob([packProject(drawing.state)], { type: "application/octet-stream" });
     if (blob.size > projectBytes) throw new Error("Project is too large");
     const url = URL.createObjectURL(blob);
     downloadURL(url, "绘画板.tarodraw");
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
     say("已生成可编辑工程", "success");
   } catch {
-    say("无法保存工程。请减少大图后重试，或导出 PNG。", "error");
+    say("无法保存工程。可精简图层内容后重试，或导出 PNG。", "error");
   }
 }
 
-function installProject(result, keepHistory) {
-  if (keepHistory) drawing.change(result.state);
-  else drawing.replace(result.state);
-  for (const layer of result.state.layers) nextLayer = Math.max(nextLayer, Number(layer.id.slice(6)));
-  transparent.checked = result.transparent;
+function installProject(state, keepHistory) {
+  if (keepHistory) drawing.change(state);
+  else drawing.replace(state);
+  for (const layer of state.layers) nextLayer = Math.max(nextLayer, Number(layer.id.slice(6)));
 }
 
 async function loadFile(input, isProject) {
@@ -463,6 +462,8 @@ async function loadFile(input, isProject) {
   if (!file || busy || activePointer !== null) return;
   finishKeyboard();
   if (!isProject && drawing.state.layers.length >= layerLimit) return;
+  // Persist the current canvas before a file read can keep autosave waiting.
+  saveDraft();
   busy = true;
   syncLayers();
   say(isProject ? "正在打开工程…" : "正在导入图片…");
@@ -471,7 +472,7 @@ async function loadFile(input, isProject) {
       if (file.size > projectBytes) throw new Error("Project is too large");
       installProject(await unpackProject(await file.text()), true);
       queueDraft();
-      say("已打开工程，可继续编辑", "success");
+      say("已打开工程，可撤销并返回原画", "success");
     } else {
       const image = await normalizeImage(file);
       const name = Array.from(file.name.replace(/\.[^.]+$/, "")).slice(0, 12).join("").slice(0, 24);
@@ -524,7 +525,13 @@ async function setup() {
     updateOpacity();
   });
   transparent.addEventListener("change", () => {
-    board.dataset.transparent = String(transparent.checked);
+    if (busy || activePointer !== null) {
+      transparent.checked = drawing.state.transparent;
+      return;
+    }
+    finishKeyboard();
+    drawing.change({ ...drawing.state, transparent: transparent.checked });
+    refreshControls();
     queueDraft();
   });
   layersList.addEventListener("click", event => {
@@ -560,7 +567,7 @@ async function setup() {
     finishKeyboard();
     const index = drawing.state.layers.indexOf(drawing.layer);
     const layers = drawing.state.layers.filter(layer => layer !== drawing.layer);
-    drawing.change({ active: layers[Math.min(index, layers.length - 1)].id, layers });
+    drawing.change({ ...drawing.state, active: layers[Math.min(index, layers.length - 1)].id, layers });
     syncLayers();
     queueDraft();
     say("已删除图层，可撤销");

@@ -494,6 +494,7 @@
 
     .layer-list {
       display: grid;
+      grid-template-columns: minmax(0,1fr);
       gap: 3px;
       list-style: none;
       padding: 0;
@@ -592,6 +593,16 @@
 
     .status[data-state=error] {
       color: var(--error);
+    }
+
+    #draft-status {
+      margin: 0;
+      color: var(--error);
+      font-size: 12px;
+    }
+
+    #draft-status:not(:empty) {
+      padding-top: 5px;
     }
 
     .help-panel {
@@ -963,6 +974,7 @@
         </div>
       </div>
     </header>
+    <p id="draft-status" role="status" aria-atomic="true"></p>
 
     <div class="studio">
     <div class="toolbar" role="group" aria-label="绘图工具">
