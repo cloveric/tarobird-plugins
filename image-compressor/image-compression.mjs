@@ -86,18 +86,13 @@ export async function encodeImage(image, { width, height, type, quality }) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  try {
-    const context = canvas.getContext("2d");
-    if (!context) return null;
-    if (type === "image/jpeg") {
-      context.fillStyle = "#fff";
-      context.fillRect(0, 0, width, height);
-    }
-    context.imageSmoothingQuality = "high";
-    context.drawImage(image, 0, 0, width, height);
-    return await new Promise(resolve => canvas.toBlob(resolve, type, quality / 100));
-  } finally {
-    canvas.width = 1;
-    canvas.height = 1;
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+  if (type === "image/jpeg") {
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, width, height);
   }
+  context.imageSmoothingQuality = "high";
+  context.drawImage(image, 0, 0, width, height);
+  return new Promise(resolve => canvas.toBlob(resolve, type, quality / 100));
 }
