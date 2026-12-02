@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>天气查询</title>
+  <style>
+    /* Theme tokens scoped strictly to .wx-page and .wx-app (no global leakage) */
+    .wx-page,
+    .wx-app {
+      color-scheme: light;
+
+      --wx-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+        "Hiragino Sans GB", "Segoe UI", "Microsoft YaHei", "Noto Sans CJK SC", Roboto, sans-serif;
+
+      --wx-bg-page: #f3f5f8;
+      --wx-bg-surface: #ffffff;
+      --wx-bg-panel: #f8f9fc;
+      --wx-bg-hero: linear-gradient(155deg, #eef5ff 0%, #f7faff 56%, #f8f9fc 100%);
+      --wx-hero-glow: radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 60%);
+      --wx-bg-input: #ffffff;
+      --wx-bg-subtle: #f1f4f8;
+
+      --wx-border-subtle: rgba(15, 23, 42, 0.08);
+      --wx-border-default: rgba(15, 23, 42, 0.14);
+      --wx-border-strong: rgba(15, 23, 42, 0.24);
+      --wx-border-hero: rgba(37, 99, 235, 0.14);
+
+      --wx-text-primary: #0f172a;
+      --wx-text-secondary: #475569;
+      --wx-text-muted: #5b6b82;
+      --wx-text-placeholder: #94a3b8;
+
+      --wx-accent: #2563eb;
+      --wx-accent-hover: #1d4ed8;
+      --wx-accent-active: #1e40af;
+      --wx-on-accent: #ffffff;
+
+      --wx-accent-soft-bg: #eff6ff;
+      --wx-accent-soft-bg-hover: #dbeafe;
+      --wx-accent-soft-bg-active: #bfdbfe;
+      --wx-accent-soft-border: rgba(37, 99, 235, 0.20);
+      --wx-accent-soft-text: #1d4ed8;
+
+      --wx-rain-bg: rgba(14, 165, 233, 0.10);
+      --wx-rain-border: rgba(14, 165, 233, 0.24);
+      --wx-rain-text: #0369a1;
+
+      --wx-btn-bg: #ffffff;
+      --wx-btn-bg-hover: #f1f5f9;
+      --wx-btn-bg-active: #e2e8f0;
+
+      --wx-status-dot: #94a3b8;
+
+      --wx-danger: #b91c1c;
+      --wx-danger-dot: #dc2626;
+      --wx-danger-bg: #fef2f2;
+      --wx-danger-border: rgba(220, 38, 38, 0.34);
+
+      --wx-success: #15803d;
+      --wx-success-dot: #16a34a;
+      --wx-success-bg: #f0fdf4;
+      --wx-success-border: rgba(21, 128, 61, 0.30);
+
+      --wx-warning: #b45309;
+      --wx-warning-dot: #d97706;
+      --wx-warning-bg: #fffbeb;
+      --wx-warning-border: rgba(217, 119, 6, 0.32);
+
+      --wx-focus-ring: #2563eb;
+      --wx-focus-halo: rgba(37, 99, 235, 0.20);
+
+      --wx-shadow-shell: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 20px rgba(15, 23, 42, 0.05);
+      --wx-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(37, 99, 235, 0.28);
+
+      --wx-radius-shell: 16px;
+      --wx-radius-panel: 12px;
+      --wx-radius-input: 10px;
+      --wx-radius-pill: 8px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .wx-page,
+      .wx-app {
+        color-scheme: dark;
+
+        --wx-bg-page: #0d1117;
+        --wx-bg-surface: #161b22;
+        --wx-bg-panel: #10151c;
+        --wx-bg-hero: linear-gradient(155deg, rgba(37, 99, 235, 0.14) 0%, #111824 58%, #10151c 100%);
+        --wx-hero-glow: radial-gradient(circle at 88% 12%, rgba(96, 165, 250, 0.16), transparent 60%);
+        --wx-bg-input: #0d1117;
+        --wx-bg-subtle: #19202a;
+
+        --wx-border-subtle: rgba(240, 246, 252, 0.08);
+        --wx-border-default: rgba(240, 246, 252, 0.15);
+        --wx-border-strong: rgba(240, 246, 252, 0.26);
+        --wx-border-hero: rgba(96, 165, 250, 0.22);
+
+        --wx-text-primary: #f1f5f9;
+        --wx-text-secondary: #94a3b8;
+        --wx-text-muted: #8b9bb0;
+        --wx-text-placeholder: #64748b;
+
+        --wx-accent: #2563eb;
+        --wx-accent-hover: #3b82f6;
+        --wx-accent-active: #1d4ed8;
+        --wx-on-accent: #ffffff;
+
+        --wx-accent-soft-bg: rgba(59, 130, 246, 0.15);
+        --wx-accent-soft-bg-hover: rgba(59, 130, 246, 0.24);
+        --wx-accent-soft-bg-active: rgba(59, 130, 246, 0.32);
+        --wx-accent-soft-border: rgba(96, 165, 250, 0.28);
+        --wx-accent-soft-text: #93c5fd;
+
+        --wx-rain-bg: rgba(56, 189, 248, 0.14);
+        --wx-rain-border: rgba(56, 189, 248, 0.28);
+        --wx-rain-text: #7dd3fc;
+
+        --wx-btn-bg: #1c232d;
+        --wx-btn-bg-hover: #26303d;
+        --wx-btn-bg-active: #151b23;
+
+        --wx-status-dot: #64748b;
+
+        --wx-danger: #fca5a5;
+        --wx-danger-dot: #f87171;
+        --wx-danger-bg: rgba(239, 68, 68, 0.13);
+        --wx-danger-border: rgba(248, 113, 113, 0.40);
+
+        --wx-success: #86efac;
+        --wx-success-dot: #4ade80;
+        --wx-success-bg: rgba(34, 197, 94, 0.14);
+        --wx-success-border: rgba(74, 222, 128, 0.34);
+
+        --wx-warning: #fcd34d;
+        --wx-warning-dot: #fbbf24;
+        --wx-warning-bg: rgba(245, 158, 11, 0.13);
+        --wx-warning-border: rgba(251, 191, 36, 0.36);
+
+        --wx-focus-ring: #60a5fa;
+        --wx-focus-halo: rgba(96, 165, 250, 0.26);
+
+        --wx-shadow-shell: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.30);
+        --wx-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.34);
+      }
+    }
+
+    [data-theme="light"] .wx-page:not([data-theme="dark"]),
+    [data-theme="light"] .wx-app:not([data-theme="dark"]),
+    .wx-page[data-theme="light"],
+    .wx-app[data-theme="light"] {
+      color-scheme: light;
+
+      --wx-bg-page: #f3f5f8;
+      --wx-bg-surface: #ffffff;
+      --wx-bg-panel: #f8f9fc;
+      --wx-bg-hero: linear-gradient(155deg, #eef5ff 0%, #f7faff 56%, #f8f9fc 100%);
+      --wx-hero-glow: radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 60%);
+      --wx-bg-input: #ffffff;
+      --wx-bg-subtle: #f1f4f8;
+
+      --wx-border-subtle: rgba(15, 23, 42, 0.08);
+      --wx-border-default: rgba(15, 23, 42, 0.14);
+      --wx-border-strong: rgba(15, 23, 42, 0.24);
+      --wx-border-hero: rgba(37, 99, 235, 0.14);
+
+      --wx-text-primary: #0f172a;
+      --wx-text-secondary: #475569;
+      --wx-text-muted: #5b6b82;
+      --wx-text-placeholder: #94a3b8;
+
+      --wx-accent: #2563eb;
+      --wx-accent-hover: #1d4ed8;
+      --wx-accent-active: #1e40af;
+      --wx-on-accent: #ffffff;
+
+      --wx-accent-soft-bg: #eff6ff;
+      --wx-accent-soft-bg-hover: #dbeafe;
+      --wx-accent-soft-bg-active: #bfdbfe;
+      --wx-accent-soft-border: rgba(37, 99, 235, 0.20);
+      --wx-accent-soft-text: #1d4ed8;
+
+      --wx-rain-bg: rgba(14, 165, 233, 0.10);
+      --wx-rain-border: rgba(14, 165, 233, 0.24);
+      --wx-rain-text: #0369a1;
+
+      --wx-btn-bg: #ffffff;
+      --wx-btn-bg-hover: #f1f5f9;
+      --wx-btn-bg-active: #e2e8f0;
+
+      --wx-status-dot: #94a3b8;
+
+      --wx-danger: #b91c1c;
+      --wx-danger-dot: #dc2626;
+      --wx-danger-bg: #fef2f2;
+      --wx-danger-border: rgba(220, 38, 38, 0.34);
+
+      --wx-success: #15803d;
+      --wx-success-dot: #16a34a;
+      --wx-success-bg: #f0fdf4;
+      --wx-success-border: rgba(21, 128, 61, 0.30);
+
+      --wx-warning: #b45309;
+      --wx-warning-dot: #d97706;
+      --wx-warning-bg: #fffbeb;
+      --wx-warning-border: rgba(217, 119, 6, 0.32);
+
+      --wx-focus-ring: #2563eb;
+      --wx-focus-halo: rgba(37, 99, 235, 0.20);
+
+      --wx-shadow-shell: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 20px rgba(15, 23, 42, 0.05);
+      --wx-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(37, 99, 235, 0.28);
+    }
+
+    [data-theme="dark"] .wx-page:not([data-theme="light"]),
+    [data-theme="dark"] .wx-app:not([data-theme="light"]),
+    .wx-page[data-theme="dark"],
+    .wx-app[data-theme="dark"] {
+      color-scheme: dark;
+
+      --wx-bg-page: #0d1117;
+      --wx-bg-surface: #161b22;
+      --wx-bg-panel: #10151c;
+      --wx-bg-hero: linear-gradient(155deg, rgba(37, 99, 235, 0.14) 0%, #111824 58%, #10151c 100%);
+      --wx-hero-glow: radial-gradient(circle at 88% 12%, rgba(96, 165, 250, 0.16), transparent 60%);
+      --wx-bg-input: #0d1117;
+      --wx-bg-subtle: #19202a;
+
+      --wx-border-subtle: rgba(240, 246, 252, 0.08);
+      --wx-border-default: rgba(240, 246, 252, 0.15);
+      --wx-border-strong: rgba(240, 246, 252, 0.26);
+      --wx-border-hero: rgba(96, 165, 250, 0.22);
+
+      --wx-text-primary: #f1f5f9;
+      --wx-text-secondary: #94a3b8;
+      --wx-text-muted: #8b9bb0;
+      --wx-text-placeholder: #64748b;
+
+      --wx-accent: #2563eb;
+      --wx-accent-hover: #3b82f6;
+      --wx-accent-active: #1d4ed8;
+      --wx-on-accent: #ffffff;
+
+      --wx-accent-soft-bg: rgba(59, 130, 246, 0.15);
+      --wx-accent-soft-bg-hover: rgba(59, 130, 246, 0.24);
+      --wx-accent-soft-bg-active: rgba(59, 130, 246, 0.32);
+      --wx-accent-soft-border: rgba(96, 165, 250, 0.28);
+      --wx-accent-soft-text: #93c5fd;
+
+      --wx-rain-bg: rgba(56, 189, 248, 0.14);
+      --wx-rain-border: rgba(56, 189, 248, 0.28);
+      --wx-rain-text: #7dd3fc;
+
+      --wx-btn-bg: #1c232d;
+      --wx-btn-bg-hover: #26303d;
+      --wx-btn-bg-active: #151b23;
+
+      --wx-status-dot: #64748b;
+
+      --wx-danger: #fca5a5;
+      --wx-danger-dot: #f87171;
+      --wx-danger-bg: rgba(239, 68, 68, 0.13);
+      --wx-danger-border: rgba(248, 113, 113, 0.40);
+
+      --wx-success: #86efac;
+      --wx-success-dot: #4ade80;
+      --wx-success-bg: rgba(34, 197, 94, 0.14);
+      --wx-success-border: rgba(74, 222, 128, 0.34);
+
+      --wx-warning: #fcd34d;
+      --wx-warning-dot: #fbbf24;
+      --wx-warning-bg: rgba(245, 158, 11, 0.13);
+      --wx-warning-border: rgba(251, 191, 36, 0.36);
+
+      --wx-focus-ring: #60a5fa;
+      --wx-focus-halo: rgba(96, 165, 250, 0.26);
+
+      --wx-shadow-shell: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.30);
+      --wx-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.34);
+    }
+
+    /* Standalone page host */
+    .wx-page {
+      box-sizing: border-box;
+      margin: 0;
+      min-height: 100dvh;
+      padding: clamp(8px, 3vw, 16px);
+      font-family: var(--wx-font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--wx-text-primary);
+      background-color: var(--wx-bg-page);
+      -webkit-text-size-adjust: 100%;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .wx-page > .wx-app {
+      margin-inline: auto;
+    }
+
+    /* Scoped box-sizing and hidden guarantee */
+    .wx-app,
+    .wx-app *,
+    .wx-app *::before,
+    .wx-app *::after {
+      box-sizing: border-box;
+    }
+
+    .wx-app [hidden] {
+      display: none !important;
+    }
+
+    /* Main weather plugin shell (usable standalone or embedded in 280px TaroBird sidebar) */
+    .wx-app {
+      width: 100%;
+      max-width: 400px;
+      min-width: 0;
+      container-type: inline-size;
+      container-name: wx-shell;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: clamp(10px, 3.5vw, 14px);
+      font-family: var(--wx-font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--wx-text-primary);
+      background-color: var(--wx-bg-surface);
+      border: 1px solid var(--wx-border-subtle);
+      border-radius: var(--wx-radius-shell);
+      box-shadow: var(--wx-shadow-shell);
+      -webkit-text-size-adjust: 100%;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Compact plugin header */
+    .wx-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .wx-title {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9375rem;
+      font-weight: 680;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      color: var(--wx-text-primary);
+      min-width: 0;
+    }
+
+    .wx-title-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      line-height: 1;
+      color: var(--wx-accent-soft-text);
+      background-color: var(--wx-accent-soft-bg);
+      border: 1px solid var(--wx-accent-soft-border);
+      flex-shrink: 0;
+    }
+
+    /* City search form */
+    .wx-search-form {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      margin: 0;
+    }
+
+    .wx-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .wx-field-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--wx-text-secondary);
+      user-select: none;
+    }
+
+    .wx-search-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: stretch;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .wx-input {
+      width: 100%;
+      min-width: 0;
+      min-height: 40px;
+      margin: 0;
+      padding: 8px 11px;
+      font-family: var(--wx-font-sans);
+      font-size: 0.90625rem;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--wx-text-primary);
+      background-color: var(--wx-bg-input);
+      border: 1px solid var(--wx-border-default);
+      border-radius: var(--wx-radius-input);
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+    }
+
+    .wx-search-input::-webkit-search-decoration {
+      -webkit-appearance: none;
+    }
+
+    .wx-input::placeholder {
+      color: var(--wx-text-placeholder);
+      font-weight: 400;
+    }
+
+    .wx-input:hover:not(:disabled) {
+      border-color: var(--wx-border-strong);
+    }
+
+    .wx-input:focus,
+    .wx-input:focus-visible {
+      border-color: var(--wx-focus-ring);
+      box-shadow: 0 0 0 3px var(--wx-focus-halo);
+    }
+
+    .wx-input:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .wx-input[aria-invalid="true"],
+    .wx-input[data-state="error"],
+    .wx-input.is-error {
+      border-color: var(--wx-danger-border);
+    }
+
+    .wx-input[aria-invalid="true"]:focus,
+    .wx-input[data-state="error"]:focus,
+    .wx-input.is-error:focus {
+      border-color: var(--wx-danger-dot);
+      box-shadow: 0 0 0 3px var(--wx-danger-bg);
+    }
+
+    /* Primary search button (#search-button) */
+    .wx-submit-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 40px;
+      padding: 8px 14px;
+      margin: 0;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--wx-on-accent);
+      background-color: var(--wx-accent);
+      border: 1px solid transparent;
+      border-radius: var(--wx-radius-input);
+      box-shadow: var(--wx-shadow-primary);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 120ms ease, transform 90ms ease, opacity 120ms ease;
+    }
+
+    .wx-submit-btn:hover:not(:disabled) {
+      background-color: var(--wx-accent-hover);
+    }
+
+    .wx-submit-btn:active:not(:disabled) {
+      background-color: var(--wx-accent-active);
+      transform: translateY(1px) scale(0.985);
+    }
+
+    .wx-submit-btn:focus-visible {
+      outline: 2px solid var(--wx-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .wx-submit-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Unified status slot (#search-status and #summary-status) */
+    .wx-status {
+      margin: 0;
+      min-width: 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 8px 10px;
+      font-size: 0.78125rem;
+      font-weight: 500;
+      line-height: 1.42;
+      color: var(--wx-text-muted);
+      background-color: var(--wx-bg-panel);
+      border: 1px solid var(--wx-border-subtle);
+      border-radius: var(--wx-radius-input);
+      overflow-wrap: anywhere;
+      transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .wx-status:empty {
+      display: none;
+    }
+
+    .wx-status::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      margin-top: 0.45em;
+      border-radius: 50%;
+      background-color: var(--wx-status-dot);
+      flex-shrink: 0;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    /* Status: loading / busy */
+    .wx-status[data-state="loading"],
+    .wx-status[aria-busy="true"],
+    .wx-status.is-loading,
+    .wx-status.loading {
+      color: var(--wx-accent-soft-text);
+      background-color: var(--wx-accent-soft-bg);
+      border-color: var(--wx-accent-soft-border);
+    }
+
+    .wx-status[data-state="loading"]::before,
+    .wx-status[aria-busy="true"]::before,
+    .wx-status.is-loading::before,
+    .wx-status.loading::before {
+      width: 10px;
+      height: 10px;
+      margin-top: 0.25em;
+      background-color: transparent;
+      border: 1.75px solid var(--wx-accent-soft-border);
+      border-top-color: var(--wx-accent);
+      animation: wx-spin 750ms linear infinite;
+    }
+
+    /* Status: success / ok / ready */
+    .wx-status[data-state="ok"],
+    .wx-status[data-state="success"],
+    .wx-status[data-state="ready"],
+    .wx-status[data-state="done"],
+    .wx-status.is-ok,
+    .wx-status.is-success,
+    .wx-status.success {
+      color: var(--wx-success);
+      background-color: var(--wx-success-bg);
+      border-color: var(--wx-success-border);
+    }
+
+    .wx-status[data-state="ok"]::before,
+    .wx-status[data-state="success"]::before,
+    .wx-status[data-state="ready"]::before,
+    .wx-status[data-state="done"]::before,
+    .wx-status.is-ok::before,
+    .wx-status.is-success::before,
+    .wx-status.success::before {
+      background-color: var(--wx-success-dot);
+    }
+
+    /* Status: warning / empty / disambiguate */
+    .wx-status[data-state="warning"],
+    .wx-status[data-state="empty"],
+    .wx-status.is-warning,
+    .wx-status.warning {
+      color: var(--wx-warning);
+      background-color: var(--wx-warning-bg);
+      border-color: var(--wx-warning-border);
+    }
+
+    .wx-status[data-state="warning"]::before,
+    .wx-status[data-state="empty"]::before,
+    .wx-status.is-warning::before,
+    .wx-status.warning::before {
+      background-color: var(--wx-warning-dot);
+    }
+
+    /* Status: error */
+    .wx-status[data-state="error"],
+    .wx-status[role="alert"],
+    .wx-status.is-error,
+    .wx-status.error,
+    .wx-app:has(#city-query[aria-invalid="true"]) #search-status {
+      color: var(--wx-danger);
+      background-color: var(--wx-danger-bg);
+      border-color: var(--wx-danger-border);
+    }
+
+    .wx-status[data-state="error"]::before,
+    .wx-status[role="alert"]::before,
+    .wx-status.is-error::before,
+    .wx-status.error::before,
+    .wx-app:has(#city-query[aria-invalid="true"]) #search-status::before {
+      background-color: var(--wx-danger-dot);
+    }
+
+    /* Candidate places list (#places, buttons dynamically created by host JS) */
+    .wx-places {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .wx-places:empty {
+      display: none;
+    }
+
+    .wx-places > li {
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+    }
+
+    .wx-places button {
+      position: relative;
+      appearance: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 6px;
+      width: 100%;
+      min-width: 0;
+      min-height: 40px;
+      margin: 0;
+      padding: 8px 28px 8px 11px;
+      font-family: inherit;
+      font-size: 0.84375rem;
+      font-weight: 550;
+      line-height: 1.38;
+      text-align: left;
+      color: var(--wx-text-primary);
+      background-color: var(--wx-btn-bg);
+      border: 1px solid var(--wx-border-default);
+      border-radius: var(--wx-radius-input);
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 120ms ease, border-color 120ms ease,
+        color 120ms ease, transform 90ms ease;
+    }
+
+    .wx-places button::after {
+      content: "›";
+      position: absolute;
+      inset-inline-end: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--wx-text-muted);
+      pointer-events: none;
+      transition: transform 120ms ease, color 120ms ease;
+    }
+
+    .wx-places button:hover:not(:disabled) {
+      background-color: var(--wx-accent-soft-bg);
+      border-color: var(--wx-accent-soft-border);
+    }
+
+    .wx-places button:hover:not(:disabled)::after {
+      color: var(--wx-accent-soft-text);
+      transform: translate(2px, -50%);
+    }
+
+    .wx-places button:active:not(:disabled) {
+      background-color: var(--wx-accent-soft-bg-hover);
+      transform: translateY(1px);
+    }
+
+    .wx-places button:focus-visible {
+      outline: 2px solid var(--wx-focus-ring);
+      outline-offset: 2px;
+      border-color: var(--wx-focus-ring);
+    }
+
+    .wx-places button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .wx-places button[aria-current="true"],
+    .wx-places button[aria-pressed="true"],
+    .wx-places button[data-selected="true"],
+    .wx-places button.is-selected,
+    .wx-places button.is-active {
+      color: var(--wx-accent-soft-text);
+      background-color: var(--wx-accent-soft-bg);
+      border-color: var(--wx-accent-soft-border);
+    }
+
+    .wx-places button > strong,
+    .wx-places button > .place-name {
+      font-weight: 650;
+      color: var(--wx-text-primary);
+    }
+
+    .wx-places button > small,
+    .wx-places button > .place-meta,
+    .wx-places button > .place-region,
+    .wx-places button > .place-country {
+      font-size: 0.78125rem;
+      font-weight: 450;
+      color: var(--wx-text-secondary);
+    }
+
+    /* Weather result container (#weather-result, initially hidden) */
+    .wx-result {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      transition: opacity 140ms ease;
+    }
+
+    .wx-app:has(#search-status[data-state="loading"]) .wx-current-card,
+    .wx-app:has(#search-status[aria-busy="true"]) .wx-current-card,
+    .wx-app:has(#search-status.is-loading) .wx-current-card,
+    .wx-app:has(#search-status[data-state="loading"]) .wx-forecast-section,
+    .wx-app:has(#search-status[aria-busy="true"]) .wx-forecast-section,
+    .wx-app:has(#search-status.is-loading) .wx-forecast-section {
+      opacity: 0.58;
+    }
+
+    /* Current weather hero card */
+    .wx-current-card {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      padding: 12px;
+      background: var(--wx-bg-hero);
+      border: 1px solid var(--wx-border-hero);
+      border-radius: var(--wx-radius-panel);
+      transition: opacity 140ms ease;
+    }
+
+    .wx-current-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--wx-hero-glow);
+      pointer-events: none;
+    }
+
+    .wx-current-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .wx-location-header {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .wx-location-name {
+      margin: 0;
+      min-width: 0;
+      font-size: 1rem;
+      font-weight: 680;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      color: var(--wx-text-primary);
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    .wx-location-name:empty {
+      display: none;
+    }
+
+    .wx-time {
+      display: block;
+      min-width: 0;
+      font-size: 0.75rem;
+      font-weight: 500;
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+      color: var(--wx-text-muted);
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    .wx-time:empty {
+      display: none;
+    }
+
+    .wx-hero-reading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      min-width: 0;
+      padding-block: 2px;
+    }
+
+    .wx-current-temp {
+      margin: 0;
+      min-width: 0;
+      font-size: clamp(1.875rem, 11vw, 2.5rem);
+      font-size: clamp(1.875rem, 11.5cqi, 2.5rem);
+      font-weight: 720;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--wx-text-primary);
+      user-select: text;
+    }
+
+    .wx-current-temp:empty {
+      display: none;
+    }
+
+    .wx-current-cond {
+      margin: 0;
+      min-width: 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--wx-text-secondary);
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    .wx-current-cond:empty {
+      display: none;
+    }
+
+    /* Current metrics (apparent temp, humidity, wind speed) */
+    .wx-metrics {
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .wx-metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      padding: 7px 8px;
+      background-color: var(--wx-bg-surface);
+      border: 1px solid var(--wx-border-subtle);
+      border-radius: var(--wx-radius-input);
+    }
+
+    .wx-metric-label {
+      margin: 0;
+      font-size: 0.71875rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--wx-text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wx-metric-value {
+      margin: 0;
+      min-width: 0;
+      font-size: 0.84375rem;
+      font-weight: 650;
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+      color: var(--wx-text-primary);
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    .wx-metric-value:empty::after {
+      content: "—";
+      font-weight: 450;
+      color: var(--wx-text-placeholder);
+    }
+
+    /* Section heading shared by forecast & summary */
+    .wx-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .wx-section-title {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8125rem;
+      font-weight: 650;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+      color: var(--wx-text-secondary);
+      min-width: 0;
+    }
+
+    /* 3-day forecast section (#forecast-list) */
+    .wx-forecast-section {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+      transition: opacity 140ms ease;
+    }
+
+    .wx-forecast-section:has(> #forecast-list:empty) {
+      display: none;
+    }
+
+    .wx-forecast-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .wx-forecast-list:empty {
+      display: none;
+    }
+
+    .wx-forecast-list > li {
+      margin: 0;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "date temps"
+        "condition precip";
+      align-items: center;
+      gap: 4px 10px;
+      padding: 9px 11px;
+      background-color: var(--wx-bg-panel);
+      border: 1px solid var(--wx-border-subtle);
+      border-radius: var(--wx-radius-input);
+      user-select: text;
+    }
+
+    .wx-forecast-list > li > * {
+      margin: 0;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    /* Graceful fallback if host JS groups forecast cells inside wrapper elements */
+    .wx-forecast-list > li:has(> :not(.day-date):not(.day-condition):not(.day-temperatures):not(.day-precipitation)) {
+      grid-template-areas: none;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .wx-forecast-list > li > :not(.day-date):not(.day-condition):not(.day-temperatures):not(.day-precipitation) {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .wx-forecast-list > li > :not(.day-date):not(.day-condition):not(.day-temperatures):not(.day-precipitation):last-child:not(:first-child) {
+      align-items: flex-end;
+    }
+
+    .wx-app .day-date {
+      grid-area: date;
+      font-size: 0.84375rem;
+      font-weight: 620;
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+      color: var(--wx-text-primary);
+    }
+
+    .wx-app .day-temperatures {
+      grid-area: temps;
+      justify-self: end;
+      text-align: end;
+      font-size: 0.875rem;
+      font-weight: 650;
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+      color: var(--wx-text-primary);
+      white-space: nowrap;
+    }
+
+    .wx-app .day-condition {
+      grid-area: condition;
+      font-size: 0.78125rem;
+      font-weight: 450;
+      line-height: 1.38;
+      color: var(--wx-text-secondary);
+    }
+
+    .wx-app .day-precipitation {
+      grid-area: precip;
+      justify-self: end;
+      text-align: end;
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      font-size: 0.71875rem;
+      font-weight: 560;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+      color: var(--wx-rain-text);
+      background-color: var(--wx-rain-bg);
+      border: 1px solid var(--wx-rain-border);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .wx-app .day-precipitation:empty,
+    .wx-app .day-condition:empty {
+      display: none;
+    }
+
+    /* DeepSeek weather summary form (#summary-form, inside #weather-result) */
+    .wx-summary-form {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+      margin: 0;
+      padding: 11px;
+      background-color: var(--wx-bg-panel);
+      border: 1px solid var(--wx-border-subtle);
+      border-radius: var(--wx-radius-panel);
+    }
+
+    .wx-spark {
+      color: var(--wx-accent-soft-text);
+      font-size: 0.8125rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .wx-notice {
+      margin: 0;
+      min-width: 0;
+      font-size: 0.75rem;
+      font-weight: 450;
+      line-height: 1.45;
+      color: var(--wx-text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    /* Collapsible native <details> for API key */
+    .wx-key-details {
+      min-width: 0;
+      background-color: var(--wx-bg-surface);
+      border: 1px solid var(--wx-border-subtle);
+      border-radius: var(--wx-radius-input);
+      transition: border-color 140ms ease;
+    }
+
+    .wx-summary-form:has(#api-key[aria-invalid="true"]) .wx-key-details,
+    .wx-summary-form:has(#api-key.is-error) .wx-key-details {
+      border-color: var(--wx-danger-border);
+    }
+
+    .wx-key-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 36px;
+      padding: 7px 10px;
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.78125rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--wx-text-secondary);
+      border-radius: var(--wx-radius-input);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 120ms ease, background-color 120ms ease;
+    }
+
+    .wx-key-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .wx-key-summary::marker {
+      content: "";
+    }
+
+    .wx-key-summary:hover {
+      color: var(--wx-text-primary);
+      background-color: var(--wx-bg-subtle);
+    }
+
+    .wx-key-summary:focus-visible {
+      outline: 2px solid var(--wx-focus-ring);
+      outline-offset: -2px;
+    }
+
+    .wx-key-details[open] > .wx-key-summary {
+      color: var(--wx-text-primary);
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      border-bottom: 1px solid var(--wx-border-subtle);
+    }
+
+    .wx-chevron {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-inline-end: 2px;
+      border-right: 1.6px solid currentColor;
+      border-bottom: 1.6px solid currentColor;
+      transform: translateY(-2px) rotate(45deg);
+      flex-shrink: 0;
+      color: var(--wx-text-muted);
+      transition: transform 150ms ease, color 140ms ease;
+    }
+
+    .wx-key-details[open] > .wx-key-summary .wx-chevron {
+      transform: translateY(1px) rotate(225deg);
+      color: var(--wx-text-primary);
+    }
+
+    .wx-key-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 10px 10px;
+      min-width: 0;
+    }
+
+    .wx-key-input {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 0.875rem;
+    }
+
+    .wx-key-hint {
+      margin: 0;
+      font-size: 0.71875rem;
+      line-height: 1.4;
+      color: var(--wx-text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    /* Generate summary button (#summary-button) */
+    .wx-summary-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 13px;
+      margin: 0;
+      font-family: inherit;
+      font-size: 0.84375rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--wx-accent-soft-text);
+      background-color: var(--wx-accent-soft-bg);
+      border: 1px solid var(--wx-accent-soft-border);
+      border-radius: var(--wx-radius-input);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 120ms ease, border-color 120ms ease,
+        color 120ms ease, transform 90ms ease, opacity 120ms ease;
+    }
+
+    .wx-summary-btn:hover:not(:disabled) {
+      background-color: var(--wx-accent-soft-bg-hover);
+      border-color: var(--wx-accent);
+    }
+
+    .wx-summary-btn:active:not(:disabled) {
+      background-color: var(--wx-accent-soft-bg-active);
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .wx-summary-btn:focus-visible {
+      outline: 2px solid var(--wx-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .wx-summary-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .wx-summary-status {
+      background-color: var(--wx-bg-surface);
+    }
+
+    /* Plain text summary output (#summary-text, initially hidden) */
+    .wx-summary-text {
+      margin: 0;
+      min-width: 0;
+      padding: 10px 11px;
+      font-size: 0.84375rem;
+      font-weight: 450;
+      line-height: 1.62;
+      color: var(--wx-text-primary);
+      background-color: var(--wx-bg-surface);
+      border: 1px solid var(--wx-border-subtle);
+      border-radius: var(--wx-radius-input);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      user-select: text;
+      transition: opacity 140ms ease;
+    }
+
+    .wx-summary-text:empty {
+      display: none;
+    }
+
+    .wx-summary-form:has(#summary-status[data-state="loading"]) .wx-summary-text,
+    .wx-summary-form:has(#summary-status[aria-busy="true"]) .wx-summary-text,
+    .wx-summary-form:has(#summary-status.is-loading) .wx-summary-text {
+      opacity: 0.55;
+    }
+
+    /* Footer attribution */
+    .wx-footer {
+      padding-top: 8px;
+      border-top: 1px solid var(--wx-border-subtle);
+      min-width: 0;
+    }
+
+    .wx-attribution {
+      margin: 0;
+      font-size: 0.71875rem;
+      font-weight: 450;
+      line-height: 1.45;
+      color: var(--wx-text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .wx-footer a {
+      color: var(--wx-accent-soft-text);
+      text-decoration: none;
+      border-radius: 3px;
+    }
+
+    .wx-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .wx-footer a:focus-visible {
+      outline: 2px solid var(--wx-focus-ring);
+      outline-offset: 2px;
+    }
+
+    @keyframes wx-spin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Compact narrow column: viewport <= 300px */
+    @media (max-width: 300px) {
+      .wx-page {
+        padding: 6px;
+      }
+
+      .wx-app {
+        padding: 10px;
+        gap: 8px;
+        border-radius: 14px;
+      }
+    }
+
+    /* Compact narrow column: container <= 296px (280px TaroBird sidebar) */
+    @container wx-shell (max-width: 296px) {
+      .wx-search-row {
+        gap: 6px;
+      }
+
+      .wx-input {
+        min-height: 38px;
+        padding: 7px 10px;
+        font-size: 0.875rem;
+      }
+
+      .wx-submit-btn {
+        min-height: 38px;
+        padding: 7px 11px;
+        font-size: 0.84375rem;
+      }
+
+      .wx-status {
+        padding: 7px 9px;
+        font-size: 0.75rem;
+      }
+
+      .wx-places button {
+        min-height: 38px;
+        padding: 7px 24px 7px 10px;
+        font-size: 0.8125rem;
+      }
+
+      .wx-current-card {
+        padding: 10px;
+        gap: 8px;
+      }
+
+      .wx-metrics {
+        gap: 5px;
+      }
+
+      .wx-metric {
+        padding: 6px 6px;
+      }
+
+      .wx-metric-value {
+        font-size: 0.78125rem;
+      }
+
+      .wx-forecast-list > li {
+        padding: 8px 9px;
+        gap: 3px 8px;
+      }
+
+      .wx-app .day-date,
+      .wx-app .day-temperatures {
+        font-size: 0.8125rem;
+        white-space: normal;
+      }
+
+      .wx-app .day-condition {
+        font-size: 0.75rem;
+      }
+
+      .wx-app .day-precipitation {
+        padding: 1px 6px;
+        font-size: 0.6875rem;
+        white-space: normal;
+      }
+
+      .wx-summary-form {
+        padding: 9px;
+        gap: 8px;
+      }
+
+      .wx-key-summary {
+        min-height: 34px;
+        padding: 6px 9px;
+      }
+
+      .wx-key-body {
+        padding: 8px 9px 9px;
+      }
+
+      .wx-summary-btn {
+        min-height: 36px;
+        padding: 7px 11px;
+      }
+
+      .wx-summary-text {
+        padding: 9px 10px;
+        font-size: 0.8125rem;
+      }
+    }
+
+    /* Touch devices */
+    @media (pointer: coarse) {
+      .wx-input,
+      .wx-key-input {
+        min-height: 44px;
+        font-size: 1rem;
+      }
+
+      .wx-submit-btn {
+        min-height: 44px;
+        padding: 8px 15px;
+      }
+
+      .wx-places button {
+        min-height: 44px;
+      }
+
+      .wx-key-summary {
+        min-height: 42px;
+      }
+
+      .wx-summary-btn {
+        min-height: 42px;
+      }
+    }
+
+    /* High contrast / forced colors */
+    @media (forced-colors: active) {
+      .wx-app,
+      .wx-current-card,
+      .wx-metric,
+      .wx-forecast-list > li,
+      .wx-summary-form,
+      .wx-key-details,
+      .wx-status,
+      .wx-places button,
+      .wx-submit-btn,
+      .wx-summary-btn {
+        border: 1px solid ButtonBorder;
+      }
+
+      .wx-app :focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .wx-app,
+      .wx-app *,
+      .wx-app *::before,
+      .wx-app *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+
+      .wx-submit-btn:active,
+      .wx-summary-btn:active,
+      .wx-places button:active {
+        transform: none !important;
+      }
+
+      .wx-places button:hover::after {
+        transform: translateY(-50%) !important;
+      }
+    }
+  </style>
+</head>
+<body class="wx-page">
+  <main class="wx-app" aria-label="天气查询">
+    <header class="wx-header">
+      <h1 class="wx-title">
+        <span class="wx-title-mark" aria-hidden="true">☀&#xFE0E;</span>
+        <span>天气查询</span>
+      </h1>
+    </header>
+
+    <form id="search-form" class="wx-search-form" aria-label="城市天气搜索">
+      <div class="wx-field">
+        <label class="wx-field-label" for="city-query">城市名称</label>
+        <div class="wx-search-row">
+          <input
+            id="city-query"
+            class="wx-input wx-search-input"
+            type="search"
+            inputmode="search"
+            enterkeyhint="search"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            maxlength="80"
+            placeholder="输入城市名，支持中英文"
+            aria-describedby="search-status"
+          >
+          <button type="submit" id="search-button" class="wx-submit-btn">查询</button>
+        </div>
+      </div>
+    </form>
+
+    <p
+      id="search-status"
+      class="wx-status"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    ></p>
+
+    <ul id="places" class="wx-places" aria-label="同名地点候选列表" hidden></ul>
+
+    <section id="weather-result" class="wx-result" aria-label="天气查询结果" hidden>
+      <article class="wx-current-card" aria-label="当前天气">
+        <header class="wx-location-header">
+          <h2 id="location-name" class="wx-location-name" tabindex="-1"></h2>
+          <div class="wx-time">当地时间 <time id="weather-time"></time></div>
+        </header>
+
+        <div class="wx-hero-reading">
+          <p id="current-temperature" class="wx-current-temp"></p>
+          <p id="current-condition" class="wx-current-cond"></p>
+        </div>
+
+        <dl class="wx-metrics" aria-label="当前气象指标">
+          <div class="wx-metric">
+            <dt class="wx-metric-label">体感</dt>
+            <dd id="apparent-temperature" class="wx-metric-value"></dd>
+          </div>
+          <div class="wx-metric">
+            <dt class="wx-metric-label">湿度</dt>
+            <dd id="humidity" class="wx-metric-value"></dd>
+          </div>
+          <div class="wx-metric">
+            <dt class="wx-metric-label">风速</dt>
+            <dd id="wind-speed" class="wx-metric-value"></dd>
+          </div>
+        </dl>
+      </article>
+
+      <section class="wx-forecast-section" aria-label="未来三天预报">
+        <div class="wx-section-header">
+          <h3 class="wx-section-title">未来三天预报</h3>
+        </div>
+        <ul id="forecast-list" class="wx-forecast-list" aria-label="未来三天每日天气"></ul>
+      </section>
+
+      <form id="summary-form" class="wx-summary-form" aria-label="DeepSeek 天气摘要">
+        <div class="wx-section-header">
+          <h3 class="wx-section-title">
+            <span class="wx-spark" aria-hidden="true">✦</span>
+            <span>DeepSeek 天气摘要</span>
+          </h3>
+        </div>
+
+        <p id="summary-notice" class="wx-notice">
+          点击「生成摘要」后会把当前天气和三天预报发给 DeepSeek。
+        </p>
+
+        <details class="wx-key-details">
+          <summary class="wx-key-summary">
+            <span>DeepSeek API Key</span>
+            <span class="wx-chevron" aria-hidden="true"></span>
+          </summary>
+
+          <div class="wx-key-body">
+            <div class="wx-field">
+              <label class="wx-field-label" for="api-key">API Key</label>
+              <input
+                id="api-key"
+                class="wx-input wx-key-input"
+                type="password"
+                required
+                inputmode="text"
+                enterkeyhint="done"
+                autocomplete="off"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+                maxlength="256"
+                placeholder="输入 DeepSeek API Key"
+                aria-describedby="summary-notice summary-status"
+              >
+            </div>
+            <p class="wx-key-hint">密钥仅保留在当前页面内存，刷新或关闭即清除。</p>
+          </div>
+        </details>
+
+        <button type="submit" id="summary-button" class="wx-summary-btn">生成摘要</button>
+
+        <p
+          id="summary-status"
+          class="wx-status wx-summary-status"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        ></p>
+
+        <div id="summary-text" class="wx-summary-text" hidden></div>
+      </form>
+    </section>
+
+    <footer class="wx-footer" aria-label="数据来源署名">
+      <p class="wx-attribution">
+        天气数据来自 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · 城市数据来自 <a href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a>
+      </p>
+    </footer>
+  </main>
+  <!-- weather-script -->
+</body>
+</html>
