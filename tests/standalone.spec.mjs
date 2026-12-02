@@ -292,6 +292,7 @@ test("A-share compact view fits the quote, watchlist and both indices on a short
   await expect(details).toHaveAttribute("aria-expanded", "false");
   await expect(metrics).toBeHidden();
   await expect(page.locator("#quote-price")).toHaveText("1,481.78");
+  await expect(page.locator("#market-indices time").last()).toBeVisible();
   await expect(page.locator("#watchlist-heading")).toBeInViewport({ ratio: 1 });
   await expect(page.locator("#market-indices")).toBeInViewport({ ratio: 1 });
   await verifyScreen(page, "07-a-share-compact", info);
