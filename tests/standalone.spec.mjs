@@ -1126,6 +1126,13 @@ test("A-share keeps the latest overlapping search and recovers unavailable indic
   await expect(page.locator("#quote-time")).toHaveAttribute("datetime", "2026-12-02T10:00:00+08:00");
 });
 
+async function paperPixel(board, x, y) {
+  return await board.evaluate((canvas, position) => {
+    const [r, g, b, a] = canvas.getContext("2d").getImageData(...position, 1, 1).data;
+    return [r, g, b].map(value => Math.round((value * a + 255 * (255 - a)) / 255)).concat(255);
+  }, [x, y]);
+}
+
 test("drawing board paints, erases, rolls back clear, and downloads an offline PNG", async ({ page, browserName }, info) => {
   const macFirefox = browserName === "firefox" && process.platform === "darwin";
   const network = [];
@@ -1139,8 +1146,8 @@ test("drawing board paints, erases, rolls back clear, and downloads an offline P
   const downloadButton = page.locator("#export");
   const status = page.locator("#status");
   const white = [255, 255, 255, 255];
-  const pixel = (x, y) => board.evaluate((canvas, position) =>
-    Array.from(canvas.getContext("2d").getImageData(...position, 1, 1).data), [x, y]);
+  const pixel = (x, y) => paperPixel(board, x, y);
+  const sameInk = sample => expect(sample.every((channel, i) => Math.abs(channel - ink[i]) <= 2)).toBe(true);
   await expect(undo).toBeDisabled();
   await expect(downloadButton).toBeDisabled();
   expect(await pixel(600, 450)).toEqual(white);
@@ -1150,6 +1157,7 @@ test("drawing board paints, erases, rolls back clear, and downloads an offline P
   const ink = [...hue.match(/../g).map(part => Number.parseInt(part, 16)), 255];
   await page.locator("#size").fill("32");
   await expect(page.locator("#size-value")).toContainText("32");
+  await board.scrollIntoViewIfNeeded();
   const box = await board.boundingBox();
   const begin = { x: box.x + box.width * 0.25, y: box.y + box.height / 2 };
   const end = { x: box.x + box.width * 0.75, y: begin.y };
@@ -1159,19 +1167,19 @@ test("drawing board paints, erases, rolls back clear, and downloads an offline P
   await page.mouse.up();
   await expect(swatch).toHaveAttribute("aria-pressed", "true");
   await expect(undo).toBeEnabled();
-  expect(await pixel(600, 450)).toEqual(ink);
+  sameInk(await pixel(600, 450));
   await page.locator("#eraser").click();
-  await page.mouse.click(box.x + box.width / 2, begin.y);
+  await board.click();
   expect(await pixel(600, 450)).toEqual(white);
   await undo.click();
-  expect(await pixel(600, 450)).toEqual(ink);
+  sameInk(await pixel(600, 450));
   await redo.click();
   expect(await pixel(600, 450)).toEqual(white);
   await clear.click();
   await expect(status).toContainText("已清空");
   expect(await pixel(450, 450)).toEqual(white);
   await undo.click();
-  expect(await pixel(450, 450)).toEqual(ink);
+  sameInk(await pixel(450, 450));
 
   const [download] = await Promise.all([page.waitForEvent("download"), downloadButton.click()]);
   expect(download.suggestedFilename()).toBe("绘画板.png");
@@ -1188,8 +1196,7 @@ test("drawing board groups a keyboard stroke and restores the latest local draft
   const undo = page.locator("#undo");
   const redo = page.locator("#redo");
   const status = page.locator("#status");
-  const pixel = () => board.evaluate(canvas =>
-    Array.from(canvas.getContext("2d").getImageData(610, 450, 1, 1).data));
+  const pixel = () => paperPixel(board, 610, 450);
   await board.focus();
   await expect(board).toBeFocused();
   await page.keyboard.down("Shift");
@@ -1248,6 +1255,7 @@ test("drawing board accepts touch without scrolling the page", async ({ browser,
     await undo.tap();
     await expect(redo).toBeEnabled();
     if (browserName === "chromium") {
+      await board.scrollIntoViewIfNeeded();
       const box = await board.boundingBox();
       const x = Math.round(box.x + box.width / 2);
       const y = Math.round(box.y + box.height / 3);
@@ -1263,7 +1271,7 @@ test("drawing board accepts touch without scrolling the page", async ({ browser,
       await expect(redo).toBeDisabled();
       expect(await board.evaluate(canvas => {
         const stroke = canvas.getContext("2d").getImageData(590, 449, 20, 1).data;
-        return stroke.some((sample, i) => i % 4 === 0 && sample < 150);
+        return stroke.some((sample, i) => i % 4 === 0 && sample < 150 && stroke[i + 3] > 80);
       })).toBe(true);
     }
   } finally {
@@ -1280,7 +1288,10 @@ test("drawing board keeps a stationary click at its target after scrolling", asy
   await expect(undo).toBeEnabled();
   await page.locator("#clear").click();
   await expect(page.locator("#status")).toContainText("已清空");
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await board.evaluate(canvas => {
+    const box = canvas.getBoundingClientRect();
+    window.scrollTo(0, window.scrollY + box.top + box.height * 0.7);
+  });
   const box = await board.boundingBox();
   const x = box.x + box.width / 2;
   const y = box.y + box.height * 0.9;
@@ -1295,7 +1306,7 @@ test("drawing board keeps a stationary click at its target after scrolling", asy
     const rows = [];
     for (let y = 0; y < canvas.height; y++) {
       const row = pixels.subarray(y * width * 4, (y + 1) * width * 4);
-      if (row.some((color, channel) => channel % 4 === 0 && color < 230)) rows.push(y);
+      if (row.some((color, channel) => channel % 4 === 0 && color < 230 && row[channel + 3] > 80)) rows.push(y);
     }
     return rows;
   });
@@ -1303,4 +1314,139 @@ test("drawing board keeps a stationary click at its target after scrolling", asy
   expect(drawnRows.length).toBeLessThanOrEqual(8);
   expect(drawnRows[0]).toBeGreaterThan(800);
   expect(drawnRows.at(-1)).toBeLessThan(820);
+});
+
+test("drawing board brush textures and alpha survive undo and redo", async ({ page }) => {
+  await page.goto(artifact("drawing-board"));
+  const board = page.locator("#board");
+  expect(await page.locator("button[data-color]").count()).toBeGreaterThanOrEqual(24);
+  const mark = async (tool, y) => {
+    await page.locator('button[data-tool="' + tool + '"]').click();
+    await page.locator("#size").fill("38");
+    await board.scrollIntoViewIfNeeded();
+    const box = await board.boundingBox();
+    const cy = box.y + y * box.height;
+    await page.mouse.move(box.x + box.width * .2, cy);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * .8, cy, { steps: 30 });
+    await page.mouse.up();
+  };
+  await mark("pen", .2);
+  await mark("pencil", .4);
+  await mark("marker", .6);
+  await mark("watercolor", .8);
+
+  const ink = await board.evaluate(canvas => {
+    const context = canvas.getContext("2d");
+    return [.2, .4, .6, .8].map(y => {
+      const alpha = Array.from(context.getImageData(450, y * 900 - 10, 150, 20).data).filter((_, index) => index % 4 === 3);
+      return { max: Math.max(...alpha), levels: new Set(alpha).size };
+    });
+  });
+  expect(ink[0]).toEqual({ max: 255, levels: 1 });
+  expect(ink[1].levels).toBeGreaterThan(12);
+  expect(ink[2].max).toBeGreaterThan(75);
+  expect(ink[2].max).toBeLessThan(100);
+  expect(ink[3].levels).toBeGreaterThan(12);
+  expect(ink[3].max).toBeLessThan(190);
+  const before = await board.evaluate(canvas => Array.from(canvas.getContext("2d").getImageData(600, 710, 1, 20).data));
+  await page.locator("#undo").click();
+  expect(await paperPixel(board, 600, 720)).toEqual([255, 255, 255, 255]);
+  await page.locator("#redo").click();
+  const after = await board.evaluate(canvas => Array.from(canvas.getContext("2d").getImageData(600, 710, 1, 20).data));
+  expect(after).toEqual(before);
+  await expect(page.locator("#recent-colors button")).toHaveCount(1);
+});
+
+test("drawing board keeps editable layers when reopening a saved project", async ({ page }) => {
+  await page.goto(artifact("drawing-board"));
+  const board = page.locator("#board");
+  const image = { name: "示例图.png", mimeType: "image/png", buffer: Buffer.from(await transparentImage(page), "base64") };
+  await page.locator("#image-file").setInputFiles(image);
+  await expect(page.locator("#status")).toContainText("已导入");
+  expect(await paperPixel(board, 500, 300)).toEqual([9, 102, 106, 255]);
+
+  await page.locator("#layer-add").click();
+  await page.locator("#layer-name").fill("标签");
+  await page.locator("#layer-name").press("Enter");
+  const top = page.locator("#layers li").first();
+  await expect(top).toContainText("标签");
+
+  const rectangle = page.locator('button[data-tool="rectangle"]');
+  await rectangle.click();
+  await page.locator("#fill").check();
+  await board.scrollIntoViewIfNeeded();
+  const box = await board.boundingBox();
+  await page.mouse.move(box.x + box.width * .35, box.y + box.height * .23);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * .58, box.y + box.height * .4, { steps: 6 });
+  await page.mouse.up();
+  const shapePixel = await paperPixel(board, 500, 300);
+  expect(shapePixel).not.toEqual([9, 102, 106, 255]);
+
+  await top.locator("[data-action=visibility]").click();
+  expect(await paperPixel(board, 500, 300)).toEqual([9, 102, 106, 255]);
+  await top.locator("[data-action=visibility]").click();
+  expect(await paperPixel(board, 500, 300)).toEqual(shapePixel);
+  await page.locator("#layer-lower").click();
+  expect(await paperPixel(board, 500, 300)).toEqual([9, 102, 106, 255]);
+  await page.locator("#layer-raise").click();
+  expect(await paperPixel(board, 500, 300)).toEqual(shapePixel);
+
+  const [projectFile] = await Promise.all([
+    page.waitForEvent("download", { timeout: 8000 }),
+    page.locator("#save-project").click(),
+  ]);
+  expect(projectFile.suggestedFilename()).toBe("绘画板.tarodraw");
+  const data = readFileSync(await projectFile.path());
+  const saved = JSON.parse(data);
+  expect(saved.layers[2]).toMatchObject({ name: "标签", actions: [{ tool: "rectangle", fill: true }] });
+  await page.locator("#layer-remove").click();
+  expect(await paperPixel(board, 500, 300)).toEqual([9, 102, 106, 255]);
+  await page.locator("#project-file").setInputFiles({ name: "saved.tarodraw", mimeType: "application/octet-stream", buffer: data });
+  await expect(page.locator("#status")).toContainText("已打开工程");
+  await expect(top).toContainText("标签");
+  expect(await paperPixel(board, 500, 300)).toEqual(shapePixel);
+  await page.locator("#project-file").setInputFiles({
+    name: "invalid.tarodraw", mimeType: "application/octet-stream", buffer: Buffer.from('{"format":"tarobird-drawing"}'),
+  });
+  await expect(page.locator("#status")).toContainText("无法打开");
+  expect(await paperPixel(board, 500, 300)).toEqual(shapePixel);
+
+  await page.locator('button[data-tool="text"]').click();
+  await page.locator("#text-value").fill("山水");
+  await board.click({ position: { x: 14, y: 14 } });
+  await page.locator("#transparent").check();
+  const [png] = await Promise.all([page.waitForEvent("download"), page.locator("#export").click()]);
+  const pngData = Uint8Array.from(readFileSync(await png.path()));
+  expect(inspectImage(pngData.buffer)).toMatchObject({ type: "image/png", width: 1200, height: 900 });
+  expect(await board.evaluate(async (canvas, bytes) => {
+    const decoded = await createImageBitmap(new Blob([Uint8Array.from(bytes)], { type: "image/png" }));
+    const probe = document.createElement("canvas");
+    probe.width = canvas.width;
+    probe.height = canvas.height;
+    const context = probe.getContext("2d");
+    context.drawImage(decoded, 0, 0);
+    decoded.close();
+    return context.getImageData(1199, 899, 1, 1).data[3];
+  }, Array.from(pngData))).toBe(0);
+});
+
+test("drawing board keeps a previous PNG draft as an editable background layer", async ({ page }) => {
+  await page.goto(artifact("drawing-board"));
+  await page.evaluate(() => {
+    const source = document.createElement("canvas");
+    source.width = 1200;
+    source.height = 900;
+    const context = source.getContext("2d");
+    context.fillStyle = "#085e65";
+    context.fillRect(0, 0, 1200, 900);
+    localStorage.setItem("tarobird.drawing-board.draft.v1", source.toDataURL());
+  });
+  await page.reload();
+  await expect(page.locator("#status")).toContainText("已恢复");
+  await expect(page.locator("#layers li")).toHaveCount(2);
+  await expect(page.locator("#layers li").last()).toContainText("原草稿");
+  await expect(page.locator("#clear")).toBeDisabled();
+  expect(await paperPixel(page.locator("#board"), 600, 450)).toEqual([8, 94, 101, 255]);
 });

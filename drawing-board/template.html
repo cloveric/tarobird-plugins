@@ -15,18 +15,19 @@
       --bg-page: #edf1f4;
       --bg-panel: #fafcfd;
       --bg-surface: #eef3f6;
-      --bg-stage: #dfe7ec;
+      --bg-stage: #dce4ea;
       --bg-control: #ffffff;
       --bg-control-hover: #e6f0f4;
       --bg-control-active: #d9e8ef;
 
       --ink: #172229;
-      --ink-secondary: #3f505b;
-      --ink-muted: #4f616d;
+      --ink-secondary: #3a4c57;
+      --ink-muted: #4b5e6a;
 
       --border: #c2cfd7;
+      --border-subtle: #d6e0e6;
       --border-strong: #778e9c;
-      --paper-border: #aebec9;
+      --paper-border: #aabbc6;
 
       --accent: #0f6f8a;
       --accent-hover: #0b5a70;
@@ -49,18 +50,19 @@
       --notice-border: #d6b67a;
 
       --swatch-ring: rgba(23, 34, 41, 0.28);
-      --swatch-check: #ffffff;
+      --checker-a: #ffffff;
+      --checker-b: #e2e9ee;
 
       --shadow-shell: 0 1px 2px rgba(23, 34, 41, 0.06), 0 8px 24px rgba(23, 34, 41, 0.06);
       --shadow-paper: 0 1px 3px rgba(23, 34, 41, 0.10), 0 6px 18px rgba(23, 34, 41, 0.08);
       --shadow-active: 0 1px 2px rgba(15, 111, 138, 0.18);
 
-      --canvas-max-h: clamp(180px, calc(100vh - 332px), 520px);
+      --canvas-max-h: clamp(190px, calc(100vh - 320px), 520px);
     }
 
     @supports (height: 100dvh) {
       :root {
-        --canvas-max-h: clamp(180px, calc(100dvh - 332px), 520px);
+        --canvas-max-h: clamp(190px, calc(100dvh - 320px), 520px);
       }
     }
 
@@ -75,18 +77,19 @@
         --bg-control-active: #1d282f;
 
         --ink: #eef4f7;
-        --ink-secondary: #c2d1d9;
-        --ink-muted: #9eb2bd;
+        --ink-secondary: #c4d3db;
+        --ink-muted: #a3b6c1;
 
         --border: #374752;
+        --border-subtle: #2b3942;
         --border-strong: #627887;
-        --paper-border: #485b68;
+        --paper-border: #4b5f6d;
 
         --accent: #63c5de;
         --accent-hover: #7fd3e8;
         --accent-active: #4db3ce;
         --accent-soft: #173640;
-        --accent-ink: #a2e4f4;
+        --accent-ink: #a6e6f5;
         --on-accent: #09181e;
 
         --focus: #8ce1f5;
@@ -102,8 +105,9 @@
         --notice-soft: #332814;
         --notice-border: #8c703e;
 
-        --swatch-ring: rgba(238, 244, 247, 0.56);
-        --swatch-check: #ffffff;
+        --swatch-ring: rgba(238, 244, 247, 0.42);
+        --checker-a: #d8e0e6;
+        --checker-b: #bcc7d0;
 
         --shadow-shell: 0 1px 2px rgba(0, 0, 0, 0.38), 0 10px 28px rgba(0, 0, 0, 0.32);
         --shadow-paper: 0 2px 6px rgba(0, 0, 0, 0.45), 0 10px 26px rgba(0, 0, 0, 0.36);
@@ -135,7 +139,7 @@
       margin: 0;
       min-width: 0;
       min-height: 100vh;
-      padding: 12px;
+      padding: 10px;
       background: var(--bg-page);
       color: var(--ink);
       font-family: var(--font-sans);
@@ -152,12 +156,12 @@
 
     .board-app {
       display: grid;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
-      max-width: 820px;
+      max-width: 1120px;
       min-width: 0;
       margin: 0 auto;
-      padding: 14px;
+      padding: 12px;
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -165,11 +169,16 @@
       container-type: inline-size;
     }
 
-    h1, p, dl, dd {
+    h1, h2, p, dl, dd, ol, ul {
       margin: 0;
     }
 
-    button, input {
+    ol, ul {
+      padding: 0;
+      list-style: none;
+    }
+
+    button, input, textarea {
       font: inherit;
     }
 
@@ -181,8 +190,16 @@
     /* Header */
     .board-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
       gap: 8px;
       min-width: 0;
     }
@@ -190,9 +207,32 @@
     .board-title {
       font-size: 1.0625rem;
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.2;
       letter-spacing: -0.015em;
       white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .file-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .export-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
     }
 
     /* Buttons */
@@ -203,14 +243,14 @@
       justify-content: center;
       gap: 5px;
       min-width: 0;
-      min-height: 36px;
-      padding: 6px 11px;
+      min-height: 34px;
+      padding: 5px 10px;
       border: 1px solid var(--border-strong);
       border-radius: 9px;
       background: var(--bg-control);
       color: var(--ink);
-      font-size: 0.8125rem;
-      font-weight: 550;
+      font-size: 0.78rem;
+      font-weight: 560;
       line-height: 1;
       white-space: nowrap;
       cursor: pointer;
@@ -221,8 +261,8 @@
     }
 
     .btn .icon {
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
       flex-shrink: 0;
     }
 
@@ -236,7 +276,7 @@
     }
 
     .btn:disabled {
-      opacity: 0.46;
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
@@ -245,7 +285,7 @@
       background: var(--accent);
       color: var(--on-accent);
       font-weight: 650;
-      padding: 6px 13px;
+      padding: 5px 12px;
     }
 
     .btn-primary:hover:not(:disabled) {
@@ -258,72 +298,12 @@
       border-color: var(--accent-active);
     }
 
-    /* Toolbar */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .tool-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .mode-group {
-      padding: 3px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      gap: 4px;
-    }
-
-    .btn-tool {
-      position: relative;
-      min-height: 32px;
-      padding: 5px 12px;
-      border-color: transparent;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--ink-secondary);
-    }
-
-    .btn-tool:hover:not(:disabled):not([aria-pressed="true"]) {
-      background: var(--bg-control-hover);
-      border-color: var(--border);
-      color: var(--ink);
-    }
-
-    /* Active tool: expressed with border weight, fill, bold label, and geometric indicator bar (not color alone) */
-    .btn-tool[aria-pressed="true"] {
-      background: var(--accent-soft);
-      border: 2px solid var(--accent);
-      color: var(--accent-ink);
-      font-weight: 700;
-      padding: 4px 11px;
-      box-shadow: var(--shadow-active);
-    }
-
-    .btn-tool[aria-pressed="true"]::after {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-      flex-shrink: 0;
-    }
-
-    .btn-action {
+    .btn-subtle {
       border-color: var(--border);
       color: var(--ink-secondary);
     }
 
-    .btn-action:hover:not(:disabled) {
+    .btn-subtle:hover:not(:disabled) {
       color: var(--ink);
     }
 
@@ -333,12 +313,375 @@
       color: var(--danger);
     }
 
-    /* Canvas stage: drafting mat surrounding a crisp white 4:3 paper */
+    .btn-icon {
+      padding: 5px 7px;
+      min-width: 32px;
+    }
+
+    /* Checkbox pills (#transparent, #fill) */
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 4px 10px 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .check-pill:hover {
+      border-color: var(--accent);
+      background: var(--bg-control-hover);
+      color: var(--ink);
+    }
+
+    .check-pill:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    .check-pill:has(input:focus-visible) {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .check-pill input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-pill input[type="checkbox"]:focus-visible {
+      outline: none;
+    }
+
+    /* Studio Toolbar: 4 Brushes + Eraser/Text + Shapes + History */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .tool-rail {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: stretch;
+      gap: 3px;
+      min-width: 0;
+      padding: 3px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+
+    .history-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    /* Tool buttons */
+    .btn-tool {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 44px;
+      padding: 5px 8px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 0.74rem;
+      font-weight: 560;
+      line-height: 1;
+    }
+
+    .btn-tool:hover:not(:disabled):not([aria-pressed="true"]) {
+      background: var(--bg-control-hover);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    .btn-tool[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      padding: 4px 7px;
+      color: var(--accent-ink);
+      font-weight: 700;
+      box-shadow: var(--shadow-active);
+    }
+
+    /* Non-color active indicator bar on top edge */
+    .btn-tool[aria-pressed="true"]::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 50%;
+      width: 14px;
+      height: 2px;
+      border-radius: 999px;
+      background: currentColor;
+      transform: translateX(-50%);
+    }
+
+    .btn-brush {
+      min-width: 60px;
+      padding: 7px 8px 5px;
+      gap: 4px;
+    }
+
+    .btn-brush[aria-pressed="true"] {
+      padding: 6px 7px 4px;
+    }
+
+    .brush-head {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .brush-head .icon {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* Pure-CSS material texture previews for the 4 brushes (CSP-safe, no data URLs) */
+    .brush-sample {
+      display: block;
+      position: relative;
+      width: 38px;
+      height: 7px;
+      flex-shrink: 0;
+    }
+
+    /* 1. Pen: crisp, dense, razor-smooth ink stroke */
+    .brush-sample--pen::after {
+      content: "";
+      position: absolute;
+      left: 2px;
+      right: 2px;
+      top: 50%;
+      height: 2.5px;
+      border-radius: 999px;
+      background: currentColor;
+      transform: translateY(-50%);
+    }
+
+    /* 2. Pencil: dry graphite grain with paper tooth texture */
+    .brush-sample--pencil::after {
+      content: "";
+      position: absolute;
+      left: 1px;
+      right: 1px;
+      top: 50%;
+      height: 3.5px;
+      border-radius: 2px;
+      transform: translateY(-50%);
+      opacity: 0.85;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          currentColor 0 1.5px,
+          transparent 1.5px 2.7px
+        ),
+        repeating-linear-gradient(
+          135deg,
+          currentColor 0 1px,
+          transparent 1px 2.4px
+        ),
+        linear-gradient(
+          90deg,
+          transparent 0%,
+          currentColor 16%,
+          currentColor 84%,
+          transparent 100%
+        );
+      background-size: 100% 100%;
+    }
+
+    /* 3. Marker: bold angled chisel-tip band with translucent double-pass overlap */
+    .brush-sample--marker::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      top: 0.5px;
+      bottom: 0.5px;
+      border-radius: 1.5px;
+      transform: skewX(-24deg);
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, currentColor 52%, transparent) 0%,
+        color-mix(in srgb, currentColor 64%, transparent) 58%,
+        color-mix(in srgb, currentColor 90%, transparent) 58%,
+        color-mix(in srgb, currentColor 82%, transparent) 100%
+      );
+    }
+
+    /* 4. Watercolor: feathered organic wet wash with pigment-edge bloom */
+    .brush-sample--watercolor::before,
+    .brush-sample--watercolor::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+    }
+
+    .brush-sample--watercolor::before {
+      background:
+        radial-gradient(ellipse 38% 90% at 24% 55%, color-mix(in srgb, currentColor 42%, transparent), transparent 85%),
+        radial-gradient(ellipse 46% 95% at 54% 48%, color-mix(in srgb, currentColor 30%, transparent), transparent 85%),
+        radial-gradient(ellipse 40% 85% at 78% 52%, color-mix(in srgb, currentColor 46%, transparent), transparent 82%);
+    }
+
+    .brush-sample--watercolor::after {
+      inset: 1px 2px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        color-mix(in srgb, currentColor 22%, transparent) 15%,
+        color-mix(in srgb, currentColor 36%, transparent) 50%,
+        color-mix(in srgb, currentColor 26%, transparent) 85%,
+        transparent 100%
+      );
+      border-top: 1px solid color-mix(in srgb, currentColor 44%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+    }
+
+    .btn-compact-tool {
+      min-width: 48px;
+      padding: 7px 6px 5px;
+      gap: 4px;
+    }
+
+    .btn-compact-tool[aria-pressed="true"] {
+      padding: 6px 5px 4px;
+    }
+
+    .btn-compact-tool .icon {
+      width: 15px;
+      height: 15px;
+    }
+
+    .btn-history {
+      min-height: 44px;
+      padding: 5px 9px;
+      border-color: var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .btn-history:hover:not(:disabled) {
+      color: var(--ink);
+    }
+
+    /* Contextual tool options strip (#fill-options, #text-options) */
+    .context-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      min-width: 0;
+      padding: 7px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .context-options:not(:has(> :not([hidden]))) {
+      display: none;
+    }
+
+    .context-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .context-hint {
+      color: var(--ink-muted);
+      font-size: 0.75rem;
+    }
+
+    .text-options {
+      flex: 1 1 280px;
+      align-items: flex-start;
+    }
+
+    .text-options-label {
+      padding-top: 6px;
+      color: var(--ink-secondary);
+      font-size: 0.78rem;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    #text-value {
+      flex: 1 1 200px;
+      width: 100%;
+      min-width: 0;
+      min-height: 36px;
+      max-height: 84px;
+      padding: 6px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg-control);
+      color: var(--ink);
+      font-size: 0.8125rem;
+      line-height: 1.35;
+      resize: vertical;
+    }
+
+    #text-value::placeholder {
+      color: var(--ink-muted);
+    }
+
+    /* Main Workspace: Canvas + Side Layers Dock on Desktop */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      min-width: 0;
+      align-items: stretch;
+    }
+
+    /* Canvas stage: drafting mat surrounding a 4:3 paper */
     .board-stage {
       display: grid;
       place-items: center;
       min-width: 0;
-      padding: 10px;
+      padding: 9px;
       background: var(--bg-stage);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -349,7 +692,8 @@
       width: min(100%, calc(var(--canvas-max-h) * 4 / 3));
       max-width: 100%;
       min-width: 0;
-      background: #ffffff;
+      padding: 0;
+      background-color: #ffffff;
       border: 1px solid var(--paper-border);
       border-radius: 4px;
       box-shadow: var(--shadow-paper);
@@ -357,12 +701,25 @@
       transition: border-color 120ms ease, box-shadow 120ms ease;
     }
 
+    /* Pure-CSS transparency checkerboard when exporting with transparent background */
+    .board-app:has(#transparent:checked) .board-frame,
+    .board-frame[data-transparent="true"] {
+      background-color: var(--checker-a);
+      background-image:
+        linear-gradient(45deg, var(--checker-b) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-b) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-b) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-b) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
     .board-frame:has(#board:focus-visible) {
       border-color: var(--focus);
       box-shadow: 0 0 0 3px var(--focus-halo), var(--shadow-paper);
     }
 
-    /* Canvas has strictly NO border or padding so pointer coordinate mapping stays exact */
+    /* Canvas strictly has NO border or padding so pointer & cursor coordinates stay exact */
     #board {
       display: block;
       width: 100%;
@@ -371,13 +728,17 @@
       border: 0;
       padding: 0;
       margin: 0;
-      background: #ffffff;
+      background: transparent;
       border-radius: 3px;
       touch-action: none;
       cursor: crosshair;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
+    }
+
+    .board-app:has([data-tool="text"][aria-pressed="true"]) #board {
+      cursor: text;
     }
 
     #board:focus-visible {
@@ -420,39 +781,277 @@
       background: #0f172a;
     }
 
-    /* Ink & brush tray */
+    .board-app:has([data-tool="line"][aria-pressed="true"]) #board-cursor,
+    .board-app:has([data-tool="arrow"][aria-pressed="true"]) #board-cursor,
+    .board-app:has([data-tool="rectangle"][aria-pressed="true"]) #board-cursor,
+    .board-app:has([data-tool="ellipse"][aria-pressed="true"]) #board-cursor {
+      border-radius: 2px;
+      width: 14px;
+      height: 14px;
+    }
+
+    .board-app:has([data-tool="text"][aria-pressed="true"]) #board-cursor {
+      width: 4px;
+      height: 20px;
+      border-radius: 2px;
+      background: #0f6f8a;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 0 1.5px #0f172a;
+    }
+
+    .board-app:has([data-tool="text"][aria-pressed="true"]) #board-cursor::after {
+      display: none;
+    }
+
+    /* Layers Panel */
+    .layers-panel {
+      display: grid;
+      grid-template-rows: auto auto auto minmax(0, 1fr);
+      gap: 7px;
+      min-width: 0;
+      padding: 9px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      align-content: start;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .panel-title {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .panel-meta {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .layer-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .layer-toolbar .btn {
+      min-height: 30px;
+      font-size: 0.75rem;
+      padding: 4px 7px;
+    }
+
+    .layer-rename {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .layer-rename-label {
+      color: var(--ink-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    #layer-name {
+      width: 100%;
+      min-width: 0;
+      min-height: 30px;
+      padding: 4px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg-control);
+      color: var(--ink);
+      font-size: 0.78rem;
+      line-height: 1.2;
+    }
+
+    #layer-name::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .layer-list {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+      align-content: start;
+    }
+
+    .layer-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: stretch;
+      gap: 4px;
+      min-width: 0;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg-control);
+      transition: border-color 120ms ease, background-color 120ms ease, opacity 120ms ease;
+    }
+
+    .layer-item:has([data-action="select"][aria-pressed="true"]) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .layer-item:has([data-action="visibility"][aria-pressed="false"]) {
+      border-style: dashed;
+      background: var(--bg-surface);
+    }
+
+    .layer-item:has([data-action="visibility"][aria-pressed="false"]) .layer-label {
+      color: var(--ink-muted);
+      text-decoration: line-through;
+    }
+
+    .layer-select,
+    .layer-vis {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      min-width: 0;
+      min-height: 30px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 0.78rem;
+      line-height: 1.2;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .layer-select {
+      gap: 6px;
+      padding: 4px 7px;
+      text-align: left;
+      font-weight: 560;
+    }
+
+    .layer-select:hover {
+      background: var(--bg-control-hover);
+    }
+
+    .layer-select[aria-pressed="true"] {
+      color: var(--accent-ink);
+      font-weight: 700;
+    }
+
+    .layer-select[aria-pressed="true"]:hover {
+      background: transparent;
+    }
+
+    .layer-indicator {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: transparent;
+      flex-shrink: 0;
+    }
+
+    .layer-select[aria-pressed="true"] .layer-indicator {
+      border-color: currentColor;
+      background: currentColor;
+    }
+
+    .layer-label {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .layer-vis {
+      gap: 4px;
+      padding: 4px 7px;
+      color: var(--ink-secondary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .layer-vis:hover {
+      background: var(--bg-control-hover);
+      color: var(--ink);
+    }
+
+    .layer-vis .icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .layer-vis .icon-eye-slash {
+      display: none;
+    }
+
+    .layer-vis[aria-pressed="false"] {
+      color: var(--ink-secondary);
+    }
+
+    .layer-vis[aria-pressed="false"] .icon-eye-open {
+      display: none;
+    }
+
+    .layer-vis[aria-pressed="false"] .icon-eye-slash {
+      display: block;
+    }
+
+    /* Palette & Brush Controls Tray */
     .controls-tray {
       display: grid;
       grid-template-columns: minmax(0, auto) minmax(180px, 1fr);
-      align-items: center;
-      gap: 10px 16px;
+      align-items: start;
+      gap: 8px 16px;
       min-width: 0;
-      padding: 9px 12px;
+      padding: 8px 11px;
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: 12px;
     }
 
-    .control-block {
+    .palette-section {
       display: grid;
-      gap: 6px;
+      gap: 8px;
       min-width: 0;
     }
 
-    .color-block {
-      grid-template-columns: auto minmax(0, 1fr);
+    .palette-head {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 6px 10px;
+      min-width: 0;
     }
 
     .control-label {
       color: var(--ink-secondary);
-      font-size: 0.8125rem;
-      font-weight: 650;
+      font-size: 0.78rem;
+      font-weight: 680;
       white-space: nowrap;
     }
 
-    .color-row {
+    .palette-tools {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -460,58 +1059,97 @@
       min-width: 0;
     }
 
+    /* 32-color curated swatch matrix: 8 columns x 4 rows */
     .swatches {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
+      display: grid;
+      grid-template-columns: repeat(8, 26px);
+      gap: 4px;
       min-width: 0;
+    }
+
+    /* Subtle tonal separation between Row 1 (Core Inks) and Rows 2-4 (Light -> Deep) */
+    .swatches .swatch:nth-child(n + 9):nth-child(-n + 16) {
+      margin-top: 3px;
     }
 
     .swatch {
       appearance: none;
+      position: relative;
       display: inline-grid;
       place-items: center;
       width: 26px;
       height: 26px;
+      min-width: 24px;
+      min-height: 24px;
       padding: 0;
       border: 1.5px solid var(--swatch-ring);
-      border-radius: 50%;
-      background: var(--swatch, #1e293b);
-      color: var(--swatch-check);
+      border-radius: 7px;
+      background: var(--swatch, #182026);
       cursor: pointer;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
       transition: transform 100ms ease, box-shadow 120ms ease, border-color 120ms ease;
     }
 
-    .swatch[data-color="#1e293b"] { --swatch: #1e293b; }
+    /* Row 1: Core studio inks (1st default #182026, 2nd dark #0f6f8a for automation) */
+    .swatch[data-color="#182026"] { --swatch: #182026; }
     .swatch[data-color="#0f6f8a"] { --swatch: #0f6f8a; }
     .swatch[data-color="#c23630"] { --swatch: #c23630; }
-    .swatch[data-color="#a85f08"] { --swatch: #a85f08; }
+    .swatch[data-color="#b55d14"] { --swatch: #b55d14; }
+    .swatch[data-color="#9e7509"] { --swatch: #9e7509; }
     .swatch[data-color="#1c754d"] { --swatch: #1c754d; }
-    .swatch[data-color="#5746b3"] { --swatch: #5746b3; }
+    .swatch[data-color="#2952a3"] { --swatch: #2952a3; }
+    .swatch[data-color="#5e42a6"] { --swatch: #5e42a6; }
+
+    /* Row 2: Light / pastel tones */
+    .swatch[data-color="#ffffff"] { --swatch: #ffffff; }
+    .swatch[data-color="#bce6ed"] { --swatch: #bce6ed; }
+    .swatch[data-color="#f9c6c8"] { --swatch: #f9c6c8; }
+    .swatch[data-color="#fcd8b6"] { --swatch: #fcd8b6; }
+    .swatch[data-color="#fae8a5"] { --swatch: #fae8a5; }
+    .swatch[data-color="#bfe8cf"] { --swatch: #bfe8cf; }
+    .swatch[data-color="#c4d9fa"] { --swatch: #c4d9fa; }
+    .swatch[data-color="#decbf7"] { --swatch: #decbf7; }
+
+    /* Row 3: Mid / vibrant tones */
+    .swatch[data-color="#aebbc6"] { --swatch: #aebbc6; }
+    .swatch[data-color="#1fa0b8"] { --swatch: #1fa0b8; }
+    .swatch[data-color="#e6555a"] { --swatch: #e6555a; }
+    .swatch[data-color="#eb8328"] { --swatch: #eb8328; }
+    .swatch[data-color="#e3ad1b"] { --swatch: #e3ad1b; }
+    .swatch[data-color="#30a66c"] { --swatch: #30a66c; }
+    .swatch[data-color="#3c78e0"] { --swatch: #3c78e0; }
+    .swatch[data-color="#8d5ee8"] { --swatch: #8d5ee8; }
+
+    /* Row 4: Deep / dark tones */
+    .swatch[data-color="#566673"] { --swatch: #566673; }
+    .swatch[data-color="#0b485c"] { --swatch: #0b485c; }
+    .swatch[data-color="#7d1d24"] { --swatch: #7d1d24; }
+    .swatch[data-color="#7a3610"] { --swatch: #7a3610; }
+    .swatch[data-color="#5e4708"] { --swatch: #5e4708; }
+    .swatch[data-color="#134d34"] { --swatch: #134d34; }
+    .swatch[data-color="#1b3470"] { --swatch: #1b3470; }
+    .swatch[data-color="#432475"] { --swatch: #432475; }
 
     .swatch:hover {
-      transform: scale(1.07);
+      transform: scale(1.08);
+      z-index: 1;
     }
 
-    .swatch-check {
-      width: 13px;
-      height: 13px;
-      opacity: 0;
-      transform: scale(0.7);
-      transition: opacity 110ms ease, transform 110ms ease;
-    }
-
+    /* Dual-contrast active indicator works on EVERY swatch (including dynamic #recent-colors) */
     .swatch[aria-pressed="true"] {
       border-color: var(--bg-surface);
       box-shadow: 0 0 0 2px var(--accent);
+      z-index: 1;
     }
 
-    .swatch[aria-pressed="true"] .swatch-check {
-      opacity: 1;
-      transform: scale(1);
+    .swatch[aria-pressed="true"]::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 0 1.5px rgba(15, 23, 42, 0.78);
     }
 
     .custom-color {
@@ -524,7 +1162,7 @@
       border-radius: 999px;
       background: var(--bg-control);
       color: var(--ink-secondary);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -550,7 +1188,7 @@
       color: var(--accent-ink);
     }
 
-    /* While erasing, soften the competing ink highlight while keeping full label contrast */
+    /* While erasing, soften active color highlight without losing clarity */
     .board-app:has(#eraser[aria-pressed="true"]) .swatch[aria-pressed="true"] {
       box-shadow: 0 0 0 1.5px var(--border-strong);
     }
@@ -566,17 +1204,11 @@
       color: var(--ink-secondary);
     }
 
-    .board-app:has(#eraser[aria-pressed="true"]) .custom-color[data-active="true"]:hover {
-      border-color: var(--accent);
-      background: var(--bg-control-hover);
-      color: var(--ink);
-    }
-
     #color {
       appearance: none;
       -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
+      width: 19px;
+      height: 19px;
       padding: 0;
       margin: 0;
       border: 1.5px solid var(--swatch-ring);
@@ -605,16 +1237,62 @@
       border-radius: 50%;
     }
 
-    /* Brush size control */
-    .size-block {
-      grid-template-columns: auto minmax(0, 1fr) auto;
+    /* Recent colors row (auto-hides until JS populates button.swatch items) */
+    .recent-block {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      padding-left: 14px;
-      border-left: 1px solid var(--border);
+      gap: 6px;
+      min-width: 0;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
     }
 
-    .size-slider-wrap {
+    .recent-block:has(#recent-colors:empty) {
+      display: none;
+    }
+
+    .recent-label {
+      color: var(--ink-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    #recent-colors {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    #recent-colors .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+    }
+
+    /* Brush sliders: Size & Opacity */
+    .sliders-section {
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+      padding-left: 14px;
+      border-left: 1px solid var(--border);
+      align-content: center;
+      align-self: stretch;
+    }
+
+    .slider-block {
+      display: grid;
+      grid-template-columns: 4.5em minmax(0, 1fr) 3.4em;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .slider-wrap {
       display: flex;
       align-items: center;
       gap: 7px;
@@ -637,7 +1315,23 @@
       height: 11px;
     }
 
-    #size {
+    .opacity-chip {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .opacity-chip-low {
+      background: color-mix(in srgb, var(--ink) 18%, transparent);
+    }
+
+    .opacity-chip-high {
+      background: var(--ink-secondary);
+    }
+
+    .range-input {
       width: 100%;
       min-width: 0;
       min-height: 28px;
@@ -646,10 +1340,9 @@
       cursor: pointer;
     }
 
-    .size-value {
-      min-width: 3.2em;
+    .slider-value {
       text-align: right;
-      font-size: 0.8125rem;
+      font-size: 0.78rem;
       font-weight: 650;
       font-variant-numeric: tabular-nums;
       color: var(--ink);
@@ -759,10 +1452,10 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      min-height: 34px;
-      padding: 6px 10px;
+      min-height: 32px;
+      padding: 5px 10px;
       color: var(--ink-secondary);
-      font-size: 0.8125rem;
+      font-size: 0.78rem;
       font-weight: 600;
       list-style: none;
       cursor: pointer;
@@ -779,8 +1472,8 @@
     }
 
     .help-toggle .icon {
-      width: 15px;
-      height: 15px;
+      width: 14px;
+      height: 14px;
       flex-shrink: 0;
     }
 
@@ -802,7 +1495,7 @@
       padding: 0 10px 10px;
       border-top: 1px solid var(--border);
       color: var(--ink-secondary);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
     }
 
     .help-lead {
@@ -847,45 +1540,58 @@
       background: var(--bg-control);
       color: var(--ink);
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 600;
       line-height: 1.3;
     }
 
-    /* Responsive layout via container width (280px side panels to desktop) */
-    @container (max-width: 560px) {
+    /* Desktop wide workspace: Canvas left + Layers dock right beside canvas, Palette full-width below */
+    @container (min-width: 720px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) 224px;
+        grid-template-areas:
+          "stage layers"
+          "controls controls";
+        gap: 9px 10px;
+      }
+
+      .board-stage {
+        grid-area: stage;
+      }
+
+      .layers-panel {
+        grid-area: layers;
+      }
+
+      .controls-tray {
+        grid-area: controls;
+        grid-template-columns: minmax(0, auto) minmax(240px, 1fr);
+      }
+
+      .swatches {
+        grid-template-columns: repeat(8, 26px);
+        gap: 4px;
+      }
+
+      .swatch {
+        width: 26px;
+        height: 26px;
+      }
+    }
+
+    /* Medium containers: stack controls cleanly */
+    @container (max-width: 640px) {
       .controls-tray {
         grid-template-columns: minmax(0, 1fr);
-        gap: 9px;
+        gap: 10px;
       }
 
-      .color-block {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 6px;
-      }
-
-      .size-block {
-        grid-template-columns: minmax(0, 1fr) auto;
+      .sliders-section {
         padding-left: 0;
-        padding-top: 8px;
+        padding-top: 9px;
         border-left: 0;
         border-top: 1px solid var(--border);
-        gap: 4px 8px;
-      }
-
-      .size-block > .control-label {
-        grid-row: 1;
-        grid-column: 1;
-      }
-
-      .size-value {
-        grid-row: 1;
-        grid-column: 2;
-      }
-
-      .size-slider-wrap {
-        grid-row: 2;
-        grid-column: 1 / -1;
+        gap: 8px;
       }
 
       .shortcut-list {
@@ -893,48 +1599,203 @@
       }
     }
 
-    @container (max-width: 440px) {
-      .toolbar {
+    /* Compact / side-panel layout (280px–460px) */
+    @container (max-width: 480px) {
+      .board-header {
         display: grid;
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) auto;
         gap: 6px;
       }
 
-      .mode-group {
+      .header-actions {
+        display: contents;
+      }
+
+      .export-group {
+        grid-row: 1;
+        grid-column: 2;
+        justify-content: flex-end;
+        gap: 4px;
+      }
+
+      .file-actions {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 4px;
+      }
+
+      .file-actions .btn {
+        min-height: 30px;
+        padding: 4px;
+        font-size: 0.73rem;
+        gap: 3px;
+      }
+
+      .toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 5px;
+      }
+
+      .tool-rail {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+      }
+
+      .brush-group {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .shape-group {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .aux-group {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .action-group {
+      .aux-group .btn-compact-tool {
+        flex-direction: row;
+        min-height: 32px;
+        padding: 4px 6px;
+        gap: 5px;
+      }
+
+      .aux-group .btn-compact-tool[aria-pressed="true"] {
+        padding: 3px 5px;
+      }
+
+      .history-group {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
 
-      .btn-action {
-        padding: 6px 6px;
+      .btn-brush {
+        min-width: 0;
+        min-height: 40px;
+        padding: 6px 3px 4px;
+      }
+
+      .btn-brush[aria-pressed="true"] {
+        padding: 5px 2px 3px;
+      }
+
+      .brush-head {
+        gap: 2px;
+      }
+
+      .brush-head .icon {
+        width: 12px;
+        height: 12px;
+      }
+
+      .brush-sample {
+        width: 34px;
+      }
+
+      .btn-compact-tool {
+        min-width: 0;
+        min-height: 38px;
+        padding: 6px 3px 4px;
+        gap: 3px;
+      }
+
+      .btn-compact-tool[aria-pressed="true"] {
+        padding: 5px 2px 3px;
+      }
+
+      .btn-history {
+        min-height: 32px;
+        padding: 4px;
       }
 
       .board-stage {
-        padding: 7px;
+        padding: 6px;
+      }
+
+      .swatches {
+        grid-template-columns: repeat(8, minmax(24px, 1fr));
+        gap: 4px;
+      }
+
+      .swatch {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
+      }
+
+      .slider-block {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 8px;
+      }
+
+      .slider-block > .control-label {
+        grid-row: 1;
+        grid-column: 1;
+      }
+
+      .slider-block > .slider-value {
+        grid-row: 1;
+        grid-column: 2;
+      }
+
+      .slider-block > .slider-wrap {
+        grid-row: 2;
+        grid-column: 1 / -1;
+      }
+
+      .text-options {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+      }
+
+      .text-options-label {
+        padding-top: 0;
       }
     }
 
     @container (max-width: 300px) {
-      .controls-tray {
+      .controls-tray,
+      .layers-panel {
         padding: 8px;
       }
 
-      .swatches {
+      .check-pill {
+        padding: 4px 6px;
         gap: 4px;
+        font-size: 0.72rem;
       }
 
-      .color-row {
-        gap: 5px;
+      .btn-primary {
+        padding: 5px 8px;
+        font-size: 0.74rem;
       }
 
-      .swatch {
-        width: 24px;
-        height: 24px;
+      .btn-tool {
+        font-size: 0.7rem;
+      }
+
+      .brush-head .icon {
+        display: none;
+      }
+
+      .brush-sample {
+        width: 32px;
+      }
+
+      .file-actions .btn .icon {
+        display: none;
+      }
+
+      .swatches {
+        gap: 3px;
       }
 
       .custom-color {
@@ -955,29 +1816,47 @@
       }
 
       .board-app {
-        gap: 8px;
+        gap: 7px;
         padding: 8px;
         border-radius: 12px;
       }
     }
 
+    /* Touch comfort */
     @media (pointer: coarse) {
       .btn,
+      .check-pill,
       .help-toggle {
-        min-height: 44px;
+        min-height: 42px;
       }
 
       .btn-tool {
-        min-height: 40px;
+        min-height: 46px;
+      }
+
+      .layer-toolbar .btn {
+        min-height: 38px;
+      }
+
+      .layer-select,
+      .layer-vis,
+      #layer-name {
+        min-height: 38px;
       }
 
       .swatches {
+        grid-template-columns: repeat(8, minmax(28px, 1fr));
         gap: 5px;
       }
 
       .swatch {
-        width: 32px;
-        height: 32px;
+        min-width: 28px;
+        min-height: 28px;
+      }
+
+      #recent-colors .swatch {
+        width: 30px;
+        height: 30px;
       }
 
       .custom-color {
@@ -990,8 +1869,19 @@
         height: 24px;
       }
 
-      #size {
+      .range-input {
         min-height: 36px;
+      }
+    }
+
+    @media (pointer: coarse) and (max-width: 300px) {
+      .swatches {
+        grid-template-columns: repeat(6, minmax(30px, 1fr));
+        gap: 5px;
+      }
+
+      .swatches .swatch:nth-child(n + 9):nth-child(-n + 16) {
+        margin-top: 0;
       }
     }
 
@@ -1019,7 +1909,8 @@
         background: Highlight;
       }
 
-      .btn-tool[aria-pressed="true"] {
+      .btn-tool[aria-pressed="true"],
+      .layer-item:has([data-action="select"][aria-pressed="true"]) {
         border: 2px solid Highlight;
         color: Highlight;
       }
@@ -1034,52 +1925,173 @@
 <body>
   <main class="board-app" aria-labelledby="board-title">
     <header class="board-header">
-      <h1 id="board-title" class="board-title">绘画板</h1>
-      <button id="export" class="btn btn-primary" type="button" disabled>
-        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <path d="M8 2.25v7.5"/>
-          <path d="m4.75 6.75 3.25 3.25 3.25-3.25"/>
-          <path d="M2.5 11.75v1a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1"/>
-        </svg>
-        <span>导出 PNG</span>
-      </button>
-    </header>
-
-    <div class="toolbar" role="group" aria-label="绘图工具">
-      <div class="tool-group mode-group" role="group" aria-label="绘制模式">
-        <button id="pen" class="btn btn-tool" type="button" aria-pressed="true">
-          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M11.6 2.4a1.65 1.65 0 0 1 2.33 2.33L5.6 13.06 2.25 13.75l.69-3.35 8.66-8Z"/>
-            <path d="m9.8 4.2 2 2"/>
-          </svg>
-          <span>画笔</span>
-        </button>
-        <button id="eraser" class="btn btn-tool" type="button" aria-pressed="false">
-          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M6.4 13.25h6.85"/>
-            <path d="m2.7 9.65 5.95-5.95a1.5 1.5 0 0 1 2.12 0l2.53 2.53a1.5 1.5 0 0 1 0 2.12l-4.9 4.9H5.4L2.7 10.55a.64.64 0 0 1 0-.9Z"/>
-            <path d="m6.4 5.95 4.4 4.4"/>
-          </svg>
-          <span>橡皮</span>
-        </button>
+      <div class="brand">
+        <h1 id="board-title" class="board-title">绘画板</h1>
       </div>
 
-      <div class="tool-group action-group" role="group" aria-label="画布操作">
-        <button id="undo" class="btn btn-action" type="button" disabled title="撤销（Ctrl/Cmd+Z）">
+      <div class="header-actions">
+        <div class="file-actions" role="group" aria-label="图片与工程文件">
+          <button id="import-image" class="btn btn-subtle" type="button" title="导入图片到当前图层">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <rect x="2" y="2.75" width="12" height="10.5" rx="1.75"/>
+              <circle cx="5.75" cy="6.25" r="1.15"/>
+              <path d="m3 11.25 3.1-3.1a.75.75 0 0 1 1.06 0l1.94 1.94 1.4-1.4a.75.75 0 0 1 1.06 0L13 10.15"/>
+            </svg>
+            <span>导入图片</span>
+          </button>
+          <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-label="选择要导入的静态图片" hidden>
+
+          <button id="open-project" class="btn btn-subtle" type="button" title="打开 .tarodraw 或 .json 工程">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M2.25 4.25A1.25 1.25 0 0 1 3.5 3h2.8l1.3 1.5h4.9a1.25 1.25 0 0 1 1.25 1.25v6a1.25 1.25 0 0 1-1.25 1.25h-9a1.25 1.25 0 0 1-1.25-1.25v-7.5Z"/>
+            </svg>
+            <span>打开工程</span>
+          </button>
+          <input id="project-file" type="file" accept=".tarodraw,.json" aria-label="选择要打开的绘画工程文件" hidden>
+
+          <button id="save-project" class="btn btn-subtle" type="button" title="保存含图层的工程文件">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M3 2.5h8.25L13.5 4.75V12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"/>
+              <path d="M5.25 2.5v3.25h4.75V2.5"/>
+              <path d="M4.75 13.5v-4h6.5v4"/>
+            </svg>
+            <span>保存工程</span>
+          </button>
+        </div>
+
+        <div class="export-group">
+          <label class="check-pill" for="transparent" title="导出 PNG 时保留透明背景">
+            <input id="transparent" type="checkbox">
+            <span>透明底</span>
+          </label>
+          <button id="export" class="btn btn-primary" type="button" disabled>
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M8 2.25v7.5"/>
+              <path d="m4.75 6.75 3.25 3.25 3.25-3.25"/>
+              <path d="M2.5 11.75v1a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1"/>
+            </svg>
+            <span>导出 PNG</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar" role="group" aria-label="绘图工具与历史操作">
+      <div class="tool-rail">
+        <div class="tool-group brush-group" role="group" aria-label="四种画笔">
+          <button id="pen" class="btn btn-tool btn-brush" type="button" data-tool="pen" aria-pressed="true" title="钢笔：流畅均匀线条">
+            <span class="brush-head">
+              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M11.6 2.4a1.65 1.65 0 0 1 2.33 2.33L5.6 13.06 2.25 13.75l.69-3.35 8.66-8Z"/>
+                <path d="m9.8 4.2 2 2"/>
+              </svg>
+              <span>钢笔</span>
+            </span>
+            <span class="brush-sample brush-sample--pen" aria-hidden="true"></span>
+          </button>
+
+          <button class="btn btn-tool btn-brush" type="button" data-tool="pencil" aria-pressed="false" title="铅笔：颗粒素描质感">
+            <span class="brush-head">
+              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M10.75 2.5 13.5 5.25 6 12.75l-3.5.75.75-3.5 7.5-7.5Z"/>
+                <path d="m3.5 10.25 2.25 2.25"/>
+              </svg>
+              <span>铅笔</span>
+            </span>
+            <span class="brush-sample brush-sample--pencil" aria-hidden="true"></span>
+          </button>
+
+          <button class="btn btn-tool btn-brush" type="button" data-tool="marker" aria-pressed="false" title="马克笔：平头厚涂叠色">
+            <span class="brush-head">
+              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m10.5 2.25 3.25 3.25-6.5 6.5-3.75.5.5-3.75 6.5-6.5Z"/>
+                <path d="M2.25 13.75h4.5"/>
+              </svg>
+              <span>马克笔</span>
+            </span>
+            <span class="brush-sample brush-sample--marker" aria-hidden="true"></span>
+          </button>
+
+          <button class="btn btn-tool btn-brush" type="button" data-tool="watercolor" aria-pressed="false" title="水彩：柔和晕染边缘">
+            <span class="brush-head">
+              <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M8 2.25c2.25 3.2 4 5.25 4 7.35a4 4 0 1 1-8 0c0-2.1 1.75-4.15 4-7.35Z"/>
+                <path d="M6.4 10.2a1.75 1.75 0 0 0 1.6 1.55"/>
+              </svg>
+              <span>水彩</span>
+            </span>
+            <span class="brush-sample brush-sample--watercolor" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="tool-group aux-group" role="group" aria-label="橡皮与文字">
+          <button id="eraser" class="btn btn-tool btn-compact-tool" type="button" data-tool="eraser" aria-pressed="false" title="橡皮：擦除当前图层内容">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M6.4 13.25h6.85"/>
+              <path d="m2.7 9.65 5.95-5.95a1.5 1.5 0 0 1 2.12 0l2.53 2.53a1.5 1.5 0 0 1 0 2.12l-4.9 4.9H5.4L2.7 10.55a.64.64 0 0 1 0-.9Z"/>
+              <path d="m6.4 5.95 4.4 4.4"/>
+            </svg>
+            <span>橡皮</span>
+          </button>
+
+          <button class="btn btn-tool btn-compact-tool" type="button" data-tool="text" aria-pressed="false" title="文字：输入后在画布点击或按空格放置">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M3.25 3.5h9.5"/>
+              <path d="M8 3.5v9.25"/>
+              <path d="M5.75 12.75h4.5"/>
+            </svg>
+            <span>文字</span>
+          </button>
+        </div>
+
+        <div class="tool-group shape-group" role="group" aria-label="几何图形">
+          <button class="btn btn-tool btn-compact-tool" type="button" data-tool="line" aria-pressed="false" title="直线：拖出或空格设起终点">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="M3 13 13 3"/>
+            </svg>
+            <span>直线</span>
+          </button>
+
+          <button class="btn btn-tool btn-compact-tool" type="button" data-tool="arrow" aria-pressed="false" title="箭头：拖出或空格设起终点">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M3.25 12.75 12.75 3.25"/>
+              <path d="M7.25 3.25h5.5v5.5"/>
+            </svg>
+            <span>箭头</span>
+          </button>
+
+          <button class="btn btn-tool btn-compact-tool" type="button" data-tool="rectangle" aria-pressed="false" title="矩形：拖出或空格设起终点">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <rect x="2.5" y="3.5" width="11" height="9" rx="1"/>
+            </svg>
+            <span>矩形</span>
+          </button>
+
+          <button class="btn btn-tool btn-compact-tool" type="button" data-tool="ellipse" aria-pressed="false" title="椭圆：拖出或空格设起终点">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true" focusable="false">
+              <ellipse cx="8" cy="8" rx="5.5" ry="4.25"/>
+            </svg>
+            <span>椭圆</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="history-group" role="group" aria-label="画布历史与清空">
+        <button id="undo" class="btn btn-history" type="button" disabled title="撤销（Ctrl/Cmd+Z）">
           <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="M5.5 4.25 2.5 7.25l3 3"/>
             <path d="M2.75 7.25h6.5a3.5 3.5 0 1 1 0 7H7.5"/>
           </svg>
           <span>撤销</span>
         </button>
-        <button id="redo" class="btn btn-action" type="button" disabled title="重做（Ctrl/Cmd+Shift+Z）">
+        <button id="redo" class="btn btn-history" type="button" disabled title="重做（Ctrl/Cmd+Shift+Z）">
           <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="m10.5 4.25 3 3-3 3"/>
             <path d="M13.25 7.25h-6.5a3.5 3.5 0 1 0 0 7H8.5"/>
           </svg>
           <span>重做</span>
         </button>
-        <button id="clear" class="btn btn-action btn-danger" type="button" disabled title="清空画布">
+        <button id="clear" class="btn btn-history btn-danger" type="button" disabled title="清空当前图层">
           <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="M2.75 4.5h10.5"/>
             <path d="M6 4.5V3.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 .75.75V4.5"/>
@@ -1090,55 +2102,175 @@
       </div>
     </div>
 
-    <section class="board-stage" aria-label="绘画区域">
-      <p id="canvas-help" class="sr-only">方向键移动，空格落点，按住 Shift 加方向键画线。</p>
-      <div class="board-frame">
-        <canvas id="board" width="1200" height="900" tabindex="0" role="application" aria-label="素描画布" aria-describedby="canvas-help">当前浏览器不支持画布绘制。</canvas>
-        <span id="board-cursor" aria-hidden="true" hidden></span>
+    <div class="context-options" role="group" aria-label="工具选项">
+      <div id="fill-options" class="context-item" hidden>
+        <label class="check-pill" for="fill">
+          <input id="fill" type="checkbox">
+          <span>填充图形</span>
+        </label>
+        <span class="context-hint">勾选后实心填充</span>
       </div>
-    </section>
 
-    <section class="controls-tray" aria-label="墨色与画笔粗细">
-      <div class="control-block color-block">
-        <span class="control-label" id="color-group-label">墨色</span>
-        <div class="color-row">
-          <div class="swatches" role="group" aria-labelledby="color-group-label">
-            <button class="swatch" type="button" data-color="#1e293b" aria-pressed="true" aria-label="石墨黑" title="石墨黑">
-              <svg class="swatch-check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6.3 5 8.8 9.5 3.5"/></svg>
-            </button>
-            <button class="swatch" type="button" data-color="#0f6f8a" aria-pressed="false" aria-label="水蓝" title="水蓝">
-              <svg class="swatch-check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6.3 5 8.8 9.5 3.5"/></svg>
-            </button>
-            <button class="swatch" type="button" data-color="#c23630" aria-pressed="false" aria-label="朱红" title="朱红">
-              <svg class="swatch-check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6.3 5 8.8 9.5 3.5"/></svg>
-            </button>
-            <button class="swatch" type="button" data-color="#a85f08" aria-pressed="false" aria-label="赭黄" title="赭黄">
-              <svg class="swatch-check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6.3 5 8.8 9.5 3.5"/></svg>
-            </button>
-            <button class="swatch" type="button" data-color="#1c754d" aria-pressed="false" aria-label="松绿" title="松绿">
-              <svg class="swatch-check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6.3 5 8.8 9.5 3.5"/></svg>
-            </button>
-            <button class="swatch" type="button" data-color="#5746b3" aria-pressed="false" aria-label="靛紫" title="靛紫">
-              <svg class="swatch-check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6.3 5 8.8 9.5 3.5"/></svg>
-            </button>
+      <div id="text-options" class="context-item text-options" hidden>
+        <label class="text-options-label" for="text-value">文字内容</label>
+        <textarea id="text-value" maxlength="200" rows="2" placeholder="输入文字后，在画布点击或按空格放置"></textarea>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <section class="board-stage" aria-label="绘画画布区域">
+        <p id="canvas-help" class="sr-only">方向键移动光标；画笔模式下按住 Shift 加方向键连续画线，空格落点；图形模式下按空格设置起点和终点或用鼠标拖出；文字模式下按空格放置文字；Ctrl 或 Cmd 加 Z 撤销，加 Shift 加 Z 重做。</p>
+        <div class="board-frame">
+          <canvas id="board" width="1200" height="900" tabindex="0" role="application" aria-label="绘画画布" aria-describedby="canvas-help">当前浏览器不支持画布绘制。</canvas>
+          <span id="board-cursor" aria-hidden="true" hidden></span>
+        </div>
+      </section>
+
+      <section class="controls-tray" aria-label="色板与笔刷参数">
+        <div class="palette-section">
+          <div class="palette-head">
+            <span class="control-label" id="color-group-label">色板</span>
+            <div class="palette-tools">
+              <label class="custom-color" for="color" title="自选任意颜色">
+                <input id="color" type="color" value="#182026">
+                <span>自选<span class="sr-only">颜色</span></span>
+              </label>
+            </div>
           </div>
-          <label class="custom-color" for="color" title="自选颜色">
-            <input id="color" type="color" value="#1e293b">
-            <span>自选<span class="sr-only">颜色</span></span>
-          </label>
-        </div>
-      </div>
 
-      <div class="control-block size-block">
-        <label class="control-label" for="size">粗细</label>
-        <div class="size-slider-wrap">
-          <span class="size-dot size-dot-min" aria-hidden="true"></span>
-          <input id="size" type="range" min="2" max="32" value="5">
-          <span class="size-dot size-dot-max" aria-hidden="true"></span>
+          <div class="swatches" role="group" aria-labelledby="color-group-label">
+            <!-- Row 1: Core studio inks (1st default #182026, 2nd deep teal #0f6f8a for automation) -->
+            <button class="swatch" type="button" data-color="#182026" aria-pressed="true" aria-label="墨黑" title="墨黑"></button>
+            <button class="swatch" type="button" data-color="#0f6f8a" aria-pressed="false" aria-label="青碧蓝" title="青碧蓝"></button>
+            <button class="swatch" type="button" data-color="#c23630" aria-pressed="false" aria-label="朱砂红" title="朱砂红"></button>
+            <button class="swatch" type="button" data-color="#b55d14" aria-pressed="false" aria-label="赭石橙" title="赭石橙"></button>
+            <button class="swatch" type="button" data-color="#9e7509" aria-pressed="false" aria-label="沉琥珀" title="沉琥珀"></button>
+            <button class="swatch" type="button" data-color="#1c754d" aria-pressed="false" aria-label="松针绿" title="松针绿"></button>
+            <button class="swatch" type="button" data-color="#2952a3" aria-pressed="false" aria-label="群青蓝" title="群青蓝"></button>
+            <button class="swatch" type="button" data-color="#5e42a6" aria-pressed="false" aria-label="靛紫" title="靛紫"></button>
+
+            <!-- Row 2: Light / pastel tones (neutral, cool, warm) -->
+            <button class="swatch" type="button" data-color="#ffffff" aria-pressed="false" aria-label="纸白" title="纸白"></button>
+            <button class="swatch" type="button" data-color="#bce6ed" aria-pressed="false" aria-label="浅天青" title="浅天青"></button>
+            <button class="swatch" type="button" data-color="#f9c6c8" aria-pressed="false" aria-label="樱花粉" title="樱花粉"></button>
+            <button class="swatch" type="button" data-color="#fcd8b6" aria-pressed="false" aria-label="杏桃浅橙" title="杏桃浅橙"></button>
+            <button class="swatch" type="button" data-color="#fae8a5" aria-pressed="false" aria-label="鹅黄" title="鹅黄"></button>
+            <button class="swatch" type="button" data-color="#bfe8cf" aria-pressed="false" aria-label="薄荷绿" title="薄荷绿"></button>
+            <button class="swatch" type="button" data-color="#c4d9fa" aria-pressed="false" aria-label="雾天蓝" title="雾天蓝"></button>
+            <button class="swatch" type="button" data-color="#decbf7" aria-pressed="false" aria-label="丁香紫" title="丁香紫"></button>
+
+            <!-- Row 3: Mid / vibrant tones -->
+            <button class="swatch" type="button" data-color="#aebbc6" aria-pressed="false" aria-label="浅石灰" title="浅石灰"></button>
+            <button class="swatch" type="button" data-color="#1fa0b8" aria-pressed="false" aria-label="湖青" title="湖青"></button>
+            <button class="swatch" type="button" data-color="#e6555a" aria-pressed="false" aria-label="珊瑚红" title="珊瑚红"></button>
+            <button class="swatch" type="button" data-color="#eb8328" aria-pressed="false" aria-label="明橙" title="明橙"></button>
+            <button class="swatch" type="button" data-color="#e3ad1b" aria-pressed="false" aria-label="向日黄" title="向日黄"></button>
+            <button class="swatch" type="button" data-color="#30a66c" aria-pressed="false" aria-label="草木绿" title="草木绿"></button>
+            <button class="swatch" type="button" data-color="#3c78e0" aria-pressed="false" aria-label="晴空蓝" title="晴空蓝"></button>
+            <button class="swatch" type="button" data-color="#8d5ee8" aria-pressed="false" aria-label="鸢尾紫" title="鸢尾紫"></button>
+
+            <!-- Row 4: Deep / dark tones -->
+            <button class="swatch" type="button" data-color="#566673" aria-pressed="false" aria-label="深岩灰" title="深岩灰"></button>
+            <button class="swatch" type="button" data-color="#0b485c" aria-pressed="false" aria-label="深海青" title="深海青"></button>
+            <button class="swatch" type="button" data-color="#7d1d24" aria-pressed="false" aria-label="绛红" title="绛红"></button>
+            <button class="swatch" type="button" data-color="#7a3610" aria-pressed="false" aria-label="焦糖棕" title="焦糖棕"></button>
+            <button class="swatch" type="button" data-color="#5e4708" aria-pressed="false" aria-label="深古铜" title="深古铜"></button>
+            <button class="swatch" type="button" data-color="#134d34" aria-pressed="false" aria-label="黛绿" title="黛绿"></button>
+            <button class="swatch" type="button" data-color="#1b3470" aria-pressed="false" aria-label="午夜蓝" title="午夜蓝"></button>
+            <button class="swatch" type="button" data-color="#432475" aria-pressed="false" aria-label="深紫檀" title="深紫檀"></button>
+          </div>
+
+          <div class="recent-block">
+            <span class="recent-label" id="recent-colors-label">最近</span>
+            <div id="recent-colors" role="group" aria-labelledby="recent-colors-label"></div>
+          </div>
         </div>
-        <output id="size-value" class="size-value" for="size">5 px</output>
-      </div>
-    </section>
+
+        <div class="sliders-section">
+          <div class="slider-block">
+            <label class="control-label" for="size">粗细</label>
+            <div class="slider-wrap">
+              <span class="size-dot size-dot-min" aria-hidden="true"></span>
+              <input id="size" class="range-input" type="range" min="2" max="64" value="5">
+              <span class="size-dot size-dot-max" aria-hidden="true"></span>
+            </div>
+            <output id="size-value" class="slider-value" for="size">5 px</output>
+          </div>
+
+          <div class="slider-block">
+            <label class="control-label" for="opacity">不透明度</label>
+            <div class="slider-wrap">
+              <span class="opacity-chip opacity-chip-low" aria-hidden="true"></span>
+              <input id="opacity" class="range-input" type="range" min="10" max="100" value="100">
+              <span class="opacity-chip opacity-chip-high" aria-hidden="true"></span>
+            </div>
+            <output id="opacity-value" class="slider-value" for="opacity">100%</output>
+          </div>
+        </div>
+      </section>
+
+      <aside class="layers-panel" aria-labelledby="layers-heading">
+        <div class="panel-head">
+          <h2 id="layers-heading" class="panel-title">图层</h2>
+          <span class="panel-meta">最多 6 层</span>
+        </div>
+
+        <div class="layer-toolbar" role="group" aria-label="图层操作">
+          <button id="layer-add" class="btn btn-subtle" type="button" title="新建图层">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="M8 3.25v9.5M3.25 8h9.5"/>
+            </svg>
+            <span>新建</span>
+          </button>
+          <button id="layer-raise" class="btn btn-subtle btn-icon" type="button" aria-label="上移图层" title="上移图层">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M8 12.5v-9"/>
+              <path d="m4.5 7 3.5-3.5L11.5 7"/>
+            </svg>
+          </button>
+          <button id="layer-lower" class="btn btn-subtle btn-icon" type="button" aria-label="下移图层" title="下移图层">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M8 3.5v9"/>
+              <path d="m4.5 9 3.5 3.5L11.5 9"/>
+            </svg>
+          </button>
+          <button id="layer-remove" class="btn btn-subtle btn-icon btn-danger" type="button" aria-label="删除当前图层" title="删除当前图层">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M3 4.5h10"/>
+              <path d="M6 4.5V3.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 .75.75V4.5"/>
+              <path d="M4.5 4.5 5.1 12.5a1 1 0 0 0 1 .9h3.8a1 1 0 0 0 1-.9l.6-8"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="layer-rename">
+          <label class="layer-rename-label" for="layer-name">名称</label>
+          <input id="layer-name" type="text" maxlength="24" placeholder="当前图层名称">
+        </div>
+
+        <ol id="layers" class="layer-list" aria-label="图层列表"></ol>
+        <template id="layer-row">
+          <li class="layer-item">
+            <button class="layer-select" type="button" data-action="select" aria-pressed="false">
+              <span class="layer-indicator" aria-hidden="true"></span>
+              <span class="layer-label" data-layer-name></span>
+            </button>
+            <button class="layer-vis" type="button" data-action="visibility" aria-pressed="true">
+              <svg class="icon icon-eye-open" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M1.75 8s2.25-4 6.25-4 6.25 4 6.25 4-2.25 4-6.25 4-6.25-4-6.25-4Z"/>
+                <circle cx="8" cy="8" r="1.75"/>
+              </svg>
+              <svg class="icon icon-eye-slash" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M2.5 2.5 13.5 13.5"/>
+                <path d="M6.4 4.25A6.7 6.7 0 0 1 8 4c4 0 6.25 4 6.25 4a11.3 11.3 0 0 1-2.1 2.55"/>
+                <path d="M9.6 11.75A6.7 6.7 0 0 1 8 12c-4 0-6.25-4-6.25-4a11.4 11.4 0 0 1 2.45-2.8"/>
+              </svg>
+              <span data-layer-visibility></span>
+            </button>
+          </li>
+        </template>
+      </aside>
+    </div>
 
     <div class="board-footer">
       <p id="status" class="status" role="status" aria-atomic="true"></p>
@@ -1154,7 +2286,7 @@
           </svg>
         </summary>
         <div class="help-body">
-          <p class="help-lead">聚焦到画布后，可以用键盘绘画。</p>
+          <p class="help-lead">聚焦到画布后，可用键盘完成画笔、图形与文字绘制。</p>
           <dl class="shortcut-list">
             <div class="shortcut-item">
               <dt><kbd>Tab</kbd></dt>
@@ -1162,15 +2294,15 @@
             </div>
             <div class="shortcut-item">
               <dt><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></dt>
-              <dd>移动画笔位置</dd>
-            </div>
-            <div class="shortcut-item">
-              <dt><kbd>Space</kbd></dt>
-              <dd>在当前位置点一下</dd>
+              <dd>移动画布光标</dd>
             </div>
             <div class="shortcut-item">
               <dt><kbd>Shift</kbd> + 方向键</dt>
-              <dd>连续画线</dd>
+              <dd>笔刷连续画线</dd>
+            </div>
+            <div class="shortcut-item">
+              <dt><kbd>Space</kbd></dt>
+              <dd>笔刷落点 / 图形设起终点 / 落下文字</dd>
             </div>
             <div class="shortcut-item">
               <dt><kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd></dt>

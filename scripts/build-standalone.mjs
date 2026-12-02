@@ -14,7 +14,7 @@ export async function buildStandalone({
   const template = await readFile(new URL("template.html", base), "utf8");
   const scripts = await Promise.all(modules.map(file => readFile(new URL(file, base), "utf8")));
   // Modules are ordered by dependency and use local, single-line imports.
-  const source = scripts.map(script => script.replace(/^import \{[^\r\n]+\} from "\.\/[^"\r\n]+";\r?\n|^import snapshot from "\.\/reference-snapshot\.json";\r?\n/gm, "").trim());
+  const source = scripts.map(script => script.replace(/^import \{[^\r\n]+\} from "\.\.?\/[^"\r\n]+";\r?\n|^import snapshot from "\.\/reference-snapshot\.json";\r?\n/gm, "").trim());
   if (!template.includes("<head>") || template.split(marker).length !== 2
     || source.some(script => /^import\s/m.test(script) || /<\/script/i.test(script))
     || /<\/script/i.test(inlineData)) {
