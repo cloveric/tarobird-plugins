@@ -22,7 +22,7 @@ test.afterEach(({ page }) => {
   expect(pageErrors.get(page)).toEqual([]);
 });
 
-async function verifyScreen(page, name, info, { audit = true, legacyAxe = false } = {}) {
+async function verifyScreen(page, name, info, { audit = true } = {}) {
   const width = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     document: document.documentElement.scrollWidth,
@@ -32,8 +32,7 @@ async function verifyScreen(page, name, info, { audit = true, legacyAxe = false 
     await page.screenshot({ path: info.outputPath(name + ".png"), fullPage: true });
   }
   if (!audit) return;
-  const axe = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]);
-  const result = await axe.setLegacyMode(legacyAxe).analyze();
+  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
   const violations = result.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }));
   expect.soft(violations, name + " accessibility").toEqual([]);
 }
@@ -70,6 +69,10 @@ test("image compressor exports actual formats offline, resizes, and preserves PN
   page.on("request", request => { if (/^https?:/.test(request.url())) network.push(request.url()); });
   if (!macFirefox) await page.context().setOffline(true);
   await page.goto(artifact("image-compressor"));
+  if (browserName === "firefox" && !macFirefox) {
+    // Both axe runners crash headless Firefox with the blob preview on screen.
+    await verifyScreen(page, "14-image-compressor-start", info);
+  }
   const picture = await transparentImage(page);
   const choose = page.getByRole("button", { name: "选择图片" });
   await choose.focus();
@@ -123,8 +126,7 @@ test("image compressor exports actual formats offline, resizes, and preserves PN
   await expect(page.locator("#source-meta")).toContainText("480 × 240");
   await expect(page.locator("#result-meta")).toContainText("96 × 48");
   await expect(page.getByRole("img", { name: "转换后图片预览" })).toBeVisible();
-  // Firefox can crash in axe's partial runner while the generated blob preview is displayed.
-  await verifyScreen(page, "14-image-compressor", info, { legacyAxe: browserName === "firefox" });
+  await verifyScreen(page, "14-image-compressor", info, { audit: browserName !== "firefox" });
   await downloadAs("image/png", "png");
   expect((await corner())[3]).toBe(0);
 
