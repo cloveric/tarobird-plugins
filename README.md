@@ -21,7 +21,7 @@ For marketplace extensions, the App carries the exact size and SHA-256 it accept
 | Currency Converter | [`currency-converter-v1.2.1`](https://github.com/cloveric/tarobird-plugins/releases/tag/currency-converter-v1.2.1) | Standalone HTML. Supports online refresh and offline conversion. |
 | Dictionary | [`dictionary-v1.2.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/dictionary-v1.2.0) | Standalone HTML. Supports DeepSeek and Gemini. |
 | Weather | [`weather-v1.2.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/weather-v1.2.0) | Standalone HTML. Current conditions and three-day forecast, with optional DeepSeek summaries. |
-| China A-Share Quotes | [`a-share-v1.2.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/a-share-v1.2.0) | Standalone HTML. Shanghai, Shenzhen and Beijing A-share quotes from Tencent. |
+| China A-Share Quotes | [`a-share-v1.3.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/a-share-v1.3.0) | Standalone HTML. Tencent A-share quotes, a local watchlist and Shanghai/Shenzhen indices. |
 
 ## Source and licences
 

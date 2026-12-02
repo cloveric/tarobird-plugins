@@ -1327,6 +1327,150 @@
       line-height: 1.4;
     }
     .as-code-help a { color: var(--as-accent-soft-text); }
+
+    .as-watchlist {
+      border: 1px solid var(--as-border-default);
+      border-radius: var(--as-radius-panel);
+      background: var(--as-bg-panel);
+    }
+
+    .as-watchlist summary {
+      padding: 11px 12px;
+      color: var(--as-text-primary);
+      font-size: 0.875rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .as-watch-count,
+    .as-watch-code { color: var(--as-text-secondary); }
+
+    .as-watch-message {
+      margin: 0;
+      color: var(--as-text-secondary);
+      font-size: 0.75rem;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    #watchlist-status:empty { margin-block: -5px; }
+    .as-watch-message[data-state="warning"] { color: var(--as-warning-text); }
+    .as-watch-empty { padding: 0 12px 11px; }
+
+    .as-watch-list {
+      margin: 0;
+      padding: 0 10px 6px;
+      list-style: none;
+      max-height: min(17rem, 45vh);
+      overflow-y: auto;
+    }
+
+    .as-watch-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-block: 4px;
+      border-top: 1px solid var(--as-border-subtle);
+    }
+
+    .as-watch-link {
+      flex: 1;
+      min-width: 0;
+      min-height: 44px;
+      padding: 4px;
+      color: var(--as-accent-soft-text);
+      background: transparent;
+      border: 0;
+      border-radius: var(--as-radius-pill);
+      font: inherit;
+      font-size: 0.8125rem;
+      text-align: left;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+
+    .as-watch-link:hover { text-decoration: underline; }
+    .as-watch-link[aria-current="true"] { background: var(--as-accent-soft-bg); }
+
+    .as-watch-code {
+      display: block;
+      font: 0.75rem var(--as-font-code);
+      margin-top: 2px;
+    }
+
+    .as-quote-actions {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: 66%;
+    }
+
+    .as-watch-btn[data-saved="true"] {
+      color: var(--as-accent-soft-text);
+      border-color: var(--as-accent-soft-border);
+      background: var(--as-accent-soft-bg);
+    }
+
+    .as-market-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .as-market-heading h2 {
+      margin: 0;
+      font-size: 0.875rem;
+    }
+
+    .as-index-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .as-index-card {
+      min-width: 0;
+      padding: 7px;
+      background: var(--as-bg-panel);
+      border: 1px solid var(--as-border-subtle);
+      border-radius: var(--as-radius-pill);
+      font-weight: 650;
+      font-size: 0.8125rem;
+    }
+
+    .as-brief {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 6px;
+      margin-top: 3px;
+      color: var(--as-text-primary);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .as-brief-change { font-size: 0.75rem; }
+    .as-brief-change[data-trend="up"] { color: var(--as-up-text); }
+    .as-brief-change[data-trend="down"] { color: var(--as-down-text); }
+
+    .as-brief-time,
+    .as-brief-state {
+      color: var(--as-text-secondary);
+      font-size: 0.6875rem;
+      font-weight: 500;
+    }
+
+    .as-brief-time { flex-basis: 100%; }
+    .as-brief-state[data-stale="true"] { color: var(--as-warning-text); }
+
+    @media (pointer: coarse) {
+      .as-watch-btn,
+      .as-watch-remove,
+      #market-refresh { min-height: 44px; }
+    }
   </style>
 </head>
 <body class="as-page">
@@ -1371,8 +1515,15 @@
     </form>
 
     <p class="as-code-help">
-      <a href="https://stockapp.finance.qq.com/mstats/" target="_blank" rel="noreferrer">不知道代码？去腾讯自选股查找</a>
+      <a href="https://stockapp.finance.qq.com/mstats/" target="_blank" rel="noreferrer">不知道代码？去腾讯行情查找</a>
     </p>
+
+    <details id="watchlist-panel" class="as-watchlist">
+      <summary id="watchlist-heading">自选股 <span id="watchlist-count" class="as-watch-count">0 只</span></summary>
+      <p id="watchlist-empty" class="as-watch-message as-watch-empty">查到行情后，点「加入自选」。</p>
+      <ul id="watchlist" class="as-watch-list" aria-label="自选股列表" role="list" hidden></ul>
+    </details>
+    <p id="watchlist-status" class="as-watch-message" role="status" aria-atomic="true"></p>
 
     <p
       id="quote-status"
@@ -1389,18 +1540,16 @@
             <h2 id="stock-name" class="as-stock-name" tabindex="-1"></h2>
             <p id="stock-code" class="as-stock-code"></p>
           </div>
-          <button
-            type="button"
-            id="refresh-button"
-            class="as-refresh-btn"
-            aria-label="刷新当前行情"
-          >
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-              <path d="M13.5 8a5.5 5.5 0 1 1-1.25-3.5"></path>
-              <path d="M12.25 2v2.5h-2.5"></path>
-            </svg>
-            <span>刷新</span>
-          </button>
+          <div class="as-quote-actions">
+            <button type="button" id="watch-button" class="as-refresh-btn as-watch-btn">加入自选</button>
+            <button type="button" id="refresh-button" class="as-refresh-btn" aria-label="刷新当前行情">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M13.5 8a5.5 5.5 0 1 1-1.25-3.5"></path>
+                <path d="M12.25 2v2.5h-2.5"></path>
+              </svg>
+              <span>刷新</span>
+            </button>
+          </div>
         </header>
 
         <div class="as-price-block">
@@ -1443,6 +1592,15 @@
           <dd id="turnover" class="as-metric-value"></dd>
         </div>
       </dl>
+    </section>
+
+    <section id="market-overview" aria-labelledby="market-heading">
+      <div class="as-market-heading">
+        <h2 id="market-heading">沪深指数</h2>
+        <button type="button" id="market-refresh" class="as-refresh-btn">刷新指数与自选</button>
+      </div>
+      <div id="market-indices" class="as-index-grid"></div>
+      <p id="market-status" class="as-watch-message" role="status" aria-atomic="true"></p>
     </section>
 
     <footer class="as-footer" aria-label="数据来源说明">

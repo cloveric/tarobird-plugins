@@ -14,7 +14,20 @@ high, low, volume and turnover. Quote times are shown in Beijing time
 last successful result stays visible with its original ticker and timestamp,
 including when a lookup for another ticker fails.
 
-Each query requests one ticker directly from Tencent. The HTML decodes the
+Select **加入自选** on a quote to save the stock. Open **自选股** beside the
+search area to see current prices and percentage changes, look up a stock,
+or remove it. The browser stores the list
+locally. Reopen the same HTML file in the same browser profile to find it
+again. If storage is disabled, the page reports that the list lasts only for
+the current page. The bottom panel shows the Shanghai Composite and Shenzhen
+Component indices even before a stock is searched. While the page is visible,
+the indices and the open watchlist refresh about every 30 seconds. The panel
+also has a manual refresh button. Each quote shows the time supplied by
+Tencent. If a quote can't be updated, its previous value and time stay visible
+with an update notice.
+
+An individual lookup requests one ticker. The market summary batches symbols
+in requests to the same Tencent endpoint. The HTML decodes the
 response as text using its declared character encoding and displays only the
 selected quote fields. No account or API key is required. Prices and turnover
 are in CNY. The volume unit follows Tencent's feed for that board, in lots

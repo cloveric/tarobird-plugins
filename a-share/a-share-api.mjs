@@ -1,6 +1,8 @@
 export const QUOTE_DOMAIN = "qt.gtimg.cn";
+export const MARKET_INDICES = Object.freeze({ sh000001: "上证指数", sz399001: "深证成指" });
 const quoteEndpoint = "https://" + QUOTE_DOMAIN + "/q=";
 const maxResponseBytes = 8 * 1024;
+const marketBatchSize = 20;
 const stockTypes = {
   sh: ["GP-A", "GP-A-KCB"],
   sz: ["GP-A", "GP-A-CYB"],
@@ -54,7 +56,7 @@ function parseTime(raw) {
   return local + "+08:00";
 }
 
-function parseQuote(text, symbol) {
+function parseQuote(text, symbol, index = false) {
   const row = text.trim();
   const prefix = "v_" + symbol + '="';
   if (row === 'v_pv_none_match="1";' || row === prefix + '";') return fail("notFound");
@@ -74,7 +76,7 @@ function parseQuote(text, symbol) {
   }
   const type = data[fields.stockType];
   if (!type) return fail("invalidResponse");
-  if (!stockTypes[market].includes(type)) return fail("notFound");
+  if (index ? type !== "ZS" : !stockTypes[market].includes(type)) return fail("notFound");
 
   const volume = decimal(data[fields.volume]);
   // The composite field includes the turnover in yuan before the feed rounds it to ten thousands.
@@ -90,10 +92,10 @@ function parseQuote(text, symbol) {
   } };
 }
 
-async function readQuote(response) {
+async function readQuote(response, byteLimit) {
   const contentType = response.headers.get("content-type") ?? "";
   if (!/^text\/(?:html|plain)\b/i.test(contentType)
-    || !response.body || Number(response.headers.get("content-length")) > maxResponseBytes) return "";
+    || !response.body || Number(response.headers.get("content-length")) > byteLimit) return "";
   const encoding = /\bcharset\s*=\s*"?utf-8\b/i.test(contentType) ? "utf-8" : "gb18030";
   const decoder = new TextDecoder(encoding, { fatal: true });
   const reader = response.body.getReader();
@@ -103,16 +105,14 @@ async function readQuote(response) {
     const { done, value } = await reader.read();
     if (done) break;
     bytes += value.byteLength;
-    if (bytes > maxResponseBytes) return "";
+    if (bytes > byteLimit) return "";
     text += decoder.decode(value, { stream: true });
   }
   return text + decoder.decode();
 }
 
-export async function fetchQuote(value, { send = fetch, signal } = {}) {
-  const symbol = normalizeSymbol(value);
-  if (!symbol) return fail("invalidCode");
-  const url = quoteEndpoint + symbol;
+async function fetchQuoteText(symbols, { send = fetch, signal } = {}) {
+  const url = quoteEndpoint + symbols.join(",");
   const timeout = AbortSignal.timeout(12_000);
   const controller = new AbortController();
   const signals = signal ? [signal, timeout, controller.signal] : [timeout, controller.signal];
@@ -131,11 +131,36 @@ export async function fetchQuote(value, { send = fetch, signal } = {}) {
     if (response.status === 429) return fail("rateLimit");
     if (!response.ok) return fail("service");
     try {
-      return parseQuote(await readQuote(response), symbol);
+      return { ok: true, text: await readQuote(response, maxResponseBytes * symbols.length) };
     } catch {
       return fail(interruption() ?? "invalidResponse");
     }
   } finally {
     controller.abort();
   }
+}
+
+export async function fetchQuote(value, options) {
+  const symbol = normalizeSymbol(value);
+  if (!symbol) return fail("invalidCode");
+  const response = await fetchQuoteText([symbol], options);
+  return response.ok ? parseQuote(response.text, symbol) : response;
+}
+
+export async function fetchMarketQuotes(values, options) {
+  const symbols = [...new Set(values.filter(symbol => typeof symbol === "string" && symbol &&
+    (Object.hasOwn(MARKET_INDICES, symbol) || normalizeSymbol(symbol) === symbol)))];
+  const quotes = new Map();
+  for (let offset = 0; offset < symbols.length && !options?.signal?.aborted; offset += marketBatchSize) {
+    const batch = symbols.slice(offset, offset + marketBatchSize);
+    const response = await fetchQuoteText(batch, options);
+    if (!response.ok) continue;
+    for (const line of response.text.split(/\r?\n/)) {
+      const symbol = /^v_([a-z]{2}\d{6})=/.exec(line.trim())?.[1];
+      if (!batch.includes(symbol) || quotes.has(symbol)) continue;
+      const parsed = parseQuote(line, symbol, Object.hasOwn(MARKET_INDICES, symbol));
+      if (parsed.ok) quotes.set(symbol, parsed.data);
+    }
+  }
+  return quotes;
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fetchQuote, normalizeSymbol } from "./a-share-api.mjs";
+import { fetchMarketQuotes, fetchQuote, normalizeSymbol } from "./a-share-api.mjs";
 
 function row(symbol, extra = {}) {
   const fields = Array(62).fill("");
@@ -80,4 +80,17 @@ test("rejects invalid inputs before fetch and surfaces network errors", async ()
   controller.abort();
   const cancelled = await fetchQuote("600519", { signal: controller.signal, send: async (_, { signal }) => signal.throwIfAborted() });
   assert.deepEqual(cancelled, { ok: false, error: "cancelled" });
+});
+
+test("market batches keep correctly typed indices distinct from stocks and tolerate partial responses", async () => {
+  const result = await fetchMarketQuotes(["sh000001", "sz399001", "sz000001", "sz000001", "sz000002", "sz000001,sh600519"], {
+    send: async url => {
+      assert.equal(url, "https://qt.gtimg.cn/q=sh000001,sz399001,sz000001,sz000002");
+      return text(row("sh000001", { 1: "上证指数", 61: "ZS" }) + row("sz399001", { 61: "GP-A" })
+        + row("sz000001", { 1: "平安银行" }) + row("sh600519") + 'v_pv_none_match="1";');
+    },
+  });
+  assert.deepEqual([...result.keys()], ["sh000001", "sz000001"]);
+  assert.equal(result.get("sh000001").name, "上证指数");
+  assert.equal(result.get("sz000001").name, "平安银行");
 });

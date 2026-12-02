@@ -235,16 +235,24 @@ test("weather lets users switch a same-name location and keeps the last forecast
   await expect(page.locator("#location-name")).toContainText("浙江");
 });
 
-function quote(time, price, change) {
+function quote(time, price, change, { symbol = "sh600519", name = "测试股份", type = "GP-A" } = {}) {
   const fields = Array(62).fill("");
-  Object.assign(fields, { 1: "测试股份", 2: "600519", 3: price, 4: "10.00", 5: "10.10", 30: time,
+  Object.assign(fields, { 1: name, 2: symbol.slice(2), 3: price, 4: "10.00", 5: "10.10", 30: time,
     31: change, 32: String(Number(change) * 10), 33: "10.50", 34: "9.90", 35: price + "/1200/1250000",
-    36: "1200", 61: "GP-A" });
-  return 'v_sh600519="' + fields.join("~") + '";';
+    36: "1200", 61: type });
+  return 'v_' + symbol + '="' + fields.join("~") + '";';
 }
+
+const indexTime = "20261202100000";
+const nameBySymbol = { sh000001: "上证指数", sz399001: "深证成指", sh600519: "贵州茅台", sz000001: "平安银行" };
+const indexRows = time => [
+  quote(time, "3500", "0.20", { symbol: "sh000001", name: nameBySymbol.sh000001, type: "ZS" }),
+  quote(time, "11000", "-0.15", { symbol: "sz399001", name: nameBySymbol.sz399001, type: "ZS" }),
+];
 
 test("A-share preserves the last valid quote when refresh fails or returns an older timestamp", async ({ page }, info) => {
   let state = "initial";
+  await page.route("https://qt.gtimg.cn/q=sh000001,sz399001", route => route.fulfill({ body: indexRows(indexTime).join("\n") }));
   await page.route("https://qt.gtimg.cn/q=sh600519", route => {
     if (state === "failed") return route.fulfill({ status: 503 });
     const body = state === "older" ? quote("20261202100000", "9.95", "-0.05") : quote("20261202100100", "10.20", "+0.20");
@@ -252,7 +260,7 @@ test("A-share preserves the last valid quote when refresh fails or returns an ol
   });
   await page.route("https://qt.gtimg.cn/q=sz000001", route => route.fulfill({ status: 503 }));
   await page.goto(artifact("a-share"));
-  await expect(page.getByRole("link", { name: "不知道代码？去腾讯自选股查找" })).toHaveAttribute("href", "https://stockapp.finance.qq.com/mstats/");
+  await expect(page.getByRole("link", { name: "不知道代码？去腾讯行情查找" })).toHaveAttribute("href", "https://stockapp.finance.qq.com/mstats/");
   await page.locator("#stock-query").fill("600519.SH");
   await page.locator("#stock-query").press("Enter");
   await expect(page.locator("#quote-price")).toHaveText("10.20");
@@ -270,4 +278,126 @@ test("A-share preserves the last valid quote when refresh fails or returns an ol
   await page.locator("#stock-query").press("Enter");
   await expect(page.locator("#quote-status")).toContainText("600519 的上次行情");
   await expect(page.locator("#stock-code")).toContainText("600519");
+});
+
+test("A-share watchlist survives reload, reopens a quote and removes saved stocks with the keyboard", async ({ page }, info) => {
+  const requested = [];
+  await page.route("https://qt.gtimg.cn/**", route => {
+    const [symbol, ...otherSymbols] = route.request().url().split("=").at(-1).split(",");
+    if (otherSymbols.length) return route.fulfill({ contentType: "text/plain", body: indexRows(indexTime).join("\n") });
+    requested.push(symbol);
+    return route.fulfill({ contentType: "text/plain; charset=utf-8",
+      body: quote("20261202100100", "10.20", "+0.20", { symbol, name: nameBySymbol[symbol] }) });
+  });
+  await page.goto(artifact("a-share"));
+  const query = page.getByRole("searchbox", { name: "股票代码" });
+  const watchlistToggle = page.locator("#watchlist-heading");
+  const add = page.getByRole("button", { name: "加入自选", exact: true });
+  const unstar = page.getByRole("button", { name: "移出自选", exact: true });
+  const list = page.getByRole("list", { name: "自选股列表" });
+
+  await query.fill("600519.SH");
+  await query.press("Enter");
+  await add.press("Enter");
+  await expect(unstar).toBeFocused();
+  await expect(watchlistToggle).toContainText("1 只");
+  await query.fill("sh600519");
+  await query.press("Enter");
+  await expect(page.getByRole("heading", { name: "贵州茅台" })).toBeFocused();
+  await expect(unstar).toBeVisible();
+  await expect(watchlistToggle).toContainText("1 只");
+
+  await query.fill("000001");
+  await query.press("Enter");
+  await add.click();
+  await expect(watchlistToggle).toContainText("2 只");
+  await expect.poll(() => requested.length).toBe(3);
+  await page.reload();
+  await watchlistToggle.press("Enter");
+  await expect(list.getByRole("listitem")).toHaveCount(2);
+  expect(requested).toEqual(["sh600519", "sh600519", "sz000001"]);
+
+  await list.getByRole("button", { name: /^贵州茅台.*600519/ }).press("Enter");
+  await expect(page.getByRole("heading", { name: "贵州茅台" })).toBeFocused();
+  expect(requested.at(-1)).toBe("sh600519");
+  await verifyScreen(page, "06-a-share-watchlist", info);
+  await unstar.click();
+  await expect(list.getByRole("listitem")).toHaveCount(1);
+  const remove = list.getByRole("button", { name: "移除 平安银行 000001" });
+  await remove.press("Enter");
+  await expect(watchlistToggle).toBeFocused();
+  await expect(page.getByText("查到行情后，点「加入自选」。")).toBeVisible();
+  await page.reload();
+  await expect(watchlistToggle).toContainText("0 只");
+});
+
+test("A-share keeps a session watchlist and explains browser storage failures", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => { throw new DOMException("Storage denied", "QuotaExceededError"); };
+  });
+  await page.route(/https:\/\/qt\.gtimg\.cn\/q=.*,.+/, route => route.fulfill({ status: 503 }));
+  await page.route("https://qt.gtimg.cn/q=sh600519", route => route.fulfill({
+    contentType: "text/plain; charset=utf-8", body: quote("20261202100100", "10.20", "+0.20"),
+  }));
+  await page.goto(artifact("a-share"));
+  await page.getByRole("searchbox", { name: "股票代码" }).fill("600519");
+  await page.getByRole("button", { name: "查询", exact: true }).click();
+  await page.getByRole("button", { name: "加入自选", exact: true }).click();
+  await expect(page.locator("#watchlist-status")).toContainText("仅保留在当前页面");
+  await page.locator("#watchlist-heading").click();
+  await expect(page.getByRole("list", { name: "自选股列表" }).getByRole("listitem")).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator("#watchlist-heading")).toContainText("0 只");
+});
+
+test("A-share shows both indices on open and updates saved quotes on a timer without replacing newer data", async ({ page }) => {
+  await page.clock.install();
+  const url = "https://qt.gtimg.cn/q=";
+  const now = "20261202100100";
+  let state = "initial";
+  let batches = 0;
+  await page.route(`${url}**`, route => {
+    const symbols = route.request().url().slice(url.length);
+    if (symbols === "sh600519") return route.fulfill({ contentType: "text/plain; charset=utf-8",
+      body: quote(indexTime, "10.00", "0.00", { name: nameBySymbol.sh600519 }) });
+    batches++;
+    if (state === "offline") return route.abort("internetdisconnected");
+    const time = state === "newer" ? now : indexTime;
+    const rows = indexRows(time);
+    if (symbols.endsWith(",sh600519")) rows.push(quote(time, state === "newer" ? "10.25" : "10.00", "0.25", { name: nameBySymbol.sh600519 }));
+    return route.fulfill({ contentType: "text/plain; charset=utf-8", body: rows.join("\n") });
+  });
+  await page.goto(artifact("a-share"));
+  const shanghai = page.locator(".as-index-card[data-symbol=sh000001]");
+  const shenzhen = page.locator(".as-index-card[data-symbol=sz399001]");
+  const tracked = page.locator("#watchlist .as-brief[data-symbol=sh600519]");
+  await expect(shanghai).toContainText("上证指数");
+  await expect(shanghai.locator(".as-brief-price")).toHaveText("3,500.00");
+  await expect(shenzhen).toContainText("深证成指");
+  await expect(shenzhen.locator(".as-brief-price")).toHaveText("11,000.00");
+
+  const query = page.getByRole("searchbox", { name: "股票代码" });
+  await query.fill("600519");
+  await query.press("Enter");
+  await page.getByRole("button", { name: "加入自选", exact: true }).click();
+  await page.locator("#watchlist-heading").click();
+  await expect(tracked.locator(".as-brief-price")).toHaveText("10.00");
+  await expect.poll(() => batches).toBe(2);
+  await expect(page.locator("#market-refresh")).not.toHaveAttribute("aria-busy", "true");
+
+  state = "newer";
+  await page.clock.fastForward(30_001);
+  await expect(tracked.locator(".as-brief-price")).toHaveText("10.25");
+  await expect(tracked.locator("time")).toHaveAttribute("datetime", "2026-12-02T10:01:00+08:00");
+  await expect(page.locator("#quote-price")).toHaveText("10.25");
+  state = "older";
+  await page.getByRole("button", { name: "刷新指数与自选" }).click();
+  await expect(tracked).toContainText("未更新");
+  await expect(tracked.locator(".as-brief-price")).toHaveText("10.25");
+  await expect(shanghai.locator("time")).toHaveAttribute("datetime", "2026-12-02T10:01:00+08:00");
+
+  state = "offline";
+  await page.getByRole("button", { name: "刷新指数与自选" }).click();
+  await expect(shenzhen).toContainText("未更新");
+  await expect(shenzhen.locator(".as-brief-price")).toHaveText("11,000.00");
 });

@@ -11,7 +11,7 @@ const [template, api, ui] = await Promise.all(
   ["a-share-ui.html", "a-share-api.mjs", "a-share-ui.mjs"].map(name => readFile(new URL(name, base), "utf8")),
 );
 const marker = "<!-- a-share-script -->";
-const apiImport = 'import { fetchQuote, normalizeSymbol } from "./a-share-api.mjs";';
+const apiImport = 'import { fetchMarketQuotes, fetchQuote, MARKET_INDICES, normalizeSymbol } from "./a-share-api.mjs";';
 if (template.split(marker).length !== 2 || !template.includes("<head>") || !ui.startsWith(apiImport)) {
   throw new Error("Expected the a-share script marker and UI import");
 }
@@ -23,7 +23,7 @@ const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'no
 const html = template.replace("<head>", "<head>\n  " + csp)
   .replace(marker, () => `<script type="module">${script}</script>`);
 const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: base, encoding: "utf8" }).trim();
-const version = "1.2.0";
+const version = "1.3.0";
 const entry = `a-share-${version}.html`;
 const manifest = {
   schemaVersion: 1,
@@ -31,8 +31,8 @@ const manifest = {
   name: "China A-Share Quotes",
   nameZh: "A 股行情",
   version,
-  description: "Look up Shanghai, Shenzhen and Beijing A-share quotes using Tencent market data.",
-  descriptionZh: "从腾讯查询沪、深、京 A 股行情。",
+  description: "Follow Shanghai and Shenzhen indices and a local watchlist using Tencent A-share quotes.",
+  descriptionZh: "使用腾讯行情查看沪深指数和本地自选股。",
   icon: "puzzle",
   source: { repository: "cloveric/tarobird-plugins", commit: revision },
   artifact: { sha256: createHash("sha256").update(html).digest("hex"), sizeBytes: Buffer.byteLength(html) },
@@ -40,7 +40,7 @@ const manifest = {
   platforms: ["desktop"],
   contributions: [{ kind: "side-panel", id: "a-share", title: "China A-Share Quotes", titleZh: "A 股行情", icon: "puzzle" }],
   domains: [QUOTE_DOMAIN],
-  capabilities: ["network.domains"],
+  capabilities: ["network.domains", "storage.device"],
   requiresHost: false,
   official: false,
 };
