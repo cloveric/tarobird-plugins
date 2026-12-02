@@ -8,110 +8,49 @@
   <style>
     :root {
       color-scheme: light dark;
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
-        "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
-
-      --bg-page: #edf1f4;
-      --bg-panel: #fafcfd;
-      --bg-surface: #eef3f6;
-      --bg-stage: #dce4ea;
-      --bg-control: #ffffff;
-      --bg-control-hover: #e6f0f4;
-      --bg-control-active: #d9e8ef;
-
-      --ink: #172229;
-      --ink-secondary: #3a4c57;
-      --ink-muted: #4b5e6a;
-
-      --border: #c2cfd7;
-      --border-subtle: #d6e0e6;
-      --border-strong: #778e9c;
-      --paper-border: #aabbc6;
-
-      --accent: #0f6f8a;
-      --accent-hover: #0b5a70;
-      --accent-active: #08485a;
-      --accent-soft: #ddf0f6;
-      --accent-ink: #0a4c60;
-      --on-accent: #ffffff;
-
-      --focus: #0b5a70;
-      --focus-halo: rgba(15, 111, 138, 0.24);
-
-      --danger: #a62b2b;
-      --danger-soft: #fdf1f1;
-      --danger-border: #d48989;
-      --success: #166349;
-      --success-soft: #e9f6f0;
-      --success-border: #8bc4ad;
-      --notice: #784b0f;
-      --notice-soft: #fcf4e4;
-      --notice-border: #d6b67a;
-
-      --swatch-ring: rgba(23, 34, 41, 0.28);
-      --checker-a: #ffffff;
-      --checker-b: #e2e9ee;
-
-      --shadow-shell: 0 1px 2px rgba(23, 34, 41, 0.06), 0 8px 24px rgba(23, 34, 41, 0.06);
-      --shadow-paper: 0 1px 3px rgba(23, 34, 41, 0.10), 0 6px 18px rgba(23, 34, 41, 0.08);
-      --shadow-active: 0 1px 2px rgba(15, 111, 138, 0.18);
-
-      --canvas-max-h: clamp(190px, calc(100vh - 320px), 520px);
-    }
-
-    @supports (height: 100dvh) {
-      :root {
-        --canvas-max-h: clamp(190px, calc(100dvh - 320px), 520px);
-      }
+      --page: #eeeae4;
+      --panel: #f8f6f1;
+      --desk: #e3ded5;
+      --line: #d8d1c6;
+      --text: #28241f;
+      --muted: #665e53;
+      --hover: #ebe5db;
+      --input: #fffefa;
+      --accent: #a3412b;
+      --on-accent: #fff;
+      --active: #f0dcd2;
+      --active-text: #81341f;
+      --focus: #9c3c2a;
+      --paper-line: #cec7bb;
+      --swatch-line: #73685b65;
+      --checker: #e3ded4;
+      --error: #963c2d;
+      --success: #2d664e;
+      --shadow-paper: 0 12px 42px #3c2d1d20, 0 2px 7px #392b1d14;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg-page: #11161a;
-        --bg-panel: #182026;
-        --bg-surface: #202b32;
-        --bg-stage: #0d1216;
-        --bg-control: #243139;
-        --bg-control-hover: #2d3d47;
-        --bg-control-active: #1d282f;
-
-        --ink: #eef4f7;
-        --ink-secondary: #c4d3db;
-        --ink-muted: #a3b6c1;
-
-        --border: #374752;
-        --border-subtle: #2b3942;
-        --border-strong: #627887;
-        --paper-border: #4b5f6d;
-
-        --accent: #63c5de;
-        --accent-hover: #7fd3e8;
-        --accent-active: #4db3ce;
-        --accent-soft: #173640;
-        --accent-ink: #a6e6f5;
-        --on-accent: #09181e;
-
-        --focus: #8ce1f5;
-        --focus-halo: rgba(99, 197, 222, 0.28);
-
-        --danger: #ffa3a3;
-        --danger-soft: #381d20;
-        --danger-border: #964b50;
-        --success: #86ddb7;
-        --success-soft: #18342a;
-        --success-border: #3d8065;
-        --notice: #f0ca86;
-        --notice-soft: #332814;
-        --notice-border: #8c703e;
-
-        --swatch-ring: rgba(238, 244, 247, 0.42);
-        --checker-a: #d8e0e6;
-        --checker-b: #bcc7d0;
-
-        --shadow-shell: 0 1px 2px rgba(0, 0, 0, 0.38), 0 10px 28px rgba(0, 0, 0, 0.32);
-        --shadow-paper: 0 2px 6px rgba(0, 0, 0, 0.45), 0 10px 26px rgba(0, 0, 0, 0.36);
-        --shadow-active: 0 1px 2px rgba(0, 0, 0, 0.35);
+        --page: #1b1a18;
+        --panel: #252321;
+        --desk: #1c1b19;
+        --line: #47423b;
+        --text: #f0eae0;
+        --muted: #bab0a1;
+        --hover: #3a352f;
+        --input: #302d28;
+        --accent: #f4ae7c;
+        --on-accent: #251811;
+        --active: #503526;
+        --active-text: #ffcfaa;
+        --focus: #ffb88b;
+        --paper-line: #635c51;
+        --swatch-line: #efe6d876;
+        --checker: #c9c4bb;
+        --error: #f8ab97;
+        --success: #9cdbb9;
+        --shadow-paper: 0 14px 44px #0007, 0 2px 9px #0005;
       }
     }
 
@@ -120,7 +59,7 @@
     }
 
     [hidden] {
-      display: none !important;
+      display: none!important;
     }
 
     .sr-only {
@@ -135,51 +74,25 @@
       border: 0;
     }
 
+    html,body {
+      margin: 0;
+      min-width: 0;
+    }
+
     body {
-      margin: 0;
-      min-width: 0;
-      min-height: 100vh;
-      padding: 10px;
-      background: var(--bg-page);
-      color: var(--ink);
-      font-family: var(--font-sans);
-      font-size: 14px;
-      line-height: 1.45;
-      -webkit-text-size-adjust: 100%;
+      background: var(--page);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.4;
     }
 
-    @supports (min-height: 100dvh) {
-      body {
-        min-height: 100dvh;
-      }
-    }
-
-    .board-app {
-      display: grid;
-      gap: 8px;
-      width: 100%;
-      max-width: 1120px;
-      min-width: 0;
-      margin: 0 auto;
-      padding: 12px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: var(--shadow-shell);
-      container-type: inline-size;
-    }
-
-    h1, h2, p, dl, dd, ol, ul {
-      margin: 0;
-    }
-
-    ol, ul {
-      padding: 0;
-      list-style: none;
-    }
-
-    button, input, textarea {
+    button,input,textarea {
       font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
     }
 
     :focus-visible {
@@ -187,1040 +100,308 @@
       outline-offset: 2px;
     }
 
-    /* Header */
+    .icon {
+      width: 16px;
+      height: 16px;
+      flex: none;
+      display: block;
+    }
+
+    .board-app {
+      max-width: 1510px;
+      min-width: 0;
+      margin: auto;
+      padding: 0 16px 10px;
+    }
+
     .board-header {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      min-width: 0;
+      gap: 12px;
+      min-height: 55px;
+      border-bottom: 1px solid var(--line);
     }
 
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
+      margin-right: auto;
     }
 
     .board-title {
-      font-size: 1.0625rem;
-      font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: -0.015em;
+      font-size: 17px;
+      font-weight: 680;
+      margin: 0;
       white-space: nowrap;
+      letter-spacing: -.03em;
     }
 
-    .header-actions {
+    .header-actions,.file-actions,.export-group,.history-group {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
+      gap: 3px;
       min-width: 0;
     }
 
-    .file-actions {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      min-width: 0;
-    }
-
-    .export-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    /* Buttons */
-    .btn {
-      appearance: none;
+    .btn,.file-actions .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      min-width: 0;
-      min-height: 34px;
-      padding: 5px 10px;
-      border: 1px solid var(--border-strong);
-      border-radius: 9px;
-      background: var(--bg-control);
-      color: var(--ink);
-      font-size: 0.78rem;
-      font-weight: 560;
-      line-height: 1;
+      gap: 6px;
+      min-height: 32px;
+      min-width: 30px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      padding: 3px 8px;
       white-space: nowrap;
-      cursor: pointer;
-      user-select: none;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
     }
 
-    .btn .icon {
-      width: 14px;
-      height: 14px;
-      flex-shrink: 0;
+    .btn:hover,.layer-vis:hover {
+      background: var(--hover);
     }
 
-    .btn:hover:not(:disabled) {
-      background: var(--bg-control-hover);
-      border-color: var(--accent);
-    }
-
-    .btn:active:not(:disabled) {
-      background: var(--bg-control-active);
-    }
-
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+    .btn:disabled,.layer-vis:disabled {
+      opacity: .41;
+      cursor: default;
+      background: transparent;
     }
 
     .btn-primary {
-      border-color: var(--accent);
       background: var(--accent);
       color: var(--on-accent);
-      font-weight: 650;
-      padding: 5px 12px;
+      font-weight: 680;
+      padding: 3px 12px;
     }
 
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
+    .btn-primary:hover {
+      background: var(--accent);
+      color: var(--on-accent);
+      filter: brightness(1.08);
     }
 
-    .btn-primary:active:not(:disabled) {
-      background: var(--accent-active);
-      border-color: var(--accent-active);
-    }
-
-    .btn-subtle {
-      border-color: var(--border);
-      color: var(--ink-secondary);
-    }
-
-    .btn-subtle:hover:not(:disabled) {
-      color: var(--ink);
-    }
-
-    .btn-danger:hover:not(:disabled) {
-      background: var(--danger-soft);
-      border-color: var(--danger-border);
-      color: var(--danger);
-    }
-
-    .btn-icon {
-      padding: 5px 7px;
-      min-width: 32px;
-    }
-
-    /* Checkbox pills (#transparent, #fill) */
-    .check-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 34px;
-      padding: 4px 10px 4px 8px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--bg-surface);
-      color: var(--ink-secondary);
-      font-size: 0.78rem;
-      font-weight: 600;
-      line-height: 1;
-      white-space: nowrap;
-      cursor: pointer;
-      user-select: none;
-      touch-action: manipulation;
-      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
-    }
-
-    .check-pill:hover {
-      border-color: var(--accent);
-      background: var(--bg-control-hover);
-      color: var(--ink);
-    }
-
-    .check-pill:has(input:checked) {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent-ink);
-    }
-
-    .check-pill:has(input:focus-visible) {
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
-    }
-
-    .check-pill input[type="checkbox"] {
-      width: 15px;
-      height: 15px;
-      margin: 0;
-      accent-color: var(--accent);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .check-pill input[type="checkbox"]:focus-visible {
-      outline: none;
-    }
-
-    /* Studio Toolbar: 4 Brushes + Eraser/Text + Shapes + History */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: stretch;
-      justify-content: space-between;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .tool-rail {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: stretch;
-      gap: 6px;
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-
-    .tool-group {
-      display: flex;
-      align-items: stretch;
-      gap: 3px;
-      min-width: 0;
-      padding: 3px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 11px;
+    .btn-primary:disabled {
+      background: var(--accent);
+      color: var(--on-accent);
+      opacity: .55;
     }
 
     .history-group {
-      display: flex;
-      align-items: center;
-      gap: 4px;
+      padding: 0 8px;
+      border-inline: 1px solid var(--line);
+      margin: 0 5px;
+    }
+
+    .studio {
+      display: grid;
+      grid-template-columns: 46px minmax(0,1fr) 245px;
+      min-width: 0;
+      align-items: start;
+      gap: 12px;
+      margin-top: 11px;
+    }
+
+    .toolbar,.tool-rail {
+      display: grid;
+      gap: 8px;
       min-width: 0;
     }
 
-    /* Tool buttons */
+    .tool-group {
+      display: grid;
+      min-width: 0;
+      gap: 2px;
+    }
+
+    .tool-group + .tool-group {
+      border-top: 1px solid var(--line);
+      padding-top: 7px;
+    }
+
     .btn-tool {
-      position: relative;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      min-height: 44px;
-      padding: 5px 8px;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--ink-secondary);
-      font-size: 0.74rem;
-      font-weight: 560;
-      line-height: 1;
-    }
-
-    .btn-tool:hover:not(:disabled):not([aria-pressed="true"]) {
-      background: var(--bg-control-hover);
-      border-color: var(--border);
-      color: var(--ink);
-    }
-
-    .btn-tool[aria-pressed="true"] {
-      background: var(--accent-soft);
-      border: 2px solid var(--accent);
-      padding: 4px 7px;
-      color: var(--accent-ink);
-      font-weight: 700;
-      box-shadow: var(--shadow-active);
-    }
-
-    /* Non-color active indicator bar on top edge */
-    .btn-tool[aria-pressed="true"]::before {
-      content: "";
-      position: absolute;
-      top: 2px;
-      left: 50%;
-      width: 14px;
-      height: 2px;
-      border-radius: 999px;
-      background: currentColor;
-      transform: translateX(-50%);
-    }
-
-    .btn-brush {
-      min-width: 60px;
-      padding: 7px 8px 5px;
-      gap: 4px;
-    }
-
-    .btn-brush[aria-pressed="true"] {
-      padding: 6px 7px 4px;
-    }
-
-    .brush-head {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .brush-head .icon {
-      width: 13px;
-      height: 13px;
-    }
-
-    /* Pure-CSS material texture previews for the 4 brushes (CSP-safe, no data URLs) */
-    .brush-sample {
-      display: block;
-      position: relative;
-      width: 38px;
-      height: 7px;
-      flex-shrink: 0;
-    }
-
-    /* 1. Pen: crisp, dense, razor-smooth ink stroke */
-    .brush-sample--pen::after {
-      content: "";
-      position: absolute;
-      left: 2px;
-      right: 2px;
-      top: 50%;
-      height: 2.5px;
-      border-radius: 999px;
-      background: currentColor;
-      transform: translateY(-50%);
-    }
-
-    /* 2. Pencil: dry graphite grain with paper tooth texture */
-    .brush-sample--pencil::after {
-      content: "";
-      position: absolute;
-      left: 1px;
-      right: 1px;
-      top: 50%;
-      height: 3.5px;
-      border-radius: 2px;
-      transform: translateY(-50%);
-      opacity: 0.85;
-      background-image:
-        repeating-linear-gradient(
-          90deg,
-          currentColor 0 1.5px,
-          transparent 1.5px 2.7px
-        ),
-        repeating-linear-gradient(
-          135deg,
-          currentColor 0 1px,
-          transparent 1px 2.4px
-        ),
-        linear-gradient(
-          90deg,
-          transparent 0%,
-          currentColor 16%,
-          currentColor 84%,
-          transparent 100%
-        );
-      background-size: 100% 100%;
-    }
-
-    /* 3. Marker: bold angled chisel-tip band with translucent double-pass overlap */
-    .brush-sample--marker::after {
-      content: "";
-      position: absolute;
-      left: 3px;
-      right: 3px;
-      top: 0.5px;
-      bottom: 0.5px;
-      border-radius: 1.5px;
-      transform: skewX(-24deg);
-      background: linear-gradient(
-        90deg,
-        color-mix(in srgb, currentColor 52%, transparent) 0%,
-        color-mix(in srgb, currentColor 64%, transparent) 58%,
-        color-mix(in srgb, currentColor 90%, transparent) 58%,
-        color-mix(in srgb, currentColor 82%, transparent) 100%
-      );
-    }
-
-    /* 4. Watercolor: feathered organic wet wash with pigment-edge bloom */
-    .brush-sample--watercolor::before,
-    .brush-sample--watercolor::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 999px;
-    }
-
-    .brush-sample--watercolor::before {
-      background:
-        radial-gradient(ellipse 38% 90% at 24% 55%, color-mix(in srgb, currentColor 42%, transparent), transparent 85%),
-        radial-gradient(ellipse 46% 95% at 54% 48%, color-mix(in srgb, currentColor 30%, transparent), transparent 85%),
-        radial-gradient(ellipse 40% 85% at 78% 52%, color-mix(in srgb, currentColor 46%, transparent), transparent 82%);
-    }
-
-    .brush-sample--watercolor::after {
-      inset: 1px 2px;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        color-mix(in srgb, currentColor 22%, transparent) 15%,
-        color-mix(in srgb, currentColor 36%, transparent) 50%,
-        color-mix(in srgb, currentColor 26%, transparent) 85%,
-        transparent 100%
-      );
-      border-top: 1px solid color-mix(in srgb, currentColor 44%, transparent);
-      border-bottom: 1px solid color-mix(in srgb, currentColor 38%, transparent);
-    }
-
-    .btn-compact-tool {
-      min-width: 48px;
-      padding: 7px 6px 5px;
-      gap: 4px;
-    }
-
-    .btn-compact-tool[aria-pressed="true"] {
-      padding: 6px 5px 4px;
-    }
-
-    .btn-compact-tool .icon {
-      width: 15px;
-      height: 15px;
-    }
-
-    .btn-history {
-      min-height: 44px;
-      padding: 5px 9px;
-      border-color: var(--border);
-      color: var(--ink-secondary);
-    }
-
-    .btn-history:hover:not(:disabled) {
-      color: var(--ink);
-    }
-
-    /* Contextual tool options strip (#fill-options, #text-options) */
-    .context-options {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px 12px;
+      flex-direction: column;
+      min-height: 37px;
       min-width: 0;
-      padding: 7px 10px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      width: 100%;
+      padding: 2px;
+      gap: 2px;
+      font-size: 10px;
+      line-height: 1.15;
     }
 
-    .context-options:not(:has(> :not([hidden]))) {
+    .btn-tool[aria-pressed=true] {
+      background: var(--active);
+      color: var(--active-text);
+      font-weight: 700;
+      box-shadow: inset 2px 0 var(--accent);
+    }
+
+    .brush-sample,.brush-preview,.tool-sample {
       display: none;
     }
 
-    .context-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .context-hint {
-      color: var(--ink-muted);
-      font-size: 0.75rem;
-    }
-
-    .text-options {
-      flex: 1 1 280px;
-      align-items: flex-start;
-    }
-
-    .text-options-label {
-      padding-top: 6px;
-      color: var(--ink-secondary);
-      font-size: 0.78rem;
-      font-weight: 650;
-      white-space: nowrap;
-    }
-
-    #text-value {
-      flex: 1 1 200px;
-      width: 100%;
-      min-width: 0;
-      min-height: 36px;
-      max-height: 84px;
-      padding: 6px 9px;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      background: var(--bg-control);
-      color: var(--ink);
-      font-size: 0.8125rem;
-      line-height: 1.35;
-      resize: vertical;
-    }
-
-    #text-value::placeholder {
-      color: var(--ink-muted);
-    }
-
-    /* Main Workspace: Canvas + Side Layers Dock on Desktop */
-    .workspace {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
-      min-width: 0;
-      align-items: stretch;
-    }
-
-    /* Canvas stage: drafting mat surrounding a 4:3 paper */
     .board-stage {
+      min-width: 0;
+      min-height: 220px;
       display: grid;
       place-items: center;
-      min-width: 0;
-      padding: 9px;
-      background: var(--bg-stage);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      padding: 12px;
+      background: var(--desk);
+      border-radius: 9px;
     }
 
     .board-frame {
       position: relative;
-      width: min(100%, calc(var(--canvas-max-h) * 4 / 3));
+      width: min(100%,calc(clamp(205px,100dvh - 100px,730px) * 4 / 3));
       max-width: 100%;
-      min-width: 0;
-      padding: 0;
-      background-color: #ffffff;
-      border: 1px solid var(--paper-border);
-      border-radius: 4px;
+      background: #fff;
       box-shadow: var(--shadow-paper);
-      line-height: 0;
-      transition: border-color 120ms ease, box-shadow 120ms ease;
+      border: 1px solid var(--paper-line);
+      border-radius: 2px;
     }
 
-    /* Pure-CSS transparency checkerboard when exporting with transparent background */
-    .board-app:has(#transparent:checked) .board-frame,
-    .board-frame[data-transparent="true"] {
-      background-color: var(--checker-a);
-      background-image:
-        linear-gradient(45deg, var(--checker-b) 25%, transparent 25%),
-        linear-gradient(-45deg, var(--checker-b) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, var(--checker-b) 75%),
-        linear-gradient(-45deg, transparent 75%, var(--checker-b) 75%);
-      background-size: 16px 16px;
-      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-    }
-
-    .board-frame:has(#board:focus-visible) {
-      border-color: var(--focus);
-      box-shadow: 0 0 0 3px var(--focus-halo), var(--shadow-paper);
-    }
-
-    /* Canvas strictly has NO border or padding so pointer & cursor coordinates stay exact */
     #board {
       display: block;
       width: 100%;
       height: auto;
-      aspect-ratio: 4 / 3;
-      border: 0;
+      aspect-ratio: 4/3;
       padding: 0;
-      margin: 0;
-      background: transparent;
-      border-radius: 3px;
+      border: 0;
       touch-action: none;
       cursor: crosshair;
       user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
     }
 
-    .board-app:has([data-tool="text"][aria-pressed="true"]) #board {
-      cursor: text;
-    }
-
-    #board:focus-visible {
-      outline: 2px solid var(--focus);
-      outline-offset: -2px;
+    .board-app:has(#transparent:checked) .board-frame {
+      background: conic-gradient(#fff 25%,var(--checker) 0 50%,#fff 0 75%,var(--checker) 0) 0 0/16px 16px;
     }
 
     #board-cursor {
       position: absolute;
-      z-index: 2;
-      width: 16px;
-      height: 16px;
-      border: 2px solid #0f172a;
-      border-radius: 50%;
-      box-shadow: 0 0 0 1.5px #ffffff, inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 1px 4px rgba(15, 23, 42, 0.35);
-      pointer-events: none;
-      transform: translate(-50%, -50%);
-    }
-
-    #board-cursor::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: #0f6f8a;
-      box-shadow: 0 0 0 1px #ffffff;
-      transform: translate(-50%, -50%);
-    }
-
-    .board-app:has(#eraser[aria-pressed="true"]) #board-cursor {
-      border-radius: 4px;
-    }
-
-    .board-app:has(#eraser[aria-pressed="true"]) #board-cursor::after {
-      width: 3px;
-      height: 3px;
-      background: #0f172a;
-    }
-
-    .board-app:has([data-tool="line"][aria-pressed="true"]) #board-cursor,
-    .board-app:has([data-tool="arrow"][aria-pressed="true"]) #board-cursor,
-    .board-app:has([data-tool="rectangle"][aria-pressed="true"]) #board-cursor,
-    .board-app:has([data-tool="ellipse"][aria-pressed="true"]) #board-cursor {
-      border-radius: 2px;
       width: 14px;
       height: 14px;
+      border-radius: 50%;
+      border: 2px solid #211e19;
+      box-shadow: 0 0 0 1px #fff;
+      pointer-events: none;
+      transform: translate(-50%,-50%);
     }
 
-    .board-app:has([data-tool="text"][aria-pressed="true"]) #board-cursor {
-      width: 4px;
-      height: 20px;
-      border-radius: 2px;
-      background: #0f6f8a;
-      border: 1.5px solid #ffffff;
-      box-shadow: 0 0 0 1.5px #0f172a;
+    .inspector {
+      min-width: 0;
+      align-self: start;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
     }
 
-    .board-app:has([data-tool="text"][aria-pressed="true"]) #board-cursor::after {
+    .controls-tray,.layers-panel,.context-options {
+      padding: 12px;
+      min-width: 0;
+    }
+
+    .layers-panel {
+      border-top: 1px solid var(--line);
+    }
+
+    .paper-space {
+      min-width: 0;
+    }
+
+    .context-options {
+      background: var(--panel);
+      border-radius: 6px;
+      margin-bottom: 7px;
+    }
+
+    .context-options:not(:has(.context-item:not([hidden]))) {
       display: none;
     }
 
-    /* Layers Panel */
-    .layers-panel {
+    .context-item,.text-options {
       display: grid;
-      grid-template-rows: auto auto auto minmax(0, 1fr);
-      gap: 7px;
-      min-width: 0;
-      padding: 9px 10px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      align-content: start;
-    }
-
-    .panel-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .panel-title {
-      font-size: 0.8125rem;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.2;
-    }
-
-    .panel-meta {
-      font-size: 0.72rem;
-      color: var(--ink-muted);
-      white-space: nowrap;
-    }
-
-    .layer-toolbar {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto auto;
       gap: 4px;
-      min-width: 0;
     }
 
-    .layer-toolbar .btn {
-      min-height: 30px;
-      font-size: 0.75rem;
-      padding: 4px 7px;
+    .context-hint {
+      display: none;
     }
 
-    .layer-rename {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .layer-rename-label {
-      color: var(--ink-secondary);
-      font-size: 0.74rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    #layer-name {
+    textarea,#layer-name {
+      display: block;
       width: 100%;
       min-width: 0;
-      min-height: 30px;
-      padding: 4px 8px;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      background: var(--bg-control);
-      color: var(--ink);
-      font-size: 0.78rem;
-      line-height: 1.2;
+      border: 1px solid var(--line);
+      background: var(--input);
+      border-radius: 5px;
+      padding: 5px 7px;
     }
 
-    #layer-name::placeholder {
-      color: var(--ink-muted);
+    textarea {
+      resize: vertical;
     }
 
-    .layer-list {
-      display: grid;
-      gap: 4px;
-      min-width: 0;
-      align-content: start;
-    }
-
-    .layer-item {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: stretch;
-      gap: 4px;
-      min-width: 0;
-      padding: 2px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--bg-control);
-      transition: border-color 120ms ease, background-color 120ms ease, opacity 120ms ease;
-    }
-
-    .layer-item:has([data-action="select"][aria-pressed="true"]) {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      box-shadow: inset 0 0 0 1px var(--accent);
-    }
-
-    .layer-item:has([data-action="visibility"][aria-pressed="false"]) {
-      border-style: dashed;
-      background: var(--bg-surface);
-    }
-
-    .layer-item:has([data-action="visibility"][aria-pressed="false"]) .layer-label {
-      color: var(--ink-muted);
-      text-decoration: line-through;
-    }
-
-    .layer-select,
-    .layer-vis {
-      appearance: none;
-      display: inline-flex;
-      align-items: center;
-      min-width: 0;
-      min-height: 30px;
-      border: 0;
-      border-radius: 7px;
-      background: transparent;
-      color: var(--ink);
-      font-size: 0.78rem;
-      line-height: 1.2;
-      cursor: pointer;
-      user-select: none;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      transition: background-color 120ms ease, color 120ms ease;
-    }
-
-    .layer-select {
-      gap: 6px;
-      padding: 4px 7px;
-      text-align: left;
-      font-weight: 560;
-    }
-
-    .layer-select:hover {
-      background: var(--bg-control-hover);
-    }
-
-    .layer-select[aria-pressed="true"] {
-      color: var(--accent-ink);
-      font-weight: 700;
-    }
-
-    .layer-select[aria-pressed="true"]:hover {
-      background: transparent;
-    }
-
-    .layer-indicator {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      border: 1.5px solid var(--border-strong);
-      background: transparent;
-      flex-shrink: 0;
-    }
-
-    .layer-select[aria-pressed="true"] .layer-indicator {
-      border-color: currentColor;
-      background: currentColor;
-    }
-
-    .layer-label {
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .layer-vis {
-      gap: 4px;
-      padding: 4px 7px;
-      color: var(--ink-secondary);
-      font-size: 0.72rem;
-      font-weight: 600;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .layer-vis:hover {
-      background: var(--bg-control-hover);
-      color: var(--ink);
-    }
-
-    .layer-vis .icon {
-      width: 14px;
-      height: 14px;
-      flex-shrink: 0;
-    }
-
-    .layer-vis .icon-eye-slash {
-      display: none;
-    }
-
-    .layer-vis[aria-pressed="false"] {
-      color: var(--ink-secondary);
-    }
-
-    .layer-vis[aria-pressed="false"] .icon-eye-open {
-      display: none;
-    }
-
-    .layer-vis[aria-pressed="false"] .icon-eye-slash {
-      display: block;
-    }
-
-    /* Palette & Brush Controls Tray */
-    .controls-tray {
-      display: grid;
-      grid-template-columns: minmax(0, auto) minmax(180px, 1fr);
-      align-items: start;
-      gap: 8px 16px;
-      min-width: 0;
-      padding: 8px 11px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-
-    .palette-section {
-      display: grid;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .palette-head {
+    .palette-head,.panel-head,.layer-toolbar,.layer-rename,.layer-item,.recent-block {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px 10px;
-      min-width: 0;
+      gap: 7px;
     }
 
-    .control-label {
-      color: var(--ink-secondary);
-      font-size: 0.78rem;
-      font-weight: 680;
-      white-space: nowrap;
+    .control-label,.panel-title {
+      font-size: 12px;
+      font-weight: 650;
+      margin: 0;
     }
 
-    .palette-tools {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
+    .panel-head > span,.recent-label,.layer-rename-label {
+      color: var(--muted);
+      font-size: 11px;
     }
 
-    /* 32-color curated swatch matrix: 8 columns x 4 rows */
     .swatches {
       display: grid;
-      grid-template-columns: repeat(8, 26px);
+      grid-template-columns: repeat(8,minmax(0,1fr));
       gap: 4px;
-      min-width: 0;
+      margin: 7px 0 0;
     }
 
-    /* Subtle tonal separation between Row 1 (Core Inks) and Rows 2-4 (Light -> Deep) */
-    .swatches .swatch:nth-child(n + 9):nth-child(-n + 16) {
-      margin-top: 3px;
+    .swatches > div {
+      display: contents;
     }
 
     .swatch {
-      appearance: none;
-      position: relative;
-      display: inline-grid;
-      place-items: center;
-      width: 26px;
-      height: 26px;
-      min-width: 24px;
-      min-height: 24px;
+      width: 100%;
+      aspect-ratio: 1;
+      min-width: 0;
       padding: 0;
-      border: 1.5px solid var(--swatch-ring);
-      border-radius: 7px;
-      background: var(--swatch, #182026);
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform 100ms ease, box-shadow 120ms ease, border-color 120ms ease;
+      border: 1px solid var(--swatch-line);
+      background: var(--swatch);
+      border-radius: 5px;
     }
 
-    /* Row 1: Core studio inks (1st default #182026, 2nd dark #0f6f8a for automation) */
-    .swatch[data-color="#182026"] { --swatch: #182026; }
-    .swatch[data-color="#0f6f8a"] { --swatch: #0f6f8a; }
-    .swatch[data-color="#c23630"] { --swatch: #c23630; }
-    .swatch[data-color="#b55d14"] { --swatch: #b55d14; }
-    .swatch[data-color="#9e7509"] { --swatch: #9e7509; }
-    .swatch[data-color="#1c754d"] { --swatch: #1c754d; }
-    .swatch[data-color="#2952a3"] { --swatch: #2952a3; }
-    .swatch[data-color="#5e42a6"] { --swatch: #5e42a6; }
-
-    /* Row 2: Light / pastel tones */
-    .swatch[data-color="#ffffff"] { --swatch: #ffffff; }
-    .swatch[data-color="#bce6ed"] { --swatch: #bce6ed; }
-    .swatch[data-color="#f9c6c8"] { --swatch: #f9c6c8; }
-    .swatch[data-color="#fcd8b6"] { --swatch: #fcd8b6; }
-    .swatch[data-color="#fae8a5"] { --swatch: #fae8a5; }
-    .swatch[data-color="#bfe8cf"] { --swatch: #bfe8cf; }
-    .swatch[data-color="#c4d9fa"] { --swatch: #c4d9fa; }
-    .swatch[data-color="#decbf7"] { --swatch: #decbf7; }
-
-    /* Row 3: Mid / vibrant tones */
-    .swatch[data-color="#aebbc6"] { --swatch: #aebbc6; }
-    .swatch[data-color="#1fa0b8"] { --swatch: #1fa0b8; }
-    .swatch[data-color="#e6555a"] { --swatch: #e6555a; }
-    .swatch[data-color="#eb8328"] { --swatch: #eb8328; }
-    .swatch[data-color="#e3ad1b"] { --swatch: #e3ad1b; }
-    .swatch[data-color="#30a66c"] { --swatch: #30a66c; }
-    .swatch[data-color="#3c78e0"] { --swatch: #3c78e0; }
-    .swatch[data-color="#8d5ee8"] { --swatch: #8d5ee8; }
-
-    /* Row 4: Deep / dark tones */
-    .swatch[data-color="#566673"] { --swatch: #566673; }
-    .swatch[data-color="#0b485c"] { --swatch: #0b485c; }
-    .swatch[data-color="#7d1d24"] { --swatch: #7d1d24; }
-    .swatch[data-color="#7a3610"] { --swatch: #7a3610; }
-    .swatch[data-color="#5e4708"] { --swatch: #5e4708; }
-    .swatch[data-color="#134d34"] { --swatch: #134d34; }
-    .swatch[data-color="#1b3470"] { --swatch: #1b3470; }
-    .swatch[data-color="#432475"] { --swatch: #432475; }
-
-    .swatch:hover {
-      transform: scale(1.08);
-      z-index: 1;
+    .swatch[aria-pressed=true] {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
     }
 
-    /* Dual-contrast active indicator works on EVERY swatch (including dynamic #recent-colors) */
-    .swatch[aria-pressed="true"] {
-      border-color: var(--bg-surface);
-      box-shadow: 0 0 0 2px var(--accent);
-      z-index: 1;
-    }
-
-    .swatch[aria-pressed="true"]::after {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 0 0 1.5px rgba(15, 23, 42, 0.78);
-    }
-
-    .custom-color {
+    .custom-color,.check-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      min-height: 28px;
-      padding: 2px 8px 2px 4px;
-      border: 1px solid var(--border-strong);
-      border-radius: 999px;
-      background: var(--bg-control);
-      color: var(--ink-secondary);
-      font-size: 0.74rem;
-      font-weight: 600;
+      color: var(--muted);
       white-space: nowrap;
-      cursor: pointer;
-      user-select: none;
-      transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
-    }
-
-    .custom-color:hover {
-      border-color: var(--accent);
-      background: var(--bg-control-hover);
-      color: var(--ink);
-    }
-
-    .custom-color:has(#color:focus-visible) {
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
-    }
-
-    .custom-color[data-active="true"] {
-      border-color: var(--accent);
-      box-shadow: inset 0 0 0 1px var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent-ink);
-    }
-
-    /* While erasing, soften active color highlight without losing clarity */
-    .board-app:has(#eraser[aria-pressed="true"]) .swatch[aria-pressed="true"] {
-      box-shadow: 0 0 0 1.5px var(--border-strong);
-    }
-
-    .board-app:has(#eraser[aria-pressed="true"]) .swatch[aria-pressed="true"]:hover {
-      box-shadow: 0 0 0 2px var(--accent);
-    }
-
-    .board-app:has(#eraser[aria-pressed="true"]) .custom-color[data-active="true"] {
-      border-color: var(--border-strong);
-      box-shadow: none;
-      background: var(--bg-control);
-      color: var(--ink-secondary);
+      font-size: 11px;
     }
 
     #color {
       appearance: none;
-      -webkit-appearance: none;
-      width: 19px;
-      height: 19px;
+      border: 0;
+      width: 20px;
+      height: 20px;
       padding: 0;
-      margin: 0;
-      border: 1.5px solid var(--swatch-ring);
-      border-radius: 50%;
-      background: transparent;
+      background: none;
       cursor: pointer;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-
-    #color:focus-visible {
-      outline: none;
     }
 
     #color::-webkit-color-swatch-wrapper {
@@ -1228,697 +409,483 @@
     }
 
     #color::-webkit-color-swatch {
-      border: 0;
-      border-radius: 50%;
+      border: 1px solid var(--swatch-line);
+      border-radius: 4px;
     }
 
     #color::-moz-color-swatch {
-      border: 0;
-      border-radius: 50%;
+      border: 1px solid var(--swatch-line);
+      border-radius: 4px;
     }
 
-    /* Recent colors row (auto-hides until JS populates button.swatch items) */
     .recent-block {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      padding-top: 6px;
-      border-top: 1px solid var(--border-subtle);
+      justify-content: start;
+      margin-top: 9px;
     }
 
     .recent-block:has(#recent-colors:empty) {
       display: none;
     }
 
-    .recent-label {
-      color: var(--ink-muted);
-      font-size: 0.72rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
     #recent-colors {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       gap: 4px;
-      min-width: 0;
     }
 
     #recent-colors .swatch {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
+      width: 18px;
     }
 
-    /* Brush sliders: Size & Opacity */
     .sliders-section {
       display: grid;
-      gap: 10px;
-      min-width: 0;
-      padding-left: 14px;
-      border-left: 1px solid var(--border);
-      align-content: center;
-      align-self: stretch;
+      gap: 4px;
+      margin-top: 11px;
     }
 
     .slider-block {
       display: grid;
-      grid-template-columns: 4.5em minmax(0, 1fr) 3.4em;
+      grid-template-columns: 58px minmax(0,1fr) 39px;
       align-items: center;
-      gap: 8px;
-      min-width: 0;
+      gap: 4px;
     }
 
     .slider-wrap {
       display: flex;
-      align-items: center;
-      gap: 7px;
       min-width: 0;
+      align-items: center;
     }
 
-    .size-dot {
-      border-radius: 50%;
-      background: var(--ink-muted);
-      flex-shrink: 0;
-    }
-
-    .size-dot-min {
-      width: 4px;
-      height: 4px;
-    }
-
-    .size-dot-max {
-      width: 11px;
-      height: 11px;
-    }
-
-    .opacity-chip {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      border: 1px solid var(--border-strong);
-      flex-shrink: 0;
-    }
-
-    .opacity-chip-low {
-      background: color-mix(in srgb, var(--ink) 18%, transparent);
-    }
-
-    .opacity-chip-high {
-      background: var(--ink-secondary);
+    .slider-wrap span {
+      display: none;
     }
 
     .range-input {
       width: 100%;
       min-width: 0;
-      min-height: 28px;
+      min-height: 24px;
       margin: 0;
       accent-color: var(--accent);
-      cursor: pointer;
     }
 
     .slider-value {
+      font-size: 11px;
       text-align: right;
-      font-size: 0.78rem;
-      font-weight: 650;
       font-variant-numeric: tabular-nums;
-      color: var(--ink);
+      color: var(--muted);
       white-space: nowrap;
     }
 
-    /* Footer: status & keyboard help */
+    .layer-toolbar {
+      margin-top: 5px;
+      justify-content: start;
+    }
+
+    .layer-toolbar .btn:first-child {
+      margin-right: auto;
+    }
+
+    .layer-rename {
+      margin-top: 6px;
+    }
+
+    .layer-rename-label {
+      white-space: nowrap;
+    }
+
+    .layer-list {
+      display: grid;
+      gap: 3px;
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0;
+    }
+
+    .layer-item {
+      border-radius: 5px;
+      padding-inline: 2px;
+    }
+
+    .layer-item:has(.layer-select[aria-pressed=true]) {
+      background: var(--active);
+    }
+
+    .layer-select,.layer-vis {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 27px;
+      border: 0;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .layer-select {
+      flex: 1;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .layer-select[aria-pressed=true] {
+      color: var(--active-text);
+      font-weight: 650;
+    }
+
+    .layer-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .layer-vis {
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .layer-vis[aria-pressed=true] .icon-eye-slash,.layer-vis[aria-pressed=false] .icon-eye-open {
+      display: none;
+    }
+
+    .layer-indicator {
+      width: 5px;
+      height: 5px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      flex: none;
+    }
+
+    .layer-select[aria-pressed=true] .layer-indicator {
+      background: currentColor;
+    }
+
+    .paper-settings {
+      padding: 0 12px 11px;
+    }
+
+    input[type=checkbox] {
+      accent-color: var(--accent);
+    }
+
     .board-footer {
       position: relative;
-      display: grid;
-      gap: 8px;
-      min-width: 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      min-height: 30px;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 11px;
     }
 
     .status {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
+      margin: 0;
+      padding: 5px 0;
       min-width: 0;
-      padding: 7px 10px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--bg-surface);
-      color: var(--ink-secondary);
-      font-size: 0.8125rem;
-      font-weight: 550;
-      line-height: 1.4;
       overflow-wrap: anywhere;
     }
 
-    .status:empty {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      border: 0;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-
-    .status::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      margin-top: 0.36em;
-      border-radius: 50%;
-      background: var(--ink-muted);
-      flex-shrink: 0;
-    }
-
-    .status[data-state="success"] {
-      background: var(--success-soft);
-      border-color: var(--success-border);
+    .status[data-state=success] {
       color: var(--success);
     }
 
-    .status[data-state="success"]::before {
-      width: 6px;
-      height: 10px;
-      margin-top: 0.2em;
-      border-radius: 0;
-      background: transparent;
-      border-right: 2px solid currentColor;
-      border-bottom: 2px solid currentColor;
-      transform: rotate(42deg);
+    .status[data-state=error] {
+      color: var(--error);
     }
 
-    .status[data-state="error"] {
-      background: var(--danger-soft);
-      border-color: var(--danger-border);
-      color: var(--danger);
-    }
-
-    .status[data-state="error"]::before {
-      width: 8px;
-      height: 8px;
-      margin-top: 0.34em;
-      border-radius: 1px;
-      background: currentColor;
-      transform: rotate(45deg);
-    }
-
-    .status[data-state="notice"] {
-      background: var(--notice-soft);
-      border-color: var(--notice-border);
-      color: var(--notice);
-    }
-
-    .status[data-state="notice"]::before {
-      width: 8px;
-      height: 8px;
-      margin-top: 0.34em;
-      border-radius: 50%;
-      background: transparent;
-      border: 2px solid currentColor;
-    }
-
-    /* Collapsible keyboard help */
     .help-panel {
-      min-width: 0;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg-surface);
+      margin-left: auto;
     }
 
     .help-toggle {
       display: flex;
+      gap: 5px;
       align-items: center;
-      gap: 6px;
-      min-height: 32px;
-      padding: 5px 10px;
-      color: var(--ink-secondary);
-      font-size: 0.78rem;
-      font-weight: 600;
-      list-style: none;
       cursor: pointer;
-      user-select: none;
-      border-radius: 9px;
+      white-space: nowrap;
+      min-height: 24px;
+      list-style: none;
     }
 
     .help-toggle::-webkit-details-marker {
       display: none;
     }
 
-    .help-toggle:hover {
-      color: var(--ink);
-    }
-
     .help-toggle .icon {
       width: 14px;
       height: 14px;
-      flex-shrink: 0;
-    }
-
-    .help-toggle .chevron {
-      width: 14px;
-      height: 14px;
-      margin-left: auto;
-      flex-shrink: 0;
-      transition: transform 140ms ease;
-    }
-
-    .help-panel[open] .help-toggle .chevron {
-      transform: rotate(180deg);
     }
 
     .help-body {
-      display: grid;
-      gap: 8px;
-      padding: 0 10px 10px;
-      border-top: 1px solid var(--border);
-      color: var(--ink-secondary);
-      font-size: 0.76rem;
-    }
-
-    .help-lead {
-      padding-top: 8px;
-      color: var(--ink-muted);
+      padding: 8px;
+      color: var(--text);
+      max-width: 440px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
     }
 
     .shortcut-list {
+      margin: 4px 0;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px 12px;
-      min-width: 0;
+      gap: 4px;
     }
 
     .shortcut-item {
       display: flex;
-      flex-wrap: wrap;
+      gap: 8px;
       align-items: baseline;
-      gap: 4px 6px;
-      min-width: 0;
-    }
-
-    .shortcut-item dt {
-      display: inline-flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 3px;
-      color: var(--ink);
-      font-weight: 600;
     }
 
     .shortcut-item dd {
-      color: var(--ink-muted);
+      margin: 0;
+      color: var(--muted);
     }
 
     kbd {
-      display: inline-block;
-      padding: 1px 5px;
-      border: 1px solid var(--border-strong);
-      border-bottom-width: 2px;
-      border-radius: 5px;
-      background: var(--bg-control);
-      color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 600;
-      line-height: 1.3;
+      font: inherit;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 1px 4px;
     }
 
-    /* Desktop wide workspace: Canvas left + Layers dock right beside canvas, Palette full-width below */
-    @container (min-width: 720px) {
-      .workspace {
-        grid-template-columns: minmax(0, 1fr) 224px;
-        grid-template-areas:
-          "stage layers"
-          "controls controls";
-        gap: 9px 10px;
+    @media (max-width:760px) {
+      .board-app {
+        padding: 0 8px 7px;
       }
-
-      .board-stage {
-        grid-area: stage;
-      }
-
-      .layers-panel {
-        grid-area: layers;
-      }
-
-      .controls-tray {
-        grid-area: controls;
-        grid-template-columns: minmax(0, auto) minmax(240px, 1fr);
-      }
-
-      .swatches {
-        grid-template-columns: repeat(8, 26px);
-        gap: 4px;
-      }
-
-      .swatch {
-        width: 26px;
-        height: 26px;
-      }
-    }
-
-    /* Medium containers: stack controls cleanly */
-    @container (max-width: 640px) {
-      .controls-tray {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 10px;
-      }
-
-      .sliders-section {
-        padding-left: 0;
-        padding-top: 9px;
-        border-left: 0;
-        border-top: 1px solid var(--border);
-        gap: 8px;
-      }
-
-      .shortcut-list {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    /* Compact / side-panel layout (280px–460px) */
-    @container (max-width: 480px) {
       .board-header {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 6px;
-      }
-
-      .header-actions {
-        display: contents;
-      }
-
-      .export-group {
-        grid-row: 1;
-        grid-column: 2;
-        justify-content: flex-end;
-        gap: 4px;
-      }
-
-      .file-actions {
-        grid-row: 2;
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 4px;
-      }
-
-      .file-actions .btn {
-        min-height: 30px;
-        padding: 4px;
-        font-size: 0.73rem;
         gap: 3px;
+        min-height: 43px;
       }
-
-      .toolbar {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 5px;
+      .board-title {
+        font-size: 14px;
       }
-
-      .tool-rail {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 4px;
-      }
-
-      .brush-group {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-
-      .shape-group {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-
-      .aux-group {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .aux-group .btn-compact-tool {
-        flex-direction: row;
-        min-height: 32px;
-        padding: 4px 6px;
-        gap: 5px;
-      }
-
-      .aux-group .btn-compact-tool[aria-pressed="true"] {
-        padding: 3px 5px;
-      }
-
-      .history-group {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-
-      .btn-brush {
-        min-width: 0;
-        min-height: 40px;
-        padding: 6px 3px 4px;
-      }
-
-      .btn-brush[aria-pressed="true"] {
-        padding: 5px 2px 3px;
-      }
-
-      .brush-head {
+      .header-actions {
         gap: 2px;
       }
-
-      .brush-head .icon {
-        width: 12px;
-        height: 12px;
+      .header-actions .btn {
+        padding: 2px 4px;
+        min-width: 26px;
       }
-
-      .brush-sample {
-        width: 34px;
+      .file-actions .btn span,.history-group .btn span,.export-prefix {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
       }
-
-      .btn-compact-tool {
-        min-width: 0;
-        min-height: 38px;
-        padding: 6px 3px 4px;
+      .history-group {
+        margin: 0 2px;
+        padding: 0 2px;
+        gap: 0;
+        border: 0;
+      }
+      .history-group .btn {
+        padding: 2px;
+      }
+      .btn-primary {
+        font-size: 11px;
+      }
+      .studio {
+        grid-template-columns: minmax(0,1fr);
+        gap: 7px;
+        margin-top: 5px;
+      }
+      .toolbar,.tool-rail {
+        display: grid;
         gap: 3px;
+        min-width: 0;
       }
-
-      .btn-compact-tool[aria-pressed="true"] {
-        padding: 5px 2px 3px;
+      .tool-rail {
+        grid-template-columns: 2fr 1fr;
+        align-items: start;
       }
-
-      .btn-history {
-        min-height: 32px;
-        padding: 4px;
+      .tool-group {
+        display: grid;
+        gap: 2px;
       }
-
-      .board-stage {
-        padding: 6px;
-      }
-
-      .swatches {
-        grid-template-columns: repeat(8, minmax(24px, 1fr));
-        gap: 4px;
-      }
-
-      .swatch {
-        width: 100%;
-        height: auto;
-        aspect-ratio: 1 / 1;
-      }
-
-      .slider-block {
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 2px 8px;
-      }
-
-      .slider-block > .control-label {
-        grid-row: 1;
-        grid-column: 1;
-      }
-
-      .slider-block > .slider-value {
-        grid-row: 1;
-        grid-column: 2;
-      }
-
-      .slider-block > .slider-wrap {
-        grid-row: 2;
-        grid-column: 1 / -1;
-      }
-
-      .text-options {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 4px;
-      }
-
-      .text-options-label {
+      .tool-group + .tool-group {
+        border: 0;
         padding-top: 0;
       }
-    }
-
-    @container (max-width: 300px) {
-      .controls-tray,
-      .layers-panel {
-        padding: 8px;
+      .brush-group {
+        grid-template-columns: repeat(4,minmax(0,1fr));
       }
-
-      .check-pill {
-        padding: 4px 6px;
-        gap: 4px;
-        font-size: 0.72rem;
+      .aux-group {
+        grid-template-columns: repeat(2,minmax(0,1fr));
       }
-
-      .btn-primary {
-        padding: 5px 8px;
-        font-size: 0.74rem;
+      .shape-group {
+        grid-column: 1/-1;
+        grid-template-columns: repeat(4,minmax(0,1fr));
       }
-
       .btn-tool {
-        font-size: 0.7rem;
+        min-height: 31px;
+        gap: 2px;
+        font-size: 10px;
       }
-
-      .brush-head .icon {
-        display: none;
+      .btn-tool[aria-pressed=true] {
+        box-shadow: inset 0 -2px var(--accent);
       }
-
-      .brush-sample {
-        width: 32px;
-      }
-
-      .file-actions .btn .icon {
-        display: none;
-      }
-
-      .swatches {
-        gap: 3px;
-      }
-
-      .custom-color {
-        padding: 2px 6px 2px 3px;
-        gap: 4px;
-        font-size: 0.72rem;
-      }
-
-      #color {
-        width: 18px;
-        height: 18px;
-      }
-    }
-
-    @media (max-width: 340px) {
-      body {
+      .board-stage {
+        min-height: 0;
         padding: 6px;
       }
-
-      .board-app {
-        gap: 7px;
-        padding: 8px;
-        border-radius: 12px;
-      }
-    }
-
-    /* Touch comfort */
-    @media (pointer: coarse) {
-      .btn,
-      .check-pill,
-      .help-toggle {
-        min-height: 42px;
-      }
-
-      .btn-tool {
-        min-height: 46px;
-      }
-
-      .layer-toolbar .btn {
-        min-height: 38px;
-      }
-
-      .layer-select,
-      .layer-vis,
-      #layer-name {
-        min-height: 38px;
-      }
-
-      .swatches {
-        grid-template-columns: repeat(8, minmax(28px, 1fr));
-        gap: 5px;
-      }
-
-      .swatch {
-        min-width: 28px;
-        min-height: 28px;
-      }
-
-      #recent-colors .swatch {
-        width: 30px;
-        height: 30px;
-      }
-
-      .custom-color {
-        min-height: 36px;
-        padding: 3px 8px 3px 4px;
-      }
-
-      #color {
-        width: 24px;
-        height: 24px;
-      }
-
-      .range-input {
-        min-height: 36px;
-      }
-    }
-
-    @media (pointer: coarse) and (max-width: 300px) {
-      .swatches {
-        grid-template-columns: repeat(6, minmax(30px, 1fr));
-        gap: 5px;
-      }
-
-      .swatches .swatch:nth-child(n + 9):nth-child(-n + 16) {
-        margin-top: 0;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        transition: none !important;
-        animation: none !important;
-      }
-
-      .swatch:hover {
-        transform: none;
-      }
-    }
-
-    @media (forced-colors: active) {
       .board-frame {
-        border: 1px solid CanvasText;
+        width: 100%;
       }
-
-      #board-cursor {
-        border-color: Highlight;
+      .controls-tray,.layers-panel,.context-options {
+        padding: 9px;
       }
-
-      #board-cursor::after {
-        background: Highlight;
+      .context-options {
+        margin-bottom: 5px;
       }
+    }
 
-      .btn-tool[aria-pressed="true"],
-      .layer-item:has([data-action="select"][aria-pressed="true"]) {
-        border: 2px solid Highlight;
-        color: Highlight;
+    @media (pointer:coarse) {
+      .btn,.layer-select,.layer-vis {
+        min-height: 36px;
       }
+      .range-input {
+        min-height: 31px;
+      }
+    }
 
-      .swatch[aria-pressed="true"] {
+    @media (forced-colors:active) {
+      .btn-tool[aria-pressed=true],.swatch[aria-pressed=true] {
         outline: 2px solid Highlight;
-        outline-offset: 2px;
       }
+    }
+
+    .swatch[data-color="#182026"] {
+      --swatch: #182026;
+    }
+
+    .swatch[data-color="#0f6f8a"] {
+      --swatch: #0f6f8a;
+    }
+
+    .swatch[data-color="#c23630"] {
+      --swatch: #c23630;
+    }
+
+    .swatch[data-color="#b55d14"] {
+      --swatch: #b55d14;
+    }
+
+    .swatch[data-color="#9e7509"] {
+      --swatch: #9e7509;
+    }
+
+    .swatch[data-color="#1c754d"] {
+      --swatch: #1c754d;
+    }
+
+    .swatch[data-color="#2952a3"] {
+      --swatch: #2952a3;
+    }
+
+    .swatch[data-color="#5e42a6"] {
+      --swatch: #5e42a6;
+    }
+
+    .swatch[data-color="#ffffff"] {
+      --swatch: #ffffff;
+    }
+
+    .swatch[data-color="#bce6ed"] {
+      --swatch: #bce6ed;
+    }
+
+    .swatch[data-color="#f9c6c8"] {
+      --swatch: #f9c6c8;
+    }
+
+    .swatch[data-color="#fcd8b6"] {
+      --swatch: #fcd8b6;
+    }
+
+    .swatch[data-color="#fae8a5"] {
+      --swatch: #fae8a5;
+    }
+
+    .swatch[data-color="#bfe8cf"] {
+      --swatch: #bfe8cf;
+    }
+
+    .swatch[data-color="#c4d9fa"] {
+      --swatch: #c4d9fa;
+    }
+
+    .swatch[data-color="#decbf7"] {
+      --swatch: #decbf7;
+    }
+
+    .swatch[data-color="#aebbc6"] {
+      --swatch: #aebbc6;
+    }
+
+    .swatch[data-color="#1fa0b8"] {
+      --swatch: #1fa0b8;
+    }
+
+    .swatch[data-color="#e6555a"] {
+      --swatch: #e6555a;
+    }
+
+    .swatch[data-color="#eb8328"] {
+      --swatch: #eb8328;
+    }
+
+    .swatch[data-color="#e3ad1b"] {
+      --swatch: #e3ad1b;
+    }
+
+    .swatch[data-color="#30a66c"] {
+      --swatch: #30a66c;
+    }
+
+    .swatch[data-color="#3c78e0"] {
+      --swatch: #3c78e0;
+    }
+
+    .swatch[data-color="#8d5ee8"] {
+      --swatch: #8d5ee8;
+    }
+
+    .swatch[data-color="#566673"] {
+      --swatch: #566673;
+    }
+
+    .swatch[data-color="#0b485c"] {
+      --swatch: #0b485c;
+    }
+
+    .swatch[data-color="#7d1d24"] {
+      --swatch: #7d1d24;
+    }
+
+    .swatch[data-color="#7a3610"] {
+      --swatch: #7a3610;
+    }
+
+    .swatch[data-color="#5e4708"] {
+      --swatch: #5e4708;
+    }
+
+    .swatch[data-color="#134d34"] {
+      --swatch: #134d34;
+    }
+
+    .swatch[data-color="#1b3470"] {
+      --swatch: #1b3470;
+    }
+
+    .swatch[data-color="#432475"] {
+      --swatch: #432475;
     }
   </style>
 </head>
@@ -1931,7 +898,7 @@
 
       <div class="header-actions">
         <div class="file-actions" role="group" aria-label="图片与工程文件">
-          <button id="import-image" class="btn btn-subtle" type="button" title="导入图片到当前图层">
+          <button id="import-image" class="btn btn-subtle" type="button" title="导入图片为图层">
             <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <rect x="2" y="2.75" width="12" height="10.5" rx="1.75"/>
               <circle cx="5.75" cy="6.25" r="1.15"/>
@@ -1959,24 +926,46 @@
           </button>
         </div>
 
+      <div class="history-group" role="group" aria-label="画布历史与清空">
+        <button id="undo" class="btn btn-history" type="button" disabled title="撤销（Ctrl/Cmd+Z）">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M5.5 4.25 2.5 7.25l3 3"/>
+            <path d="M2.75 7.25h6.5a3.5 3.5 0 1 1 0 7H7.5"/>
+          </svg>
+          <span>撤销</span>
+        </button>
+        <button id="redo" class="btn btn-history" type="button" disabled title="重做（Ctrl/Cmd+Shift+Z）">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="m10.5 4.25 3 3-3 3"/>
+            <path d="M13.25 7.25h-6.5a3.5 3.5 0 1 0 0 7H8.5"/>
+          </svg>
+          <span>重做</span>
+        </button>
+        <button id="clear" class="btn btn-history btn-danger" type="button" disabled title="清空当前图层">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M2.75 4.5h10.5"/>
+            <path d="M6 4.5V3.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 .75.75V4.5"/>
+            <path d="M4.25 4.5 5 12.75a1 1 0 0 0 1 .9h4a1 1 0 0 0 1-.9l.75-8.25"/>
+          </svg>
+          <span>清空</span>
+        </button>
+      </div>
+
         <div class="export-group">
-          <label class="check-pill" for="transparent" title="导出 PNG 时保留透明背景">
-            <input id="transparent" type="checkbox">
-            <span>透明底</span>
-          </label>
           <button id="export" class="btn btn-primary" type="button" disabled>
             <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <path d="M8 2.25v7.5"/>
               <path d="m4.75 6.75 3.25 3.25 3.25-3.25"/>
               <path d="M2.5 11.75v1a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1"/>
             </svg>
-            <span>导出 PNG</span>
+            <span><span class="export-prefix">导出 </span>PNG</span>
           </button>
         </div>
       </div>
     </header>
 
-    <div class="toolbar" role="group" aria-label="绘图工具与历史操作">
+    <div class="studio">
+    <div class="toolbar" role="group" aria-label="绘图工具">
       <div class="tool-rail">
         <div class="tool-group brush-group" role="group" aria-label="四种画笔">
           <button id="pen" class="btn btn-tool btn-brush" type="button" data-tool="pen" aria-pressed="true" title="钢笔：流畅均匀线条">
@@ -2076,39 +1065,15 @@
         </div>
       </div>
 
-      <div class="history-group" role="group" aria-label="画布历史与清空">
-        <button id="undo" class="btn btn-history" type="button" disabled title="撤销（Ctrl/Cmd+Z）">
-          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M5.5 4.25 2.5 7.25l3 3"/>
-            <path d="M2.75 7.25h6.5a3.5 3.5 0 1 1 0 7H7.5"/>
-          </svg>
-          <span>撤销</span>
-        </button>
-        <button id="redo" class="btn btn-history" type="button" disabled title="重做（Ctrl/Cmd+Shift+Z）">
-          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="m10.5 4.25 3 3-3 3"/>
-            <path d="M13.25 7.25h-6.5a3.5 3.5 0 1 0 0 7H8.5"/>
-          </svg>
-          <span>重做</span>
-        </button>
-        <button id="clear" class="btn btn-history btn-danger" type="button" disabled title="清空当前图层">
-          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M2.75 4.5h10.5"/>
-            <path d="M6 4.5V3.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 .75.75V4.5"/>
-            <path d="M4.25 4.5 5 12.75a1 1 0 0 0 1 .9h4a1 1 0 0 0 1-.9l.75-8.25"/>
-          </svg>
-          <span>清空</span>
-        </button>
-      </div>
     </div>
 
+      <div class="paper-space">
     <div class="context-options" role="group" aria-label="工具选项">
       <div id="fill-options" class="context-item" hidden>
         <label class="check-pill" for="fill">
           <input id="fill" type="checkbox">
           <span>填充图形</span>
         </label>
-        <span class="context-hint">勾选后实心填充</span>
       </div>
 
       <div id="text-options" class="context-item text-options" hidden>
@@ -2117,7 +1082,6 @@
       </div>
     </div>
 
-    <div class="workspace">
       <section class="board-stage" aria-label="绘画画布区域">
         <p id="canvas-help" class="sr-only">方向键移动光标；画笔模式下按住 Shift 加方向键连续画线，空格落点；图形模式下按空格设置起点和终点或用鼠标拖出；文字模式下按空格放置文字；Ctrl 或 Cmd 加 Z 撤销，加 Shift 加 Z 重做。</p>
         <div class="board-frame">
@@ -2126,6 +1090,8 @@
         </div>
       </section>
 
+      </div>
+      <div class="inspector">
       <section class="controls-tray" aria-label="色板与笔刷参数">
         <div class="palette-section">
           <div class="palette-head">
@@ -2270,6 +1236,12 @@
           </li>
         </template>
       </aside>
+      <div class="paper-settings">          <label class="check-pill" for="transparent" title="导出 PNG 时保留透明背景">
+            <input id="transparent" type="checkbox">
+            <span>透明底</span>
+          </label>
+</div>
+      </div>
     </div>
 
     <div class="board-footer">
