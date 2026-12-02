@@ -11,7 +11,7 @@ const [template, api, ui] = await Promise.all(
   ["weather-ui.html", "weather-api.mjs", "weather-ui.mjs"].map(name => readFile(new URL(name, base), "utf8")),
 );
 const marker = "<!-- weather-script -->";
-const apiImport = 'import { findPlaces, loadWeather, normalizeCity, summarizeWeather } from "./weather-api.mjs";';
+const apiImport = 'import { findPlaces, loadWeather, normalizeCity } from "./weather-api.mjs";';
 if (template.split(marker).length !== 2 || !template.includes("<head>") || !ui.startsWith(apiImport)) {
   throw new Error("Expected the weather script marker and UI import");
 }
@@ -23,7 +23,7 @@ const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'no
 const html = template.replace("<head>", "<head>\n  " + csp)
   .replace(marker, () => `<script type="module">${script}</script>`);
 const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: base, encoding: "utf8" }).trim();
-const version = "1.2.2";
+const version = "1.3.0";
 const entry = `weather-${version}.html`;
 const manifest = {
   schemaVersion: 1,
@@ -31,8 +31,8 @@ const manifest = {
   name: "Weather",
   nameZh: "天气",
   version,
-  description: "Check current conditions and a three-day forecast, with optional summaries from DeepSeek.",
-  descriptionZh: "查询当前天气和未来三天的预报，可用 DeepSeek 生成中文摘要。",
+  description: "Look up current conditions and a three-day forecast from Open-Meteo, without an API key.",
+  descriptionZh: "直接查询 Open-Meteo 当前天气和未来三天的预报，无需 API Key。",
   icon: "puzzle",
   source: { repository: "cloveric/tarobird-plugins", commit: revision },
   artifact: { sha256: createHash("sha256").update(html).digest("hex"), sizeBytes: Buffer.byteLength(html) },

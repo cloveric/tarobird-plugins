@@ -1,13 +1,12 @@
-export const WEATHER_DOMAINS = ["geocoding-api.open-meteo.com", "api.open-meteo.com", "api.deepseek.com"];
+export const WEATHER_DOMAINS = ["geocoding-api.open-meteo.com", "api.open-meteo.com"];
 const geocodingEndpoint = "https://geocoding-api.open-meteo.com/v1/search";
 const forecastEndpoint = "https://api.open-meteo.com/v1/forecast";
-const summaryEndpoint = "https://api.deepseek.com/chat/completions";
 const currentFields = ["temperature_2m", "apparent_temperature", "relative_humidity_2m", "wind_speed_10m", "weather_code"];
 const dailyFields = ["temperature_2m_min", "temperature_2m_max", "precipitation_probability_max", "weather_code"];
 const maxResponseBytes = 48 * 1024;
 const placeCount = 5;
 const forecastDays = 4;
-const errorsByStatus = { 401: "auth", 402: "balance", 403: "auth", 408: "timeout", 429: "rateLimit" };
+const errorsByStatus = { 408: "timeout", 429: "rateLimit" };
 const fail = error => ({ ok: false, error });
 
 const conditions = {
@@ -120,8 +119,8 @@ async function readJson(response) {
   return JSON.parse(text + decoder.decode());
 }
 
-async function request(url, parse, { send = fetch, signal } = {}, init = {}, limit = 15_000) {
-  const timeout = AbortSignal.timeout(limit);
+async function request(url, parse, { send = fetch, signal } = {}) {
+  const timeout = AbortSignal.timeout(15_000);
   const controller = new AbortController();
   const signals = signal ? [signal, timeout, controller.signal] : [timeout, controller.signal];
   const interrupted = () => signal?.aborted ? "cancelled" : timeout.aborted ? "timeout" : undefined;
@@ -130,7 +129,7 @@ async function request(url, parse, { send = fetch, signal } = {}, init = {}, lim
     try {
       response = await send(url, {
         credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", cache: "no-store",
-        signal: AbortSignal.any(signals), ...init,
+        signal: AbortSignal.any(signals),
       });
     } catch {
       return fail(interrupted() ?? "network");
@@ -178,29 +177,4 @@ export function loadWeather(place, options) {
     temperature_unit: "celsius", wind_speed_unit: "kmh",
   });
   return request(forecastEndpoint + "?" + params, parseWeather, options);
-}
-
-function parseSummary(data) {
-  const choice = data?.choices?.[0];
-  const content = choice?.message?.content;
-  if (choice?.finish_reason !== "stop" || typeof content !== "string" || !content.trim() || content.length > 1200) {
-    return undefined;
-  }
-  return content.trim();
-}
-
-export function summarizeWeather(weather, apiKey, options) {
-  const key = typeof apiKey === "string" ? apiKey.trim() : "";
-  if (!key || key.length > 256 || !/^[!-~]+$/.test(key)) return Promise.resolve(fail("invalidKey"));
-  const payload = {
-    model: "deepseek-flash", thinking: { type: "disabled" }, max_tokens: 300,
-    messages: [
-      { role: "system", content: "你是天气播报员。用简体中文写两三句纯文本，总结给出的当前天气和未来三天的变化，可给出一般出行提示。只使用提供的天气数据。温度单位为摄氏度，风速为千米/小时，湿度和降水概率为百分比。null 表示缺测。不得推断缺测值，不得编造预警、降水时段或其他数据。" },
-      { role: "user", content: JSON.stringify({ current: weather.current, nextThreeDays: weather.days }) },
-    ],
-  };
-  return request(summaryEndpoint, parseSummary, options, {
-    method: "POST", headers: { authorization: "Bearer " + key, "content-type": "application/json" },
-    body: JSON.stringify(payload),
-  }, 30_000);
 }

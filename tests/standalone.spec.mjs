@@ -167,6 +167,62 @@ test("dictionary keeps provider keys separate and handles Gemini permissions", a
   await expect(dict("key-status")).toContainText("待设置 DeepSeek");
 });
 
+test("dictionary renders a quick entry first, loads usage on demand and reuses the session cache", async ({ page }, info) => {
+  const dict = name => part(page, "dictionary", name);
+  const requests = [];
+  let usageUnavailable = true;
+  await page.route("https://api.deepseek.com/chat/completions", route => {
+    const payload = route.request().postDataJSON();
+    const withUsage = payload.max_tokens === 320;
+    requests.push(withUsage ? "usage" : "quick");
+    if (withUsage && usageUnavailable) return route.fulfill({ status: 503 });
+    const reply = withUsage ? {
+      example: "The team stayed resilient.", translation: "团队保持了韧性。",
+      collocations: ["a resilient team"], note: "常用于描述面对困难时的恢复能力。",
+    } : { found: true, headword: "resilient", pronunciation: "/rɪˈzɪliənt/", senses: [{ definition: "有韧性的" }] };
+    return route.fulfill({ json: successfulChat(JSON.stringify(reply)) });
+  });
+  await page.goto(artifact("dictionary"));
+  await dict("term").fill("resilient");
+  await dict("term").press("Enter");
+  await dict("api-key").fill("test-fast-dictionary-key");
+  await dict("key-save").click();
+  await expect(dict("senses")).toContainText("有韧性的");
+  await expect(dict("usage-panel")).toBeHidden();
+  expect(requests).toEqual(["quick"]);
+
+  await dict("usage-button").click();
+  await expect(dict("usage-status")).toContainText("暂时不可用");
+  await expect(dict("senses")).toContainText("有韧性的");
+  usageUnavailable = false;
+  await dict("usage-button").click();
+  await expect(dict("usage-content")).toContainText("a resilient team");
+  await expect(dict("usage-content")).toContainText("团队保持了韧性");
+  await verifyScreen(page, "11-dictionary-usage", info);
+
+  await dict("term").fill("different");
+  await dict("term").fill("resilient");
+  await dict("term").press("Enter");
+  await expect(dict("senses")).toContainText("有韧性的");
+  await expect(dict("usage-panel")).toBeHidden();
+  await dict("usage-button").click();
+  await expect(dict("usage-content")).toContainText("a resilient team");
+  await dict("usage-button").click();
+  await expect(dict("usage-panel")).toBeHidden();
+  expect(requests).toEqual(["quick", "usage", "usage"]);
+
+  await dict("language").selectOption("en");
+  await dict("term").press("Enter");
+  await expect(dict("senses")).toContainText("有韧性的");
+  expect(requests).toEqual(["quick", "usage", "usage", "quick"]);
+  await page.reload();
+  await dict("term").fill("resilient");
+  await dict("term").press("Enter");
+  await expect(dict("api-key")).toBeFocused();
+  await expect(dict("entry")).toBeHidden();
+  expect(requests).toHaveLength(4);
+});
+
 const places = [{ name: "上海", admin1: "上海市", country: "中国", latitude: 31.22, longitude: 121.45 }];
 const forecast = {
   current_units: { temperature_2m: "°C", apparent_temperature: "°C", relative_humidity_2m: "%", wind_speed_10m: "km/h" },
@@ -176,8 +232,11 @@ const forecast = {
     temperature_2m_max: [23, 19, 22, 24], precipitation_probability_max: [30, 60, 10, 5], weather_code: [2, 61, 1, 0] },
 };
 
-test("weather loads without a key and keeps optional summaries separate", async ({ page }, info) => {
-  let summaryCalls = 0;
+test("weather uses only Open-Meteo and keeps the forecast when a refresh fails", async ({ page }, info) => {
+  const destinations = new Set();
+  page.on("request", request => {
+    if (request.url().startsWith("https://")) destinations.add(new URL(request.url()).hostname);
+  });
   let weatherResponse = "initial";
   const time = page.locator("#weather-time");
   await page.route("https://geocoding-api.open-meteo.com/**", route => route.fulfill({ json: { results: places } }));
@@ -187,35 +246,23 @@ test("weather loads without a key and keeps optional summaries separate", async 
     if (weatherResponse === "update") data.current.time = "2026-12-02T14:15";
     return route.fulfill({ json: data });
   });
-  await page.route("https://api.deepseek.com/chat/completions", route => {
-    summaryCalls++;
-    expect(route.request().headers().authorization).toBe("Bearer test-weather-key");
-    expect(route.request().postData()).not.toContain("上海");
-    return route.fulfill({ json: successfulChat("明天气温偏低，外出可带雨具。") });
-  });
   await page.goto(artifact("weather"));
   await page.locator("#city-query").fill("上海，上海市");
   await page.locator("#city-query").press("Enter");
   await expect(page.locator("#weather-result")).toBeVisible();
   await expect(page.locator("#forecast-list li")).toHaveCount(3);
-  expect(summaryCalls).toBe(0);
-  await page.locator("#summary-button").click();
-  await expect(page.locator("#api-key")).toBeFocused();
-  await page.locator("#api-key").fill("test-weather-key");
-  await page.locator("#summary-button").click();
-  await expect(page.locator("#summary-text")).toHaveText("明天气温偏低，外出可带雨具。");
-  expect(summaryCalls).toBe(1);
+  await expect(page.getByLabel("API Key")).toHaveCount(0);
   await verifyScreen(page, "04-weather", info);
   const refresh = page.locator("#refresh-weather");
   weatherResponse = "failure";
   await refresh.click();
   await expect(page.locator("#search-status")).toContainText("仍显示上次");
   await expect(time).toHaveAttribute("datetime", forecast.current.time);
-  await expect(page.locator("#summary-text")).toBeVisible();
+  await expect(page.locator("#forecast-list li")).toHaveCount(3);
   weatherResponse = "update";
   await refresh.click();
   await expect(time).toHaveAttribute("datetime", "2026-12-02T14:15");
-  await expect(page.locator("#summary-text")).toBeHidden();
+  expect(destinations).toEqual(new Set(["geocoding-api.open-meteo.com", "api.open-meteo.com"]));
 });
 
 test("weather lets users switch a same-name location and keeps the last forecast after a failed search", async ({ page }) => {

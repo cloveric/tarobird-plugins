@@ -5,7 +5,7 @@ import { lookupDictionary, normalizeDictionaryKey } from "./dictionary.mjs";
 const input = { apiKey: "example-test-credential", term: "  moss  ", language: "zh" };
 const entry = {
   found: true, headword: "moss", pronunciation: "/mɒs/",
-  senses: [{ partOfSpeech: "名词", definition: "苔藓", example: "Moss grows on rocks.", exampleTranslation: "苔藓长在岩石上。" }],
+  senses: [{ partOfSpeech: "名词", definition: "苔藓" }],
 };
 const response = (content, reason = "stop") => Response.json({ choices: [{ finish_reason: reason, message: { content } }] });
 
@@ -21,6 +21,7 @@ test("uses the fixed DeepSeek endpoint and keeps the key out of the lookup body"
     const payload = JSON.parse(request.body);
     assert.equal(payload.model, "deepseek-flash");
     assert.deepEqual(payload.thinking, { type: "disabled" });
+    assert.equal(payload.max_tokens, 240);
     assert.deepEqual(payload.response_format, { type: "json_object" });
     assert.match(payload.messages[0].content, /Simplified Chinese/);
     assert.deepEqual(JSON.parse(payload.messages[1].content), { term: "moss" });
@@ -45,7 +46,8 @@ test("uses Gemini's fixed endpoint, header and structured output contract", asyn
     assert.ok(!request.body.includes(keyword.apiKey));
     const payload = JSON.parse(request.body);
     assert.equal(payload.generationConfig.responseMimeType, "application/json");
-    assert.equal(payload.generationConfig.responseJsonSchema.properties.senses.maxItems, 3);
+    assert.equal(payload.generationConfig.responseJsonSchema.properties.senses.maxItems, 2);
+    assert.deepEqual(payload.generationConfig.responseJsonSchema.properties.senses.items.required, ["partOfSpeech", "definition"]);
     assert.deepEqual(payload.generationConfig.thinkingConfig, { thinkingLevel: "MINIMAL" });
     assert.deepEqual(JSON.parse(payload.contents[0].parts[0].text), { term: "moss" });
     return Response.json({ candidates: [{
@@ -54,6 +56,29 @@ test("uses Gemini's fixed endpoint, header and structured output contract", asyn
     }] });
   } });
   assert.deepEqual(actual, { ok: true, entry });
+});
+
+test("requests usage separately with both providers and validates optional content", async () => {
+  const usage = { example: "Moss grows on rocks.", translation: "苔藓长在岩石上。", collocations: ["a layer of moss"], note: "常作不可数名词。" };
+  const content = JSON.stringify(usage);
+  const deepseek = await lookupDictionary({ ...input, mode: "usage" }, { send: async (_url, options) => {
+    const payload = JSON.parse(options.body);
+    assert.equal(payload.max_tokens, 320);
+    assert.match(payload.messages[0].content, /Do not repeat the definition/);
+    return response(content);
+  } });
+  assert.deepEqual(deepseek, { ok: true, usage });
+
+  const gemini = await lookupDictionary({ ...input, mode: "usage", provider: "gemini" }, { send: async (_url, options) => {
+    const { generationConfig } = JSON.parse(options.body);
+    assert.equal(generationConfig.responseJsonSchema.properties.collocations.maxItems, 3);
+    assert.equal(generationConfig.responseJsonSchema.properties.senses, undefined);
+    return Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: content }] } }] });
+  } });
+  assert.deepEqual(gemini, { ok: true, usage });
+  assert.deepEqual(await lookupDictionary({ ...input, mode: "usage" }, {
+    send: async () => response('{"collocations":[],"example":"","translation":"","note":""}'),
+  }), { ok: false, error: "invalidResponse" });
 });
 
 test("recognizes Gemini key rejection and blocked prompts", async () => {

@@ -1,4 +1,4 @@
-import { findPlaces, loadWeather, normalizeCity, summarizeWeather } from "./weather-api.mjs";
+import { findPlaces, loadWeather, normalizeCity } from "./weather-api.mjs";
 
 const byId = id => document.getElementById(id);
 const searchForm = byId("search-form");
@@ -9,13 +9,6 @@ const result = byId("weather-result");
 const locationName = byId("location-name");
 const refreshButton = byId("refresh-weather");
 const choosePlaceButton = byId("choose-place");
-const summaryForm = byId("summary-form");
-const apiKeyInput = byId("api-key");
-const keyDetails = apiKeyInput.closest("details");
-const summaryButton = byId("summary-button");
-const summaryStatus = byId("summary-status");
-const summaryText = byId("summary-text");
-
 const weatherErrors = {
   invalidCity: "请输入 2 至 80 个字符的城市名。",
   rateLimit: "天气服务请求过多，请稍后重试。",
@@ -23,16 +16,6 @@ const weatherErrors = {
   network: "无法连接天气服务，请检查网络后重试。",
   invalidResponse: "天气服务返回的数据不完整，请稍后重试。",
   service: "天气服务暂时不可用，请稍后重试。",
-};
-const summaryErrors = {
-  invalidKey: "请输入有效的 DeepSeek API Key。",
-  auth: "DeepSeek 拒绝了此密钥，请检查后重试。",
-  balance: "DeepSeek 账户余额不足。",
-  rateLimit: "DeepSeek 请求过多，请稍后重试。",
-  timeout: "生成摘要超时，请重试。",
-  network: "无法连接 DeepSeek，请检查网络后重试。",
-  invalidResponse: "DeepSeek 返回的摘要不完整，请重试。",
-  service: "DeepSeek 暂时无法生成摘要，请稍后重试。",
 };
 const dateFormat = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "UTC", month: "numeric", day: "numeric", weekday: "short",
@@ -42,20 +25,10 @@ const unitText = (value, unit) => value === null ? "—" : numberFormat.format(v
 let weather;
 let currentPlace;
 let weatherRequest;
-let summaryRequest;
 
 function showStatus(element, state, text) {
   element.dataset.state = state;
   element.textContent = text;
-}
-
-function clearSummary() {
-  summaryRequest?.abort();
-  summaryRequest = undefined;
-  showStatus(summaryStatus, "", "");
-  summaryText.textContent = "";
-  summaryText.hidden = true;
-  summaryButton.disabled = false;
 }
 
 function cancelWeather() {
@@ -136,7 +109,6 @@ async function selectPlace(place, trigger, refresh = false) {
     return;
   }
   currentPlace = place;
-  clearSummary();
   weather = response.data;
   renderWeather(place, weather);
   const shouldFocus = document.activeElement === trigger || placesList.contains(document.activeElement);
@@ -214,46 +186,9 @@ choosePlaceButton.addEventListener("click", () => {
 refreshButton.addEventListener("click", () => {
   if (currentPlace && !weatherRequest) void selectPlace(currentPlace, refreshButton, true);
 });
-apiKeyInput.addEventListener("input", () => {
-  if (summaryRequest) clearSummary();
-});
-summaryForm.addEventListener("submit", async event => {
-  event.preventDefault();
-  if (!weather || summaryRequest) return;
-  if (!apiKeyInput.value.trim()) {
-    showStatus(summaryStatus, "error", summaryErrors.invalidKey);
-    keyDetails.open = true;
-    apiKeyInput.focus();
-    return;
-  }
-  clearSummary();
-  const request = new AbortController();
-  summaryRequest = request;
-  showStatus(summaryStatus, "loading", "正在生成 DeepSeek 摘要…");
-  summaryButton.disabled = true;
-  const response = await summarizeWeather(weather, apiKeyInput.value, { signal: request.signal });
-  if (summaryRequest !== request) return;
-  summaryRequest = undefined;
-  summaryButton.disabled = false;
-  if (!response.ok) {
-    showStatus(summaryStatus, "error", summaryErrors[response.error] ?? summaryErrors.service);
-    if (response.error === "auth" || response.error === "invalidKey") {
-      keyDetails.open = true;
-      apiKeyInput.focus();
-    }
-    return;
-  }
-  summaryText.textContent = response.data;
-  summaryText.hidden = false;
-  showStatus(summaryStatus, "ok", "摘要已生成。");
-});
-
 window.addEventListener("pagehide", () => {
-  apiKeyInput.value = "";
   if (weatherRequest) {
     cancelWeather();
     showStatus(searchStatus, "", "");
   }
-  clearSummary();
 });
-apiKeyInput.value = "";

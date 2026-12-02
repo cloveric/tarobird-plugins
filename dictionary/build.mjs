@@ -22,7 +22,7 @@ const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'no
 const html = template.replace("<head>", "<head>\n  " + csp)
   .replace(marker, () => `<script type="module">${script}</script>`);
 const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: base, encoding: "utf8" }).trim();
-const version = "1.2.0";
+const version = "1.3.0";
 const entry = `dictionary-${version}.html`;
 const manifest = {
   schemaVersion: 1,
@@ -30,8 +30,8 @@ const manifest = {
   name: "Dictionary",
   nameZh: "词典",
   version,
-  description: "Look up words and short phrases with definitions and examples from DeepSeek or Gemini.",
-  descriptionZh: "使用 DeepSeek 或 Gemini 查单词和短语，查看中英文释义和例句。",
+  description: "Quick definitions from DeepSeek or Gemini, with examples and phrases on demand.",
+  descriptionZh: "使用 DeepSeek 或 Gemini 快查读音和常用释义，按需查看例句和搭配。",
   icon: "notes",
   source: { repository: "cloveric/tarobird-plugins", commit: revision },
   artifact: { sha256: createHash("sha256").update(html).digest("hex"), sizeBytes: Buffer.byteLength(html) },

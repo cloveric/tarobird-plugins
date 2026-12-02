@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findPlaces, loadWeather, summarizeWeather } from "./weather-api.mjs";
+import { findPlaces, loadWeather } from "./weather-api.mjs";
 
 const json = data => Response.json(data);
 const position = { latitude: 31.22222, longitude: 121.45806 };
@@ -67,33 +67,4 @@ test("malformed forecast and oversized responses are rejected", async () => {
   assert.deepEqual(await findPlaces("上海", { send: async () => json({ padding: "a".repeat(49 * 1024) }) }), {
     ok: false, error: "invalidResponse",
   });
-});
-
-test("DeepSeek receives only the weather, with the key in the authorization header", async () => {
-  const weather = (await loadWeather(position, { send: async () => json(forecast) })).data;
-  const response = await summarizeWeather({ ...weather, place: position }, " test-example-key ", { send: async (url, init) => {
-    assert.equal(url, "https://api.deepseek.com/chat/completions");
-    assert.equal(init.headers.authorization, "Bearer test-example-key");
-    assert.equal(init.credentials, "omit");
-    assert.equal(init.redirect, "error");
-    assert.equal(init.referrerPolicy, "no-referrer");
-    const payload = JSON.parse(init.body);
-    assert.equal(payload.model, "deepseek-flash");
-    assert.deepEqual(payload.thinking, { type: "disabled" });
-    assert.deepEqual(JSON.parse(payload.messages[1].content), { current: weather.current, nextThreeDays: weather.days });
-    assert.equal(init.body.includes("test-example-key"), false);
-    return json({ choices: [{ finish_reason: "stop", message: { content: "  明天气温较低。  " } }] });
-  } });
-  assert.deepEqual(response, { ok: true, data: "明天气温较低。" });
-});
-
-test("DeepSeek key errors and truncated completions are surfaced", async () => {
-  const weather = { current: {}, days: [] };
-  assert.deepEqual(await summarizeWeather(weather, "bad key"), { ok: false, error: "invalidKey" });
-  assert.deepEqual(await summarizeWeather(weather, "sk-example", { send: async () => new Response(null, { status: 401 }) }), {
-    ok: false, error: "auth",
-  });
-  assert.deepEqual(await summarizeWeather(weather, "sk-example", { send: async () => json({
-    choices: [{ finish_reason: "length", message: { content: "明天" } }],
-  }) }), { ok: false, error: "invalidResponse" });
 });

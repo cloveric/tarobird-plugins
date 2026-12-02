@@ -503,6 +503,35 @@
       border-color: var(--dict-success-border);
     }
 
+    .dict-usage {
+      display: grid;
+      gap: 8px;
+      justify-items: start;
+      min-width: 0;
+    }
+
+    .dict-usage-panel {
+      display: grid;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .dict-usage-content {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .dict-usage-content:empty { display: none; }
+    .dict-usage-heading { margin: 2px 0 0; font-size: 0.8125rem; }
+    .dict-phrases { margin: 0; padding-inline-start: 1.25em; font-size: 0.8125rem; }
+
+    @media (pointer: coarse) {
+      .dict-usage > button { min-height: 44px; }
+    }
+
     /* Senses container (#senses) — resilient styles for dynamically inserted entries */
     .dict-senses {
       margin: 0;
@@ -1210,6 +1239,14 @@
         </header>
 
         <ol id="senses" data-dictionary-part="senses" class="dict-senses"></ol>
+        <div class="dict-usage">
+          <button type="button" class="dict-action-btn" data-dictionary-part="usage-button"
+            data-i18n="usage" aria-controls="entry-usage" aria-expanded="false">Examples and phrases</button>
+          <div id="entry-usage" class="dict-usage-panel" data-dictionary-part="usage-panel" hidden>
+            <div class="dict-usage-content" data-dictionary-part="usage-content"></div>
+            <p class="dict-status" data-dictionary-part="usage-status" role="status" aria-atomic="true"></p>
+          </div>
+        </div>
       </article>
 
       <p

@@ -510,7 +510,7 @@
       cursor: not-allowed;
     }
 
-    /* Unified status slot (#search-status and #summary-status) */
+    /* Search status */
     .wx-status {
       margin: 0;
       min-width: 0;
@@ -918,7 +918,7 @@
       color: var(--wx-text-placeholder);
     }
 
-    /* Section heading shared by forecast & summary */
+    /* Forecast heading */
     .wx-section-header {
       display: flex;
       align-items: center;
@@ -1059,215 +1059,6 @@
       display: none;
     }
 
-    /* DeepSeek weather summary form (#summary-form, inside #weather-result) */
-    .wx-summary-form {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      min-width: 0;
-      margin: 0;
-      padding: 11px;
-      background-color: var(--wx-bg-panel);
-      border: 1px solid var(--wx-border-subtle);
-      border-radius: var(--wx-radius-panel);
-    }
-
-    .wx-spark {
-      color: var(--wx-accent-soft-text);
-      font-size: 0.8125rem;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-
-    .wx-notice {
-      margin: 0;
-      min-width: 0;
-      font-size: 0.75rem;
-      font-weight: 450;
-      line-height: 1.45;
-      color: var(--wx-text-muted);
-      overflow-wrap: anywhere;
-    }
-
-    /* Collapsible native <details> for API key */
-    .wx-key-details {
-      min-width: 0;
-      background-color: var(--wx-bg-surface);
-      border: 1px solid var(--wx-border-subtle);
-      border-radius: var(--wx-radius-input);
-      transition: border-color 140ms ease;
-    }
-
-    .wx-summary-form:has(#api-key[aria-invalid="true"]) .wx-key-details,
-    .wx-summary-form:has(#api-key.is-error) .wx-key-details {
-      border-color: var(--wx-danger-border);
-    }
-
-    .wx-key-summary {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      min-height: 36px;
-      padding: 7px 10px;
-      list-style: none;
-      cursor: pointer;
-      user-select: none;
-      font-size: 0.78125rem;
-      font-weight: 600;
-      line-height: 1.3;
-      color: var(--wx-text-secondary);
-      border-radius: var(--wx-radius-input);
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      transition: color 120ms ease, background-color 120ms ease;
-    }
-
-    .wx-key-summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .wx-key-summary::marker {
-      content: "";
-    }
-
-    .wx-key-summary:hover {
-      color: var(--wx-text-primary);
-      background-color: var(--wx-bg-subtle);
-    }
-
-    .wx-key-summary:focus-visible {
-      outline: 2px solid var(--wx-focus-ring);
-      outline-offset: -2px;
-    }
-
-    .wx-key-details[open] > .wx-key-summary {
-      color: var(--wx-text-primary);
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
-      border-bottom: 1px solid var(--wx-border-subtle);
-    }
-
-    .wx-chevron {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      margin-inline-end: 2px;
-      border-right: 1.6px solid currentColor;
-      border-bottom: 1.6px solid currentColor;
-      transform: translateY(-2px) rotate(45deg);
-      flex-shrink: 0;
-      color: var(--wx-text-muted);
-      transition: transform 150ms ease, color 140ms ease;
-    }
-
-    .wx-key-details[open] > .wx-key-summary .wx-chevron {
-      transform: translateY(1px) rotate(225deg);
-      color: var(--wx-text-primary);
-    }
-
-    .wx-key-body {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 9px 10px 10px;
-      min-width: 0;
-    }
-
-    .wx-key-input {
-      min-height: 36px;
-      padding: 6px 10px;
-      font-size: 0.875rem;
-    }
-
-    .wx-key-hint {
-      margin: 0;
-      font-size: 0.71875rem;
-      line-height: 1.4;
-      color: var(--wx-text-muted);
-      overflow-wrap: anywhere;
-    }
-
-    /* Generate summary button (#summary-button) */
-    .wx-summary-btn {
-      appearance: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      min-height: 38px;
-      padding: 8px 13px;
-      margin: 0;
-      font-family: inherit;
-      font-size: 0.84375rem;
-      font-weight: 600;
-      line-height: 1.25;
-      color: var(--wx-accent-soft-text);
-      background-color: var(--wx-accent-soft-bg);
-      border: 1px solid var(--wx-accent-soft-border);
-      border-radius: var(--wx-radius-input);
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      transition: background-color 120ms ease, border-color 120ms ease,
-        color 120ms ease, transform 90ms ease, opacity 120ms ease;
-    }
-
-    .wx-summary-btn:hover:not(:disabled) {
-      background-color: var(--wx-accent-soft-bg-hover);
-      border-color: var(--wx-accent);
-    }
-
-    .wx-summary-btn:active:not(:disabled) {
-      background-color: var(--wx-accent-soft-bg-active);
-      transform: translateY(1px) scale(0.99);
-    }
-
-    .wx-summary-btn:focus-visible {
-      outline: 2px solid var(--wx-focus-ring);
-      outline-offset: 2px;
-    }
-
-    .wx-summary-btn:disabled {
-      opacity: 0.52;
-      cursor: not-allowed;
-    }
-
-    .wx-summary-status {
-      background-color: var(--wx-bg-surface);
-    }
-
-    /* Plain text summary output (#summary-text, initially hidden) */
-    .wx-summary-text {
-      margin: 0;
-      min-width: 0;
-      padding: 10px 11px;
-      font-size: 0.84375rem;
-      font-weight: 450;
-      line-height: 1.62;
-      color: var(--wx-text-primary);
-      background-color: var(--wx-bg-surface);
-      border: 1px solid var(--wx-border-subtle);
-      border-radius: var(--wx-radius-input);
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      user-select: text;
-      transition: opacity 140ms ease;
-    }
-
-    .wx-summary-text:empty {
-      display: none;
-    }
-
-    .wx-summary-form:has(#summary-status[data-state="loading"]) .wx-summary-text,
-    .wx-summary-form:has(#summary-status[aria-busy="true"]) .wx-summary-text,
-    .wx-summary-form:has(#summary-status.is-loading) .wx-summary-text {
-      opacity: 0.55;
-    }
-
     /* Footer attribution */
     .wx-footer {
       padding-top: 8px;
@@ -1388,35 +1179,11 @@
         white-space: normal;
       }
 
-      .wx-summary-form {
-        padding: 9px;
-        gap: 8px;
-      }
-
-      .wx-key-summary {
-        min-height: 34px;
-        padding: 6px 9px;
-      }
-
-      .wx-key-body {
-        padding: 8px 9px 9px;
-      }
-
-      .wx-summary-btn {
-        min-height: 36px;
-        padding: 7px 11px;
-      }
-
-      .wx-summary-text {
-        padding: 9px 10px;
-        font-size: 0.8125rem;
-      }
     }
 
     /* Touch devices */
     @media (pointer: coarse) {
-      .wx-input,
-      .wx-key-input {
+      .wx-input {
         min-height: 44px;
         font-size: 1rem;
       }
@@ -1430,13 +1197,6 @@
         min-height: 44px;
       }
 
-      .wx-key-summary {
-        min-height: 42px;
-      }
-
-      .wx-summary-btn {
-        min-height: 42px;
-      }
     }
 
     /* High contrast / forced colors */
@@ -1445,12 +1205,9 @@
       .wx-current-card,
       .wx-metric,
       .wx-forecast-list > li,
-      .wx-summary-form,
-      .wx-key-details,
       .wx-status,
       .wx-places button,
-      .wx-submit-btn,
-      .wx-summary-btn {
+      .wx-submit-btn {
         border: 1px solid ButtonBorder;
       }
 
@@ -1471,7 +1228,6 @@
       }
 
       .wx-submit-btn:active,
-      .wx-summary-btn:active,
       .wx-places button:active {
         transform: none !important;
       }
@@ -1504,7 +1260,6 @@
     }
     .wx-refresh-btn[aria-disabled="true"] { cursor: progress; }
     .wx-location-actions { display: flex; flex-wrap: wrap; gap: 5px; }
-    .wx-key-hint a { color: var(--wx-accent-soft-text); }
     @media (pointer: coarse) {
       .wx-refresh-btn { min-height: 44px; }
     }
@@ -1592,60 +1347,6 @@
         <ul id="forecast-list" class="wx-forecast-list" aria-label="未来三天每日天气"></ul>
       </section>
 
-      <form id="summary-form" class="wx-summary-form" aria-label="DeepSeek 天气摘要" novalidate>
-        <div class="wx-section-header">
-          <h3 class="wx-section-title">
-            <span class="wx-spark" aria-hidden="true">✦</span>
-            <span>DeepSeek 天气摘要</span>
-          </h3>
-        </div>
-
-        <p id="summary-notice" class="wx-notice">
-          点击「生成摘要」后会把当前天气和三天预报发给 DeepSeek。
-        </p>
-
-        <details class="wx-key-details">
-          <summary class="wx-key-summary">
-            <span>DeepSeek API Key</span>
-            <span class="wx-chevron" aria-hidden="true"></span>
-          </summary>
-
-          <div class="wx-key-body">
-            <div class="wx-field">
-              <label class="wx-field-label" for="api-key">API Key</label>
-              <input
-                id="api-key"
-                class="wx-input wx-key-input"
-                type="password"
-                required
-                inputmode="text"
-                enterkeyhint="done"
-                autocomplete="off"
-                autocapitalize="off"
-                autocorrect="off"
-                spellcheck="false"
-                maxlength="256"
-                placeholder="输入 DeepSeek API Key"
-                aria-describedby="summary-notice summary-status"
-              >
-            </div>
-            <p class="wx-key-hint"><a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noreferrer">获取 DeepSeek API Key</a></p>
-            <p class="wx-key-hint">本页只需输入一次。刷新或关闭页面会清除密钥。</p>
-          </div>
-        </details>
-
-        <button type="submit" id="summary-button" class="wx-summary-btn">生成摘要</button>
-
-        <p
-          id="summary-status"
-          class="wx-status wx-summary-status"
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-        ></p>
-
-        <div id="summary-text" class="wx-summary-text" hidden></div>
-      </form>
     </section>
 
     <footer class="wx-footer" aria-label="数据来源署名">
