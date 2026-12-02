@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>绘画板</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+        "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+      --bg-page: #edf1f4;
+      --bg-panel: #fafcfd;
+      --bg-surface: #eef3f6;
+      --bg-stage: #dfe7ec;
+      --bg-control: #ffffff;
+      --bg-control-hover: #e6f0f4;
+      --bg-control-active: #d9e8ef;
+
+      --ink: #172229;
+      --ink-secondary: #3f505b;
+      --ink-muted: #4f616d;
+
+      --border: #c2cfd7;
+      --border-strong: #778e9c;
+      --paper-border: #aebec9;
+
+      --accent: #0f6f8a;
+      --accent-hover: #0b5a70;
+      --accent-active: #08485a;
+      --accent-soft: #ddf0f6;
+      --accent-ink: #0a4c60;
+      --on-accent: #ffffff;
+
+      --focus: #0b5a70;
+      --focus-halo: rgba(15, 111, 138, 0.24);
+
+      --danger: #a62b2b;
+      --danger-soft: #fdf1f1;
+      --danger-border: #d48989;
+      --success: #166349;
+      --success-soft: #e9f6f0;
+      --notice: #784b0f;
+      --notice-soft: #fcf4e4;
+
+      --swatch-ring: rgba(23, 34, 41, 0.24);
+      --swatch-check: #ffffff;
+
+      --shadow-shell: 0 1px 2px rgba(23, 34, 41, 0.06), 0 8px 24px rgba(23, 34, 41, 0.06);
+      --shadow-paper: 0 1px 3px rgba(23, 34, 41, 0.10), 0 6px 18px rgba(23, 34, 41, 0.08);
+      --shadow-active: 0 1px 2px rgba(15, 111, 138, 0.18);
+
+      --canvas-max-h: clamp(180px, calc(100vh - 296px), 540px);
+    }
+
+    @supports (height: 100dvh) {
+      :root {
+        --canvas-max-h: clamp(180px, calc(100dvh - 296px), 540px);
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg-page: #11161a;
+        --bg-panel: #182026;
+        --bg-surface: #202b32;
+        --bg-stage: #0d1216;
+        --bg-control: #243139;
+        --bg-control-hover: #2d3d47;
+        --bg-control-active: #1d282f;
+
+        --ink: #eef4f7;
+        --ink-secondary: #c2d1d9;
+        --ink-muted: #9eb2bd;
+
+        --border: #374752;
+        --border-strong: #627887;
+        --paper-border: #485b68;
+
+        --accent: #63c5de;
+        --accent-hover: #7fd3e8;
+        --accent-active: #4db3ce;
+        --accent-soft: #173640;
+        --accent-ink: #a2e4f4;
+        --on-accent: #09181e;
+
+        --focus: #8ce1f5;
+        --focus-halo: rgba(99, 197, 222, 0.28);
+
+        --danger: #ffa3a3;
+        --danger-soft: #381d20;
+        --danger-border: #964b50;
+        --success: #86ddb7;
+        --success-soft: #18342a;
+        --notice: #f0ca86;
+        --notice-soft: #332814;
+
+        --swatch-ring: rgba(238, 244, 247, 0.34);
+        --swatch-check: #ffffff;
+
+        --shadow-shell: 0 1px 2px rgba(0, 0, 0, 0.38), 0 10px 28px rgba(0, 0, 0, 0.32);
+        --shadow-paper: 0 2px 6px rgba(0, 0, 0, 0.45), 0 10px 26px rgba(0, 0, 0, 0.36);
+        --shadow-active: 0 1px 2px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-page: #11161a;
+      --bg-panel: #182026;
+      --bg-surface: #202b32;
+      --bg-stage: #0d1216;
+      --bg-control: #243139;
+      --bg-control-hover: #2d3d47;
+      --bg-control-active: #1d282f;
+
+      --ink: #eef4f7;
+      --ink-secondary: #c2d1d9;
+      --ink-muted: #9eb2bd;
+
+      --border: #374752;
+      --border-strong: #627887;
+      --paper-border: #485b68;
+
+      --accent: #63c5de;
+      --accent-hover: #7fd3e8;
+      --accent-active: #4db3ce;
+      --accent-soft: #173640;
+      --accent-ink: #a2e4f4;
+      --on-accent: #09181e;
+
+      --focus: #8ce1f5;
+      --focus-halo: rgba(99, 197, 222, 0.28);
+
+      --danger: #ffa3a3;
+      --danger-soft: #381d20;
+      --danger-border: #964b50;
+      --success: #86ddb7;
+      --success-soft: #18342a;
+      --notice: #f0ca86;
+      --notice-soft: #332814;
+
+      --swatch-ring: rgba(238, 244, 247, 0.34);
+      --swatch-check: #ffffff;
+
+      --shadow-shell: 0 1px 2px rgba(0, 0, 0, 0.38), 0 10px 28px rgba(0, 0, 0, 0.32);
+      --shadow-paper: 0 2px 6px rgba(0, 0, 0, 0.45), 0 10px 26px rgba(0, 0, 0, 0.36);
+      --shadow-active: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    body {
+      margin: 0;
+      min-width: 0;
+      min-height: 100vh;
+      padding: 12px;
+      background: var(--bg-page);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    @supports (min-height: 100dvh) {
+      body {
+        min-height: 100dvh;
+      }
+    }
+
+    .board-app {
+      display: grid;
+      gap: 10px;
+      width: 100%;
+      max-width: 820px;
+      min-width: 0;
+      margin: 0 auto;
+      padding: 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-shell);
+      container-type: inline-size;
+    }
+
+    h1, p, dl, dd {
+      margin: 0;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .board-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .board-title {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+
+    .paper-ratio {
+      padding: 1px 6px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg-surface);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+      min-height: 36px;
+      padding: 6px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--bg-control);
+      color: var(--ink);
+      font-size: 0.8125rem;
+      font-weight: 550;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .btn .icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-control-hover);
+      border-color: var(--accent);
+    }
+
+    .btn:active:not(:disabled) {
+      background: var(--bg-control-active);
+    }
+
+    .btn:disabled {
+      opacity: 0.46;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 650;
+      padding: 6px 13px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      background: var(--accent-active);
+      border-color: var(--accent-active);
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .mode-group {
+      padding: 3px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      gap: 4px;
+    }
+
+    .btn-tool {
+      position: relative;
+      min-height: 32px;
+      padding: 5px 12px;
+      border-color: transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-secondary);
+    }
+
+    .btn-tool:hover:not(:disabled):not([aria-pressed="true"]) {
+      background: var(--bg-control-hover);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    /* Active tool: expressed with border weight, fill, bold label, and geometric indicator bar (not color alone) */
+    .btn-tool[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      padding: 4px 11px;
+      box-shadow: var(--shadow-active);
+    }
+
+    .btn-tool[aria-pressed="true"]::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .btn-action {
+      border-color: var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .btn-action:hover:not(:disabled) {
+      color: var(--ink);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    /* Canvas stage: drafting mat surrounding a crisp white 4:3 paper */
+    .board-stage {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      padding: 10px;
+      background: var(--bg-stage);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .board-frame {
+      width: min(100%, calc(var(--canvas-max-h) * 4 / 3));
+      max-width: 100%;
+      min-width: 0;
+      background: #ffffff;
+      border: 1px solid var(--paper-border);
+      border-radius: 4px;
+      box-shadow: var(--shadow-paper);
+      line-height: 0;
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .board-frame:has(#board:focus-visible) {
+      border-color: var(--focus);
+      box-shadow: 0 0 0 3px var(--focus-halo), var(--shadow-paper);
+    }
+
+    /* Canvas has strictly NO border or padding so pointer coordinate mapping stays exact */
+    #board {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      background: #ffffff;
+      border-radius: 3px;
+      touch-action: none;
+      cursor: crosshair;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    #board:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    /* Ink & brush tray */
+    .controls-tray {
+      display: grid;
+      grid-template-columns: minmax(0, auto) minmax(180px, 1fr);
+      align-items: center;
+      gap: 10px 16px;
+      min-width: 0;
+      padding: 9px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .control-block {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .color-block {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-label {
+      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .color-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .swatch {
+      appearance: none;
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 1.5px solid var(--swatch-ring);
+      border-radius: 50%;
+      background: var(--swatch, #1e293b);
+      color: var(--swatch-check);
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 100ms ease, box-shadow 120ms ease, border-color 120ms ease;
+    }
+
+    .swatch[data-color="#1e293b"] { --swatch: #1e293b; }
+    .swatch[data-color="#0f6f8a"] { --swatch: #0f6f8a; }
+    .swatch[data-color="#c23630"] { --swatch: #c23630; }
+    .swatch[data-color="#a85f08"] { --swatch: #a85f08; }
+    .swatch[data-color="#1c754d"] { --swatch: #1c754d; }
+    .swatch[data-color="#5746b3"] { --swatch: #5746b3; }
+
+    .swatch:hover {
+      transform: scale(1.07);
+    }
+
+    .swatch-check {
+      width: 13px;
+      height: 13px;
+      opacity: 0;
+      transform: scale(0.7);
+      transition: opacity 110ms ease, transform 110ms ease;
+    }
+
+    .swatch[aria-pressed="true"],
+    .swatch[aria-current="true"],
+    .swatch[data-selected="true"] {
+      border-color: var(--bg-surface);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .swatch[aria-pressed="true"] .swatch-check,
+    .swatch[aria-current="true"] .swatch-check,
+    .swatch[data-selected="true"] .swatch-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .custom-color {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 28px;
+      padding: 2px 8px 2px 4px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--bg-control);
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+    }
+
+    .custom-color:hover {
+      border-color: var(--accent);
+      background: var(--bg-control-hover);
+      color: var(--ink);
+    }
+
+    .custom-color:has(#color:focus-visible) {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .custom-color[data-active="true"] {
+      border: 2px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      padding: 1px 7px 1px 3px;
+    }
+
+    #color {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      margin: 0;
+      border: 1px solid var(--swatch-ring);
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    #color:focus-visible {
+      outline: none;
+    }
+
+    #color::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    #color::-webkit-color-swatch {
+      border: 0;
+      border-radius: 50%;
+    }
+
+    #color::-moz-color-swatch {
+      border: 0;
+      border-radius: 50%;
+    }
+
+    /* Brush size control */
+    .size-block {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      padding-left: 14px;
+      border-left: 1px solid var(--border);
+    }
+
+    .size-slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .size-dot {
+      border-radius: 50%;
+      background: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .size-dot-min {
+      width: 4px;
+      height: 4px;
+    }
+
+    .size-dot-max {
+      width: 11px;
+      height: 11px;
+    }
+
+    #size {
+      width: 100%;
+      min-width: 0;
+      min-height: 28px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .size-value {
+      min-width: 3.2em;
+      text-align: right;
+      font-size: 0.8125rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Footer: status & keyboard help */
+    .board-footer {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 550;
+      overflow-wrap: anywhere;
+    }
+
+    .status:empty {
+      display: none;
+    }
+
+    .status::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .status[data-state="success"] {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .status[data-state="success"]::before {
+      width: 6px;
+      height: 10px;
+      border-radius: 0;
+      background: transparent;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: translateY(-1px) rotate(42deg);
+    }
+
+    .status[data-state="error"] {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .status[data-state="error"]::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 1px;
+      background: currentColor;
+      transform: rotate(45deg);
+    }
+
+    .status[data-state="notice"] {
+      background: var(--notice-soft);
+      border-color: var(--notice);
+      color: var(--notice);
+    }
+
+    .status[data-state="notice"]::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: transparent;
+      border: 2px solid currentColor;
+    }
+
+    /* Collapsible keyboard help */
+    .help-panel {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-surface);
+    }
+
+    .help-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 6px 10px;
+      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+      border-radius: 9px;
+    }
+
+    .help-toggle::-webkit-details-marker {
+      display: none;
+    }
+
+    .help-toggle:hover {
+      color: var(--ink);
+    }
+
+    .help-toggle .icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .help-toggle .chevron {
+      width: 14px;
+      height: 14px;
+      margin-left: auto;
+      flex-shrink: 0;
+      transition: transform 140ms ease;
+    }
+
+    .help-panel[open] .help-toggle .chevron {
+      transform: rotate(180deg);
+    }
+
+    .help-body {
+      display: grid;
+      gap: 8px;
+      padding: 0 10px 10px;
+      border-top: 1px solid var(--border);
+      color: var(--ink-secondary);
+      font-size: 0.78rem;
+    }
+
+    .help-lead {
+      padding-top: 8px;
+      color: var(--ink-muted);
+    }
+
+    .shortcut-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 12px;
+      min-width: 0;
+    }
+
+    .shortcut-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 6px;
+      min-width: 0;
+    }
+
+    .shortcut-item dt {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 3px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .shortcut-item dd {
+      color: var(--ink-muted);
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      border: 1px solid var(--border-strong);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      background: var(--bg-control);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    /* Responsive layout via container width (280px side panels to desktop) */
+    @container (max-width: 560px) {
+      .controls-tray {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 9px;
+      }
+
+      .color-block {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+
+      .size-block {
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding-left: 0;
+        padding-top: 8px;
+        border-left: 0;
+        border-top: 1px solid var(--border);
+        gap: 4px 8px;
+      }
+
+      .size-block > .control-label {
+        grid-row: 1;
+        grid-column: 1;
+      }
+
+      .size-value {
+        grid-row: 1;
+        grid-column: 2;
+      }
+
+      .size-slider-wrap {
+        grid-row: 2;
+        grid-column: 1 / -1;
+      }
+
+      .shortcut-list {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @container (max-width: 440px) {
+      .toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+
+      .mode-group {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .action-group {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .btn-action {
+        padding: 6px 6px;
+      }
+
+      .board-stage {
+        padding: 7px;
+      }
+    }
+
+    @media (max-width: 340px) {
+      body {
+        padding: 6px;
+      }
+
+      .board-app {
+        gap: 8px;
+        padding: 10px;
+        border-radius: 12px;
+      }
+
+      .controls-tray {
+        padding: 8px;
+      }
+
+      .swatches {
+        gap: 4px;
+      }
+
+      .color-row {
+        gap: 5px;
+      }
+
+      .swatch {
+        width: 24px;
+        height: 24px;
+      }
+
+      .custom-color {
+        padding: 2px 6px 2px 3px;
+        gap: 4px;
+      }
+
+      .custom-color[data-active="true"] {
+        padding: 1px 5px 1px 2px;
+      }
+
+      #color {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .btn,
+      .help-toggle {
+        min-height: 44px;
+      }
+
+      .btn-tool {
+        min-height: 40px;
+      }
+
+      .swatch {
+        width: 34px;
+        height: 34px;
+      }
+
+      .custom-color {
+        min-height: 36px;
+        padding: 4px 10px 4px 5px;
+      }
+
+      #color {
+        width: 24px;
+        height: 24px;
+      }
+
+      #size {
+        min-height: 36px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+
+      .swatch:hover {
+        transform: none;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .board-frame {
+        border: 1px solid CanvasText;
+      }
+
+      .btn-tool[aria-pressed="true"] {
+        border: 2px solid Highlight;
+        color: Highlight;
+      }
+
+      .swatch[aria-pressed="true"],
+      .swatch[aria-current="true"],
+      .swatch[data-selected="true"] {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="board-app" aria-labelledby="board-title">
+    <header class="board-header">
+      <div class="title-group">
+        <h1 id="board-title" class="board-title">绘画板</h1>
+        <span class="paper-ratio" aria-hidden="true">4:3</span>
+      </div>
+      <button id="export" class="btn btn-primary" type="button">
+        <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M8 2.25v7.5"/>
+          <path d="m4.75 6.75 3.25 3.25 3.25-3.25"/>
+          <path d="M2.5 11.75v1a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1"/>
+        </svg>
+        <span>导出 PNG</span>
+      </button>
+    </header>
+
+    <div class="toolbar" role="toolbar" aria-label="绘图工具">
+      <div class="tool-group mode-group" role="group" aria-label="绘制模式">
+        <button id="pen" class="btn btn-tool" type="button" aria-pressed="true">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M11.6 2.4a1.65 1.65 0 0 1 2.33 2.33L5.6 13.06 2.25 13.75l.69-3.35 8.66-8Z"/>
+            <path d="m9.8 4.2 2 2"/>
+          </svg>
+          <span>画笔</span>
+        </button>
+        <button id="eraser" class="btn btn-tool" type="button" aria-pressed="false">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M6.4 13.25h6.85"/>
+            <path d="m2.7 9.65 5.95-5.95a1.5 1.5 0 0 1 2.12 0l2.53 2.53a1.5 1.5 0 0 1 0 2.12l-4.9 4.9H5.4L2.7 10.55a.64.64 0 0 1 0-.9Z"/>
+            <path d="m6.4 5.95 4.4 4.4"/>
+          </svg>
+          <span>橡皮</span>
+        </button>
+      </div>
+
+      <div class="tool-group action-group" role="group" aria-label="画布操作">
+        <button id="undo" class="btn btn-action" type="button" disabled title="撤销（Ctrl/Cmd+Z）">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M5.5 4.25 2.5 7.25l3 3"/>
+            <path d="M2.75 7.25h6.5a3.5 3.5 0 1 1 0 7H7.5"/>
+          </svg>
+          <span>撤销</span>
+        </button>
+        <button id="redo" class="btn btn-action" type="button" disabled title="重做（Ctrl/Cmd+Shift+Z）">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="m10.5 4.25 3 3-3 3"/>
+            <path d="M13.25 7.25h-6.5a3.5 3.5 0 1 0 0 7H8.5"/>
+          </svg>
+          <span>重做</span>
+        </button>
+        <button id="clear" class="btn btn-action btn-danger" type="button" title="清空画布">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M2.75 4.5h10.5"/>
+            <path d="M6 4.5V3.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 .75.75V4.5"/>
+            <path d="M4.25 4.5 5 12.75a1 1 0 0 0 1 .9h4a1 1 0 0 0 1-.9l.75-8.25"/>
+          </svg>
+          <span>清空</span>
+        </button>
+      </div>
+    </div>
+
+    <section class="board-stage" aria-label="绘画区域">
+      <div class="board-frame">
+        <canvas id="board" width="1200" height="900" tabindex="0" role="application" aria-label="素描画布" aria-describedby="canvas-help">当前浏览器不支持画布绘制。</canvas>
+      </div>
+    </section>
+
+    <section class="controls-tray" aria-label="墨色与画笔粗细">
+      <div class="control-block color-block">
+        <span class="control-label" id="color-group-label">墨色</span>
+        <div class="color-row">
+          <div class="swatches" role="group" aria-labelledby="color-group-label">
+            <button class="swatch" type="button" data-color="#1e293b" aria-pressed="true" aria-label="石墨黑" title="石墨黑">
+              <svg class="swatch-check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6.3 5 8.8 9.5 3.5"/></svg>
+            </button>
+            <button class="swatch" type="button" data-color="#0f6f8a" aria-pressed="false" aria-label="水蓝" title="水蓝">
+              <svg class="swatch-check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6.3 5 8.8 9.5 3.5"/></svg>
+            </button>
+            <button class="swatch" type="button" data-color="#c23630" aria-pressed="false" aria-label="朱红" title="朱红">
+              <svg class="swatch-check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6.3 5 8.8 9.5 3.5"/></svg>
+            </button>
+            <button class="swatch" type="button" data-color="#a85f08" aria-pressed="false" aria-label="赭黄" title="赭黄">
+              <svg class="swatch-check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6.3 5 8.8 9.5 3.5"/></svg>
+            </button>
+            <button class="swatch" type="button" data-color="#1c754d" aria-pressed="false" aria-label="松绿" title="松绿">
+              <svg class="swatch-check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6.3 5 8.8 9.5 3.5"/></svg>
+            </button>
+            <button class="swatch" type="button" data-color="#5746b3" aria-pressed="false" aria-label="靛紫" title="靛紫">
+              <svg class="swatch-check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 6.3 5 8.8 9.5 3.5"/></svg>
+            </button>
+          </div>
+          <label class="custom-color" for="color" title="自选颜色">
+            <input id="color" type="color" value="#1e293b">
+            <span>自选<span class="sr-only">颜色</span></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="control-block size-block">
+        <label class="control-label" for="size">粗细</label>
+        <div class="size-slider-wrap">
+          <span class="size-dot size-dot-min" aria-hidden="true"></span>
+          <input id="size" type="range" min="2" max="32" value="5">
+          <span class="size-dot size-dot-max" aria-hidden="true"></span>
+        </div>
+        <output id="size-value" class="size-value" for="size">5 px</output>
+      </div>
+    </section>
+
+    <div class="board-footer">
+      <p id="status" class="status" role="status" aria-atomic="true"></p>
+      <details class="help-panel">
+        <summary class="help-toggle">
+          <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="1.75" y="3.5" width="12.5" height="9" rx="1.75"/>
+            <path d="M4.5 6.5h1M7.5 6.5h1M10.5 6.5h1M4.5 9.5h7"/>
+          </svg>
+          <span>键盘绘画与快捷键</span>
+          <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="m4.5 6.25 3.5 3.5 3.5-3.5"/>
+          </svg>
+        </summary>
+        <div id="canvas-help" class="help-body">
+          <p class="help-lead">除鼠标、触控与手写笔外，也可使用键盘直接在画布上绘制：</p>
+          <dl class="shortcut-list">
+            <div class="shortcut-item">
+              <dt><kbd>Tab</kbd></dt>
+              <dd>聚焦到画布</dd>
+            </div>
+            <div class="shortcut-item">
+              <dt><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></dt>
+              <dd>移动画笔位置</dd>
+            </div>
+            <div class="shortcut-item">
+              <dt><kbd>Space</kbd></dt>
+              <dd>在当前位置点一下</dd>
+            </div>
+            <div class="shortcut-item">
+              <dt><kbd>Shift</kbd> + 方向键</dt>
+              <dd>连续画线</dd>
+            </div>
+            <div class="shortcut-item">
+              <dt><kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Z</kbd></dt>
+              <dd>撤销</dd>
+            </div>
+            <div class="shortcut-item">
+              <dt><kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></dt>
+              <dd>重做</dd>
+            </div>
+          </dl>
+        </div>
+      </details>
+    </div>
+  </main>
+  <!-- standalone-script -->
+</body>
+</html>
