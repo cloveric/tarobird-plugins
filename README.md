@@ -2,7 +2,7 @@
 
 Published files of optional extensions for [TaroBird](https://github.com/cloveric/tarobird).
 
-This repository holds release files only. A TaroBird Host downloads a file from here when its owner installs an extension from the plugin marketplace in the App. Nothing here is installed unless the owner asks for it, and nothing here is an App or Host update.
+This repository holds release files only. The App can install extensions from its plugin marketplace at the owner's request. The Host downloads large optional bundles such as Infinite Canvas, while the App carries lightweight bundles such as Calculator. Some release files also run independently.
 
 ## How a file is trusted
 
@@ -13,7 +13,8 @@ The App carries the exact size and SHA-256 of each extension file it offers. A d
 | Extension | Release | Runs in |
 | --- | --- | --- |
 | Infinite Canvas | [`infinite-canvas-v1.0.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/infinite-canvas-v1.0.0) | Desktop App and desktop Chromium browsers |
+| Calculator | [`calculator-v1.0.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/calculator-v1.0.0) | TaroBird desktop builds with the Calculator entry. Standalone HTML runs offline in a browser. |
 
 ## Source and licences
 
-The build recipes, patches and pinned upstream versions are in the main repository, under `integrations/`. Each release here includes the upstream licence and a `THIRD_PARTY_NOTICES.txt` for the bundled dependencies; the same notices are shown inside the installed extension.
+The build recipes, patches and pinned upstream versions are in the main repository, under `integrations/`. Releases include the applicable licence and third-party notices for bundled dependencies. Calculator contains original TaroBird code and has no third-party runtime dependencies.
