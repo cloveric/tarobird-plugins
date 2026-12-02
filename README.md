@@ -19,8 +19,8 @@ For marketplace extensions, the App carries the exact size and SHA-256 it accept
 | Infinite Canvas | [`infinite-canvas-v1.0.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/infinite-canvas-v1.0.0) | Desktop App and desktop Chromium browsers |
 | Calculator | [`calculator-v1.2.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/calculator-v1.2.0) | Standalone HTML. Works offline in a browser. |
 | Currency Converter | [`currency-converter-v1.2.3`](https://github.com/cloveric/tarobird-plugins/releases/tag/currency-converter-v1.2.3) | Standalone HTML. Supports online refresh and offline conversion. |
-| Dictionary | [`dictionary-v1.3.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/dictionary-v1.3.0) | Standalone HTML. Quick definitions with DeepSeek or Gemini, with examples on demand. |
-| Weather | [`weather-v1.3.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/weather-v1.3.0) | Standalone HTML. Open-Meteo current conditions and three-day forecast. |
+| Dictionary | [`dictionary-v1.4.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/dictionary-v1.4.0) | Standalone HTML. Quick definitions with DeepSeek or Gemini, with examples and contextual meanings on demand. |
+| Weather | [`weather-v1.3.1`](https://github.com/cloveric/tarobird-plugins/releases/tag/weather-v1.3.1) | Standalone HTML. Open-Meteo current conditions and three-day forecast. |
 | China A-Share Quotes | [`a-share-v1.4.2`](https://github.com/cloveric/tarobird-plugins/releases/tag/a-share-v1.4.2) | Standalone HTML. Compact Tencent A-share quotes, a local watchlist and Shanghai/Shenzhen indices. |
 
 ## Source and licences

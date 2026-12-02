@@ -35,9 +35,23 @@ test("search validates and encodes Chinese names, keeps distinct matches, and om
   assert.deepEqual(await findPlaces("京"), { ok: false, error: "invalidCity" });
   await findPlaces("上海，浙江", { send: async url => {
     assert.equal(new URL(url).searchParams.get("name"), "上海,浙江");
-    return json({ results: [] });
+    return json({ results: [{ name: "上海", admin1: "浙江", latitude: 29, longitude: 121 }] });
   } });
   assert.deepEqual(await findPlaces("未找到", { send: async () => json({ generationtime_ms: 0.1 }) }), { ok: true, data: [] });
+});
+
+test("qualified city search can add 市 without discarding the province", async () => {
+  const city = { name: "长沙市", admin1: "湖南", latitude: 28.227, longitude: 112.939 };
+  const searches = [];
+  const result = await findPlaces("长沙，湖南省", { send: async url => {
+    const name = new URL(url).searchParams.get("name");
+    searches.push(name);
+    return json({ results: name === "长沙市,湖南" ? [city] : [] });
+  } });
+  assert.deepEqual(searches, ["长沙,湖南省", "长沙,湖南", "长沙市,湖南"]);
+  assert.deepEqual(result, { ok: true, data: [
+    { label: "长沙市 · 湖南", latitude: city.latitude, longitude: city.longitude },
+  ] });
 });
 
 test("forecast uses the city's calendar, excludes today, and preserves zero and missing values", async () => {

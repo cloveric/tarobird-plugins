@@ -223,6 +223,85 @@ test("dictionary renders a quick entry first, loads usage on demand and reuses t
   expect(requests).toHaveLength(4);
 });
 
+test("dictionary resumes a contextual lookup after key entry and keeps sentences out of quick lookups", async ({ page }, info) => {
+  const dict = name => part(page, "dictionary", name);
+  const payment = "The shop charged me ten dollars.";
+  const battery = "I charged my phone.";
+  const requests = [];
+  await page.route("https://api.deepseek.com/chat/completions", route => {
+    const { messages } = route.request().postDataJSON();
+    const query = JSON.parse(messages[1].content);
+    requests.push(query);
+    const reply = query.sentence === payment ? { found: true, meaning: "收取费用", clue: "后面接 ten dollars。" }
+      : query.sentence === battery ? { found: true, meaning: "给设备充电", clue: "宾语是手机。" }
+      : { found: true, headword: "charge", senses: [{ definition: "充电；收费" }] };
+    return route.fulfill({ json: successfulChat(JSON.stringify(reply)) });
+  });
+  await page.goto(artifact("dictionary"));
+  await expect(dict("sentence")).toBeHidden();
+  await dict("term").fill("charge");
+  await dict("context-details").locator("summary").press("Enter");
+  await dict("explain").click();
+  await expect(dict("sentence")).toBeFocused();
+  await expect(dict("context-status")).toContainText("请粘贴");
+  await dict("sentence").fill("x".repeat(601));
+  await dict("explain").click();
+  await expect(dict("context-status")).toContainText("600");
+  await dict("sentence").fill(payment);
+  await dict("explain").click();
+  await expect(dict("api-key")).toBeFocused();
+  await expect(dict("key-save")).toHaveText("使用密钥并解释");
+  expect(requests).toHaveLength(0);
+
+  await dict("api-key").fill("test-context-key");
+  await dict("api-key").press("Enter");
+  await expect(dict("context-content")).toContainText("收取费用");
+  await expect(dict("entry")).toBeHidden();
+  await dict("term").press("Enter");
+  await expect(dict("senses")).toContainText("充电；收费");
+  await dict("sentence").fill(battery);
+  await dict("explain").click();
+  await expect(dict("context-content")).toContainText("给设备充电");
+  await dict("sentence").fill(payment);
+  await dict("explain").click();
+  await expect(dict("context-content")).toContainText("收取费用");
+  await expect(dict("senses")).toContainText("充电；收费");
+  expect(requests).toEqual([{ term: "charge", sentence: payment }, { term: "charge" }, { term: "charge", sentence: battery }]);
+  await verifyScreen(page, "12-dictionary-context", info);
+});
+
+test("dictionary drops an old contextual reply after editing and allows another quick lookup", async ({ page }) => {
+  const dict = name => part(page, "dictionary", name);
+  const endpoint = "https://api.deepseek.com/chat/completions";
+  const stale = { found: true, meaning: "过期的句中含义" };
+  const held = await holdResponse(page, endpoint, { json: successfulChat(JSON.stringify(stale)) });
+  await page.goto(artifact("dictionary"));
+  await dict("term").fill("charge");
+  await dict("context-details").locator("summary").click();
+  await dict("sentence").fill("The shop charges $10.");
+  await dict("explain").click();
+  await dict("api-key").fill("test-stale-context-key");
+  await dict("api-key").press("Enter");
+  await held.requested;
+  await expect(dict("explain")).toHaveAttribute("aria-busy", "true");
+  await dict("sentence").fill("I charged the phone.");
+  held.release();
+  await expect(dict("explain")).toHaveAttribute("aria-busy", "false");
+  await expect(dict("context-content")).toBeEmpty();
+  await expect(dict("context-status")).toBeEmpty();
+
+  await page.route(endpoint, route => {
+    const query = JSON.parse(route.request().postDataJSON().messages[1].content);
+    const reply = query.sentence ? { found: false } : { found: true, headword: "charge", senses: [{ definition: "收费" }] };
+    return route.fulfill({ json: successfulChat(JSON.stringify(reply)) });
+  });
+  await dict("term").press("Enter");
+  await expect(dict("senses")).toContainText("收费");
+  await dict("explain").click();
+  await expect(dict("context-status")).toContainText("没有找到明确的句中含义");
+  await expect(dict("senses")).toContainText("收费");
+});
+
 const places = [{ name: "上海", admin1: "上海市", country: "中国", latitude: 31.22, longitude: 121.45 }];
 const forecast = {
   current_units: { temperature_2m: "°C", apparent_temperature: "°C", relative_humidity_2m: "%", wind_speed_10m: "km/h" },

@@ -527,6 +527,12 @@
     .dict-usage-content:empty { display: none; }
     .dict-usage-heading { margin: 2px 0 0; font-size: 0.8125rem; }
     .dict-phrases { margin: 0; padding-inline-start: 1.25em; font-size: 0.8125rem; }
+    .dict-sentence {
+      min-height: 70px;
+      resize: vertical;
+    }
+    .dict-context-submit { white-space: normal; }
+    .dict-context-result p { margin: 0; }
 
     @media (pointer: coarse) {
       .dict-usage > button { min-height: 44px; }
@@ -1257,6 +1263,25 @@
         aria-atomic="true"
       ></p>
     </section>
+
+    <details class="dict-key-details" data-dictionary-part="context-details">
+      <summary class="dict-key-summary">
+        <span data-i18n="context">Meaning in context</span>
+        <svg class="dict-key-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 6.25 8 9.75l3.5-3.5"></path>
+        </svg>
+      </summary>
+      <form class="dict-key-body" data-dictionary-part="context-form" aria-label="Meaning in context" data-i18n-label="context" method="post" novalidate>
+        <div class="dict-field">
+          <label class="dict-field-label" for="sentence" data-i18n="sentence">Original sentence</label>
+          <textarea id="sentence" class="dict-input dict-sentence" data-dictionary-part="sentence"
+            rows="2" autocomplete="off" spellcheck="false" aria-describedby="context-status"></textarea>
+        </div>
+        <button type="submit" class="dict-action-btn dict-context-submit" data-dictionary-part="explain" data-i18n="explain">Explain in context</button>
+        <div class="dict-usage-content dict-context-result" data-dictionary-part="context-content"></div>
+        <p id="context-status" class="dict-status" data-dictionary-part="context-status" role="status" aria-atomic="true"></p>
+      </form>
+    </details>
 
     <section class="dict-key-panel" aria-label="API key settings" data-i18n-label="keyTitle">
       <details class="dict-key-details" data-dictionary-part="settings">

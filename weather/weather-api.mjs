@@ -157,14 +157,24 @@ export async function findPlaces(city, options) {
   const result = await search(query);
   if (!result.ok || result.data.length || options?.signal?.aborted) return result;
 
-  // Keep the exact name first. The geocoder indexes some Chinese locations only without these suffixes.
+  // GeoNames may index a Chinese city with or without 市. Keep the region on every retry.
   const parts = query.split(",");
-  const shortName = parts[0].trim().replace(/^(\p{Script=Han}{2,})[市县縣]$/u, "$1");
+  const cityName = parts[0].trim();
+  const shortName = cityName.replace(/^(\p{Script=Han}{2,})[市县縣]$/u, "$1");
   const shortRegion = parts[1]?.trim().replace(/^(\p{Script=Han}{2,}?)(?:省|(?:维吾尔|壮族|回族)?自治区)$/u, "$1");
-  if (shortName === parts[0].trim() && shortRegion === parts[1]?.trim()) return result;
-  parts[0] = shortName;
-  if (shortRegion !== undefined) parts[1] = shortRegion;
-  return search(parts.join(","));
+  const shortened = [shortName, shortRegion, ...parts.slice(2)].filter(part => part !== undefined).join(",");
+  const alternatives = new Set([shortened]);
+  if (parts.length === 2 && /^\p{Script=Han}{2,}$/u.test(shortRegion)
+    && /^\p{Script=Han}{2,}$/u.test(cityName) && !/[县縣区區镇鎮乡鄉]$/u.test(cityName)) {
+    alternatives.add(shortName + "市," + shortRegion);
+  }
+  alternatives.delete(query);
+  for (const name of alternatives) {
+    if (options?.signal?.aborted) return fail("cancelled");
+    const reply = await search(name);
+    if (!reply.ok || reply.data.length) return reply;
+  }
+  return result;
 }
 
 export function loadWeather(place, options) {

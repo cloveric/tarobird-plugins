@@ -97,6 +97,38 @@ test("recognizes Gemini key rejection and blocked prompts", async () => {
   assert.deepEqual(blocked, { ok: false, error: "unavailable" });
 });
 
+test("both providers accept a sentence only in context mode and return one contextual sense", async () => {
+  const sentence = "She charged her phone.";
+  const context = { found: true, meaning: "充电", clue: "宾语 her phone 指需要充电的设备。" };
+  const keyword = { ...input, mode: "context", term: "charge", sentence: " " + sentence + " " };
+  const deepseek = await lookupDictionary(keyword, { send: async (_url, options) => {
+    const payload = JSON.parse(options.body);
+    assert.match(payload.messages[0].content, /Accept inflections/);
+    assert.deepEqual(JSON.parse(payload.messages[1].content), { term: "charge", sentence });
+    return response(JSON.stringify(context));
+  } });
+  assert.deepEqual(deepseek, { ok: true, context });
+  const gemini = await lookupDictionary({ ...keyword, provider: "gemini" }, { send: async (_url, options) => {
+    const payload = JSON.parse(options.body);
+    assert.deepEqual(payload.generationConfig.responseJsonSchema.required, ["found", "meaning", "clue"]);
+    assert.deepEqual(JSON.parse(payload.contents[0].parts[0].text), { term: "charge", sentence });
+    return Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify(context) }] } }] });
+  } });
+  assert.deepEqual(gemini, { ok: true, context });
+
+  for (const request of [{ ...input, sentence }, { ...keyword, sentence: " " }, { ...keyword, sentence: "x".repeat(601) }]) {
+    assert.deepEqual(await lookupDictionary(request, { send: () => assert.fail("fetch should not run") }), {
+      ok: false, error: "invalidInput",
+    });
+  }
+  assert.deepEqual(await lookupDictionary(keyword, { send: async () => response('{"found":false}') }), {
+    ok: true, context: { found: false },
+  });
+  assert.deepEqual(await lookupDictionary(keyword, { send: async () => response('{"found":true,"meaning":""}') }), {
+    ok: false, error: "invalidResponse",
+  });
+});
+
 test("handles not-found entries and rejects incomplete or oversized model output", async () => {
   const result = await lookupDictionary(input, { send: async () => response('{"found":false}') });
   assert.deepEqual(result, { ok: true, entry: { found: false, headword: "moss", pronunciation: "", senses: [] } });
