@@ -4,9 +4,9 @@ Optional extensions and standalone downloads for [TaroBird](https://github.com/c
 
 The TaroBird marketplace uses the catalog compiled into the App. The Host downloads large catalog bundles such as Infinite Canvas.
 
-For the five standalone tools below, open the release, download the versioned `.html` file from **Assets**, and open the file in a browser. TaroBird 1.7.0 does not list these tools in its marketplace or load standalone HTML from a local folder.
+For the standalone tools below, open the release, download the versioned `.html` file from **Assets**, and open the file in a browser. TaroBird 1.7.0 does not list these tools in its marketplace or load standalone HTML from a local folder.
 
-计算器、汇率换算、词典、天气和股票行情都可独立使用。打开下方对应的发布页，在 **Assets** 下载带版本号的 `.html`，再用浏览器打开。TaroBird 1.7.0 的插件市场尚无这五项，开发者模式也暂不支持从本地导入这些 HTML。
+计算器、汇率换算、词典、天气、股票行情和图片压缩都可独立使用。打开下方对应的发布页，在 **Assets** 下载带版本号的 `.html`，再用浏览器打开。TaroBird 1.7.0 的插件市场尚无这些工具，开发者模式也暂不支持从本地导入这些 HTML。
 
 ## How a file is trusted
 
@@ -22,10 +22,11 @@ For marketplace extensions, the App carries the exact size and SHA-256 it accept
 | Dictionary | [`dictionary-v1.4.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/dictionary-v1.4.0) | Standalone HTML. Quick definitions with DeepSeek or Gemini, with examples and contextual meanings on demand. |
 | Weather | [`weather-v1.3.2`](https://github.com/cloveric/tarobird-plugins/releases/tag/weather-v1.3.2) | Standalone HTML. Open-Meteo current conditions and three-day forecast. |
 | Stock Quotes | [`a-share-v2.0.1`](https://github.com/cloveric/tarobird-plugins/releases/tag/a-share-v2.0.1) | Standalone HTML. Tencent quotes for five markets, a local watchlist, and two selectable benchmarks. |
+| Image Compressor | [`image-compressor-v1.0.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/image-compressor-v1.0.0) | Standalone HTML. Local resizing, quality controls, and PNG, JPEG, or WebP export. |
 
 ## Source and licences
 
-Releases include the applicable licence and source links. Currency Converter includes a dated European Central Bank reference table. See [Calculator](calculator/), [Currency Converter](currency-converter/), [Dictionary](dictionary/), [Weather](weather/) and [Stock Quotes](a-share/) for source and build instructions.
+Releases include the applicable licence and source links. Currency Converter includes a dated European Central Bank reference table. See [Calculator](calculator/), [Currency Converter](currency-converter/), [Dictionary](dictionary/), [Weather](weather/), [Stock Quotes](a-share/) and [Image Compressor](image-compressor/) for source and build instructions.
 
 ## Release checks
 

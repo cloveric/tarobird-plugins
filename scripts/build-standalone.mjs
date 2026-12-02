@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 export async function buildStandalone({
   directory, slug, version, title, titleZh, description, descriptionZh,
-  modules, domains = [], capabilities, extras = [], inlineData = "",
+  modules, domains = [], capabilities, extras = [], inlineData = "", blobImages = false,
 }) {
   const base = new URL(".", directory);
   const output = resolve(process.argv[2] ?? fileURLToPath(new URL("dist", base)));
@@ -24,7 +24,8 @@ export async function buildStandalone({
   const script = "\n" + [inlineData, ...source].filter(Boolean).join("\n\n") + "\n";
   const hash = createHash("sha256").update(script).digest("base64");
   const connect = domains.length ? domains.map(domain => "https://" + domain).join(" ") : "'none'";
-  const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; connect-src ${connect}; base-uri 'none'; form-action 'none'">`;
+  const images = blobImages ? " img-src blob:;" : "";
+  const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline';${images} connect-src ${connect}; base-uri 'none'; form-action 'none'">`;
   const html = template.replace("<head>", "<head>\n  " + csp)
     .replace(marker, () => `<script type="module">${script}</script>`);
   const commit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: base, encoding: "utf8" }).trim();

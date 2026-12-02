@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>图片压缩与转换</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #eaf0f2;
+      --panel: #ffffff;
+      --surface: #f4f7f8;
+      --ink: #17242a;
+      --muted: #4f626c;
+      --border: #b3c2ca;
+      --accent: #09666a;
+      --accent-strong: #075359;
+      --drop: #ecf7f6;
+      --focus: #086c71;
+      --error: #952f30;
+      --success: #17604e;
+      --notice: #71531c;
+      --checker: #dce4e8;
+      --checker-base: #f5f8f9;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #131b20;
+        --panel: #1b252b;
+        --surface: #222f36;
+        --ink: #edf5f6;
+        --muted: #bccdd4;
+        --border: #536871;
+        --accent: #82d5d1;
+        --accent-strong: #a2e4e0;
+        --drop: #1e3439;
+        --focus: #a2e4e0;
+        --error: #ffb4af;
+        --success: #a1e3bf;
+        --notice: #f2d6a1;
+        --checker: #2c3a42;
+        --checker-base: #202c33;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-width: 0;
+      padding: 12px;
+      background: var(--page);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    main {
+      display: grid;
+      gap: 12px;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    h1, p, figure, dl, dd { margin: 0; }
+    h1 { font-size: 1.19rem; line-height: 1.3; letter-spacing: -.015em; }
+    .privacy, .hint, .format-note, figcaption, dt, .status {
+      color: var(--muted);
+      font-size: .8125rem;
+    }
+    .privacy { margin-top: 4px; }
+    button, select, input { font: inherit; }
+    button {
+      min-height: 36px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 6px 12px;
+      background: transparent;
+      color: var(--accent);
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--drop); }
+    button:disabled { opacity: .6; cursor: default; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .drop-zone {
+      display: grid;
+      justify-items: center;
+      gap: 10px;
+      padding: 20px 12px;
+      text-align: center;
+      background: var(--drop);
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      min-width: 0;
+    }
+    .drop-zone[data-dragging="true"] { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .drop-zone[data-loaded="true"] {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      justify-items: start;
+      padding: 8px;
+      text-align: left;
+      background: var(--surface);
+      border-style: solid;
+      border-color: var(--border);
+    }
+    .drop-zone[data-loaded="true"] .drop-instructions, .file-name:empty { display: none; }
+    .drop-heading { font-weight: 700; }
+    .hint { margin-top: 3px; }
+    .file-name { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .workspace { display: grid; gap: 12px; min-width: 0; }
+    .preview-frame {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      height: clamp(112px, 28vh, 230px);
+      padding: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background-color: var(--checker-base);
+      background-image:
+        linear-gradient(45deg, var(--checker) 25%, transparent 25%, transparent 75%, var(--checker) 75%),
+        linear-gradient(45deg, var(--checker) 25%, transparent 25%, transparent 75%, var(--checker) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 8px 8px;
+    }
+    .preview-frame img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+    figcaption { margin-top: 4px; }
+    .options, .sizes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .field { display: grid; min-width: 0; gap: 4px; }
+    .field label { font-size: .8125rem; font-weight: 650; }
+    .field input:not([type="range"]), .field select {
+      width: 100%;
+      min-width: 0;
+      min-height: 36px;
+      padding: 6px 7px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .field input::placeholder { color: var(--muted); opacity: 1; }
+    .field input[aria-invalid="true"] { border-color: var(--error); }
+    .range-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; }
+    .field input[type="range"] { margin: 0; width: 100%; min-height: 24px; accent-color: var(--accent); }
+    .sizes > div { min-width: 0; padding: 7px 8px; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; }
+    .sizes dd { font-size: .8125rem; font-weight: 630; overflow-wrap: anywhere; }
+    .status:empty { display: none; }
+    .status[data-state="error"] { color: var(--error); }
+    .status[data-state="success"] { color: var(--success); }
+    .status[data-state="notice"] { color: var(--notice); }
+    .download {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      min-height: 36px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--panel);
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .download[aria-disabled="true"] { opacity: .65; }
+    .download[href]:hover { background: var(--accent-strong); }
+    @media (max-width: 320px) {
+      body { padding: 8px; }
+      main { padding: 12px; gap: 9px; border-radius: 12px; }
+      .workspace { gap: 9px; }
+    }
+    @media (pointer: coarse) {
+      button, .download, .field input:not([type="range"]), .field select { min-height: 44px; font-size: 1rem; }
+      .field input[type="range"] { min-height: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <main aria-labelledby="app-title">
+    <header>
+      <h1 id="app-title">图片压缩与转换</h1>
+      <p class="privacy">图片留在本机，可离线使用。</p>
+    </header>
+    <div id="drop-zone" class="drop-zone" data-loaded="false">
+      <div class="drop-instructions">
+        <p class="drop-heading">拖入一张图片</p>
+        <p class="hint">静态 PNG、JPEG、WebP · 32 MB 以内</p>
+      </div>
+      <p id="file-name" class="file-name"></p>
+      <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
+      <button id="choose-image" type="button">选择图片</button>
+    </div>
+    <section id="image-workspace" class="workspace" aria-label="压缩设置和结果" hidden>
+      <figure>
+        <div class="preview-frame"><img id="image-preview" alt="原图预览"></div>
+        <figcaption id="preview-title">原图预览</figcaption>
+      </figure>
+      <div class="options">
+        <div class="field">
+          <label for="output-format">输出格式</label>
+          <select id="output-format">
+            <option value="image/webp" selected>WebP</option>
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/png">PNG</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="edge-limit">最长边（px）</label>
+          <input id="edge-limit" type="text" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="原尺寸" aria-describedby="resize-note">
+        </div>
+      </div>
+      <p id="resize-note" class="hint">留空保留原尺寸，缩小时保持比例。</p>
+      <div id="quality-group" class="field">
+        <div class="range-heading">
+          <label for="image-quality">压缩质量</label>
+          <span id="quality-value">82%</span>
+        </div>
+        <input id="image-quality" type="range" min="1" max="100" value="82">
+      </div>
+      <p id="format-note" class="format-note" hidden></p>
+      <dl class="sizes">
+        <div><dt>原图</dt><dd id="source-meta">—</dd></div>
+        <div><dt>输出</dt><dd id="result-meta">—</dd></div>
+      </dl>
+      <a id="download-image" class="download" role="link" aria-disabled="true">下载图片</a>
+    </section>
+    <p id="image-status" class="status" role="status" aria-atomic="true"></p>
+  </main>
+  <!-- standalone-script -->
+</body>
+</html>

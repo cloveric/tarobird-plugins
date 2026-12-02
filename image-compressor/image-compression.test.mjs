@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { fitDimensions, inspectImage, outputFilename, supportedDimensions } from "./image-compression.mjs";
+
+test("fits the longest edge, preserves orientation, and never upscales", () => {
+  assert.deepEqual(fitDimensions(4032, 3024, 1280), { width: 1280, height: 960 });
+  assert.deepEqual(fitDimensions(3024, 4032, 1280), { width: 960, height: 1280 });
+  assert.deepEqual(fitDimensions(24, 45, 120), { width: 24, height: 45 });
+  assert.deepEqual(fitDimensions(1, 8192, 1), { width: 1, height: 1 });
+  assert.equal(supportedDimensions(8192, 8192), false);
+  assert.equal(supportedDimensions(320, 9000), false);
+});
+
+test("rejects truncated headers and identifies animation before decoding", () => {
+  assert.equal(inspectImage(new Uint8Array([0xff, 0xd8, 0xff]).buffer), null);
+  const png = new Uint8Array([
+    137, 80, 78, 71, 13, 10, 26, 10,
+    0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 64, 0, 0, 0, 32, 8, 6, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 8, 97, 99, 84, 76, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0,
+  ]);
+  assert.deepEqual(inspectImage(png.buffer), { type: "image/png", width: 64, height: 32, animated: true });
+  const webp = new Uint8Array([
+    82, 73, 70, 70, 22, 0, 0, 0, 87, 69, 66, 80,
+    86, 80, 56, 88, 10, 0, 0, 0, 2, 0, 0, 0, 63, 0, 0, 31, 0, 0,
+  ]);
+  assert.deepEqual(inspectImage(webp.buffer), { type: "image/webp", width: 64, height: 32, animated: true });
+});
+
+test("names downloads with the actual output extension", () => {
+  assert.equal(outputFilename("截图 12.02.png", "image/jpeg"), "截图 12.02-compressed.jpg");
+  assert.equal(outputFilename("bad:angle?.jpg", "image/webp"), "bad_angle_-compressed.webp");
+  assert.equal(outputFilename(".jpg", "image/png"), "image-compressed.png");
+});
