@@ -56,8 +56,9 @@ const imageOption = (page, name, value) => page.locator("label.card").filter({
 
 test("image compressor exports actual formats offline, resizes, and preserves PNG transparency", async ({ page, browserName }, info) => {
   const network = [];
-  const macFirefox = browserName === "firefox" && process.platform === "darwin";
-  if (macFirefox) await page.addInitScript(() => {
+  const firefox = browserName === "firefox";
+  const macFirefox = firefox && process.platform === "darwin";
+  if (firefox) await page.addInitScript(() => {
     const create = URL.createObjectURL;
     const revoke = URL.revokeObjectURL;
     window.localImageBlobs = new Map();
@@ -88,13 +89,14 @@ test("image compressor exports actual formats offline, resizes, and preserves PN
   const downloadButton = page.getByRole("link", { name: "下载图片" });
   await expect(downloadButton).toBeEnabled();
   const chooseFormat = type => imageOption(page, "output-format", type).click();
+  const linkedBytes = () => downloadButton.evaluate(async link =>
+    Array.from(new Uint8Array(await window.localImageBlobs.get(link.href).arrayBuffer())));
   if (macFirefox) {
     // The headless macOS build is unstable with offline emulation, axe,
     // and WebP download events. Verify the generated file directly.
     await expect(page.locator('[name="output-format"]:checked')).toHaveValue("image/webp");
     await expect(downloadButton).toHaveAttribute("download", "测试截图-compressed.webp");
-    const bytes = await downloadButton.evaluate(async link =>
-      Array.from(new Uint8Array(await window.localImageBlobs.get(link.href).arrayBuffer())));
+    const bytes = await linkedBytes();
     expect(inspectImage(Uint8Array.from(bytes).buffer)).toMatchObject({ type: "image/webp", width: 480, height: 240 });
     await verifyScreen(page, "14-image-compressor", info, { audit: false });
     expect(network).toEqual([]);
@@ -105,6 +107,11 @@ test("image compressor exports actual formats offline, resizes, and preserves PN
     await expect(downloadButton).toBeEnabled();
     const name = "测试截图-compressed." + suffix;
     await expect(downloadButton).toHaveAttribute("download", name);
+    if (firefox && mime === "image/webp") {
+      // Headless Firefox can suppress the WebP download event. Check the linked file bytes.
+      expect(inspectImage(Uint8Array.from(await linkedBytes()).buffer)).toMatchObject({ type: mime, width: 96, height: 48 });
+      return;
+    }
     const [download] = await Promise.all([page.waitForEvent("download", { timeout: 8000 }), downloadButton.click()]);
     expect(download.suggestedFilename()).toBe(name);
     const bytes = readFileSync(await download.path());
