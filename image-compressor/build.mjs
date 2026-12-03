@@ -3,12 +3,12 @@ import { buildStandalone } from "../scripts/build-standalone.mjs";
 await buildStandalone({
   directory: import.meta.url,
   slug: "image-compressor",
-  version: "1.0.0",
+  version: "2.0.0",
   title: "Image Compressor",
   titleZh: "图片压缩与转换",
-  description: "Resize and convert PNG, JPEG, and WebP locally with a preview and a file size comparison.",
-  descriptionZh: "本机压缩、缩放和转换 PNG、JPEG、WebP，支持预览和体积对比。",
-  modules: ["image-compression.mjs", "app.mjs"],
+  description: "Resize images by percentage, exact dimensions or longest edge, and convert to JPEG, PNG, WebP or BMP offline.",
+  descriptionZh: "离线按百分比、宽高或最长边调整尺寸，可转换为 JPEG、PNG、WebP、BMP 并对比原图。",
+  modules: ["image-compression.mjs", "conversion.mjs", "app.mjs"],
   capabilities: ["files.export"],
   blobImages: true,
 });

@@ -1,4 +1,5 @@
-import { MAX_IMAGE_BYTES, MAX_IMAGE_EDGE, IMAGE_FORMATS, inspectImage, supportedDimensions, fitDimensions, outputFilename, encodeImage } from "./image-compression.mjs";
+import { MAX_IMAGE_BYTES, MAX_IMAGE_EDGE, IMAGE_FORMATS, supportedDimensions, outputFilename } from "./image-compression.mjs";
+import { bmpFileSize, encodeConversion, inspectConversionImage, resizeImage } from "./conversion.mjs";
 
 const element = id => document.getElementById(id);
 const input = element("image-file");
@@ -6,21 +7,32 @@ const picker = element("choose-image");
 const dropZone = element("drop-zone");
 const workspace = element("image-workspace");
 const preview = element("image-preview");
+const previewBox = element("preview-image");
 const previewTitle = element("preview-title");
-const format = element("output-format");
-const limit = element("edge-limit");
+const viewSource = element("view-source");
+const viewOutput = element("view-output");
+const formats = [...document.querySelectorAll('input[name="output-format"]')];
+const modes = [...document.querySelectorAll('input[name="resize-mode"]')];
+const presets = [...document.querySelectorAll("[data-edge]")];
+const percent = element("percent");
+const edge = element("edge-limit");
+const targetWidth = element("target-width");
+const targetHeight = element("target-height");
+const lock = element("lock-aspect");
 const quality = element("image-quality");
 const qualityGroup = element("quality-group");
 const qualityValue = element("quality-value");
 const formatNote = element("format-note");
-const sourceMeta = element("source-meta");
 const resultMeta = element("result-meta");
 const status = element("image-status");
+const fileStatus = element("file-status");
 const filename = element("file-name");
 const download = element("download-image");
 const formatNumber = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 1 });
 let source;
 let output;
+let showOutput = true;
+let dimensionAxis = targetWidth;
 let selection = 0;
 let revision = 0;
 let encoding = false;
@@ -29,71 +41,114 @@ let timer;
 
 function byteLabel(bytes) {
   if (bytes < 1024) return bytes + " B";
-  return bytes < 1024 ** 2
-    ? formatNumber.format(bytes / 1024) + " KB"
-    : formatNumber.format(bytes / 1024 ** 2) + " MB";
-}
-
-function showStatus(message, state = "") {
-  status.textContent = message;
-  status.dataset.state = state;
-}
-
-function showPreview() {
-  if (source) preview.src = output?.url ?? source.url;
-  else preview.removeAttribute("src");
-  preview.alt = output ? "转换后图片预览" : "原图预览";
-  previewTitle.textContent = output ? "输出预览" : "原图预览";
-}
-
-function invalidateOutput(clearPreview = false) {
-  revision++;
-  clearTimeout(timer);
-  queued = undefined;
-  if (clearPreview) {
-    const oldUrl = output?.url;
-    output = undefined;
-    showPreview();
-    if (oldUrl) URL.revokeObjectURL(oldUrl);
-  } else if (output) {
-    previewTitle.textContent = "上次输出预览";
-  }
-  download.removeAttribute("href");
-  download.removeAttribute("download");
-  download.setAttribute("aria-disabled", "true");
-  resultMeta.textContent = "—";
+  const units = bytes < 1024 ** 2 ? [1024, " KB"] : [1024 ** 2, " MB"];
+  return formatNumber.format(bytes / units[0]) + units[1];
 }
 
 function imageDescription(width, height, bytes) {
   return width + " × " + height + " · " + byteLabel(bytes);
 }
 
-function renderSettings() {
-  const type = format.value;
-  qualityGroup.hidden = !IMAGE_FORMATS[type]?.lossy;
+function showStatus(node, message, state = "") {
+  node.textContent = message;
+  node.dataset.state = state;
+}
+
+function renderPreview() {
+  const selected = showOutput && output ? output : source;
+  if (!selected) return;
+  const isOutput = selected === output;
+  if (preview.getAttribute("src") !== selected.url) preview.src = selected.url;
+  previewBox.style.setProperty("--ratio", String(selected.width / selected.height));
+  preview.alt = isOutput ? "转换后图片预览" : "原图预览";
+  previewTitle.textContent = isOutput && output.revision !== revision ? "上次输出预览"
+    : isOutput ? "输出预览" : "原图预览";
+  viewSource.setAttribute("aria-pressed", String(!isOutput));
+  viewOutput.setAttribute("aria-pressed", String(isOutput));
+  viewOutput.disabled = !output;
+}
+
+function invalidateOutput() {
+  revision++;
+  clearTimeout(timer);
+  queued = undefined;
+  download.removeAttribute("href");
+  download.removeAttribute("download");
+  download.setAttribute("aria-disabled", "true");
+  element("result-label").textContent = "输出";
+  resultMeta.textContent = "—";
+  renderPreview();
+}
+
+function readInteger(field) {
+  const value = field.value.normalize("NFKC").trim();
+  return /^\d+$/.test(value) ? Number(value) : NaN;
+}
+
+function synchronizeDimension() {
+  if (!source || !lock.checked) return;
+  const value = readInteger(dimensionAxis);
+  if (!(value >= 1 && value <= MAX_IMAGE_EDGE)) return;
+  const editingWidth = dimensionAxis === targetWidth;
+  const field = editingWidth ? targetHeight : targetWidth;
+  const ratio = source.width / source.height;
+  field.value = Math.max(1, Math.round(editingWidth ? value / ratio : value * ratio));
+}
+
+function renderSettings(mode, type) {
+  for (const name of ["percent", "exact", "edge"]) element(name + "-fields").hidden = name !== mode;
+  for (const button of presets) {
+    button.setAttribute("aria-pressed", String(mode === "edge" && Number(button.dataset.edge) === readInteger(edge)));
+  }
+  qualityGroup.hidden = !IMAGE_FORMATS[type].lossy;
   qualityValue.textContent = quality.value + "%";
-  formatNote.textContent = type === "image/jpeg" ? "透明区域会填白。"
-    : type === "image/png" ? "PNG 为无损格式，可通过缩小尺寸减小体积。" : "";
-  formatNote.hidden = !formatNote.textContent;
+  quality.setAttribute("aria-valuetext", quality.value + "%");
+  const notes = {
+    "image/jpeg": "透明区域会填白。",
+    "image/png": "无损输出，保留透明区域。",
+    "image/webp": "支持透明，适合缩小文件体积。",
+    "image/bmp": "无压缩位图，透明区域会填白。",
+  };
+  formatNote.textContent = notes[type];
+  formatNote.hidden = false;
+}
+
+function outputDimensions(mode) {
+  const value = mode === "percent" ? readInteger(percent) : readInteger(edge);
+  const width = readInteger(targetWidth);
+  const height = readInteger(targetHeight);
+  const dimensions = resizeImage(source.width, source.height, { mode, value, targetWidth: width, targetHeight: height });
+  const badPercent = mode === "percent" && !(value >= 1 && value <= 200);
+  const badEdge = mode === "edge" && !dimensions;
+  const badWidth = mode === "exact" && !(width >= 1 && width <= MAX_IMAGE_EDGE);
+  const badHeight = mode === "exact" && !(height >= 1 && height <= MAX_IMAGE_EDGE);
+  percent.setAttribute("aria-invalid", String(badPercent));
+  edge.setAttribute("aria-invalid", String(badEdge));
+  targetWidth.setAttribute("aria-invalid", String(badWidth));
+  targetHeight.setAttribute("aria-invalid", String(badHeight));
+  if (dimensions) return dimensions;
+  const message = badPercent ? "缩放比例请输入 1–200 的整数。"
+    : badEdge ? "最长边请输入 1–8192 像素的整数。"
+      : badWidth || badHeight ? "宽度和高度请输入 1–8192 像素的整数。"
+        : "输出最长边不能超过 8192 像素，总像素不能超过 3200 万。";
+  showStatus(status, message, "error");
+  return null;
 }
 
 function requestOutput(immediate = false) {
-  renderSettings();
+  const type = formats.find(format => format.checked).value;
+  const mode = modes.find(option => option.checked).value;
+  renderSettings(mode, type);
   invalidateOutput();
   if (!source) return;
-  const value = limit.value.normalize("NFKC").trim();
-  const edge = value === "" ? MAX_IMAGE_EDGE : Number(value);
-  const valid = (value === "" || /^\d+$/.test(value)) && edge >= 1 && edge <= MAX_IMAGE_EDGE;
-  limit.setAttribute("aria-invalid", String(!valid));
-  if (!valid) {
-    showStatus("最长边请输入 1–8192 像素的整数。", "error");
+  const dimensions = outputDimensions(mode);
+  if (!dimensions) return;
+  if (type === "image/bmp" && bmpFileSize(dimensions.width, dimensions.height) > MAX_IMAGE_BYTES) {
+    showStatus(status, "BMP 输出超过 32 MB，请缩小尺寸或选择其他格式。", "error");
     return;
   }
-  const task = {
-    revision, image: source.image, type: format.value, quality: Number(quality.value),
-    ...fitDimensions(source.image.naturalWidth, source.image.naturalHeight, edge),
-  };
-  showStatus("正在生成图片…", "busy");
+  const task = { revision, image: source.image, type, quality: Number(quality.value), ...dimensions };
+  showStatus(status, "正在生成图片…", "busy");
   const start = () => {
     queued = task;
     void processOutput();
@@ -108,26 +163,27 @@ async function processOutput() {
   queued = undefined;
   encoding = true;
   try {
-    const blob = await encodeImage(task.image, task);
+    const blob = await encodeConversion(task.image, task);
     if (task.revision !== revision) return;
     if (!blob?.size || blob.type !== task.type) {
-      showStatus("浏览器无法生成这种格式，请试试其他格式。", "error");
+      showStatus(status, "浏览器无法生成这种格式，请选择其他格式。", "error");
       return;
     }
     const oldUrl = output?.url;
-    output = { url: URL.createObjectURL(blob) };
-    showPreview();
-    if (oldUrl) void preview.decode().catch(() => {}).finally(() => URL.revokeObjectURL(oldUrl));
+    output = { url: URL.createObjectURL(blob), width: task.width, height: task.height, revision: task.revision };
+    renderPreview();
+    if (oldUrl) URL.revokeObjectURL(oldUrl);
+    element("result-label").textContent = "输出 · " + IMAGE_FORMATS[task.type].label;
     resultMeta.textContent = imageDescription(task.width, task.height, blob.size);
     download.href = output.url;
     download.download = outputFilename(source.file.name, task.type);
     download.removeAttribute("aria-disabled");
     const difference = 100 * (source.file.size - blob.size) / source.file.size;
     const change = formatNumber.format(Math.abs(difference));
-    showStatus(change === "0" ? "输出体积与原图接近。"
+    showStatus(status, Number(change) === 0 ? "输出体积与原图接近。"
       : "体积" + (difference > 0 ? "减少 " : "增加 ") + change + "%。", difference >= 0 ? "success" : "notice");
   } catch {
-    if (task.revision === revision) showStatus("生成失败。可试试缩小尺寸或换一种格式。", "error");
+    if (task.revision === revision) showStatus(status, "生成失败。可试试缩小尺寸或换一种格式。", "error");
   } finally {
     encoding = false;
     void processOutput();
@@ -137,37 +193,32 @@ async function processOutput() {
 async function chooseFile(files) {
   if (!files.length) return;
   const chosen = ++selection;
-  if (source) URL.revokeObjectURL(source.url);
-  source = undefined;
-  invalidateOutput(true);
-  limit.value = "";
-  limit.removeAttribute("aria-invalid");
-  dropZone.dataset.loaded = "false";
-  filename.textContent = "";
-  filename.removeAttribute("title");
-  workspace.hidden = true;
-  picker.textContent = "选择图片";
   if (files.length > 1) {
-    showStatus("一次处理一张图片，请选一张。", "error");
+    showStatus(fileStatus, "一次处理一张图片，请选一张。", "error");
     return;
   }
   const [file] = files;
   if (file.size > MAX_IMAGE_BYTES) {
-    showStatus("请选择 32 MB 以内的图片。", "error");
+    showStatus(fileStatus, "请选择 32 MB 以内的图片。", "error");
     return;
   }
-  showStatus("正在读取图片…", "busy");
+  showStatus(fileStatus, "正在读取图片…", "busy");
   let url;
   let image;
+  let info;
   try {
-    const info = inspectImage(await file.arrayBuffer());
+    info = inspectConversionImage(await file.arrayBuffer());
     if (chosen !== selection) return;
-    if (!info || info.animated) {
-      showStatus("请选择有效的静态 PNG、JPEG 或 WebP 图片。", "error");
+    if (info?.animated) {
+      showStatus(fileStatus, "请选择单帧图片。动画文件需要先导出静态帧。", "error");
+      return;
+    }
+    if (!info) {
+      showStatus(fileStatus, "请选择有效的静态 JPEG、PNG、WebP、BMP 或 GIF 图片。", "error");
       return;
     }
     if (!supportedDimensions(info.width, info.height)) {
-      showStatus("图片过大。最长边需在 8192 像素以内，总像素不超过 3200 万。", "error");
+      showStatus(fileStatus, "图片过大。最长边需在 8192 像素以内，总像素不超过 3200 万。", "error");
       return;
     }
     url = URL.createObjectURL(new Blob([file], { type: info.type }));
@@ -181,18 +232,36 @@ async function chooseFile(files) {
     }
   } catch {
     if (url) URL.revokeObjectURL(url);
-    if (chosen === selection) showStatus("无法打开这张图片，请试试另一张。", "error");
+    if (chosen === selection) showStatus(fileStatus, "无法打开这张图片，请试试另一张。", "error");
     return;
   }
-  source = { file, image, url };
+
+  const oldSource = source?.url;
+  const oldOutput = output?.url;
+  source = { file, image, url, width: image.naturalWidth, height: image.naturalHeight };
+  output = undefined;
+  showOutput = true;
+  modes[0].checked = true;
+  percent.value = "100";
+  edge.value = Math.max(source.width, source.height);
+  targetWidth.value = source.width;
+  targetHeight.value = source.height;
+  dimensionAxis = targetWidth;
+  lock.checked = true;
+  const label = IMAGE_FORMATS[info.type]?.label ?? "GIF";
+  element("file-kind").textContent = label;
+  element("source-label").textContent = "原图 · " + label;
+  element("source-meta").textContent = imageDescription(source.width, source.height, file.size);
   filename.textContent = file.name;
   filename.title = file.name;
   dropZone.dataset.loaded = "true";
   picker.textContent = "换一张";
-  sourceMeta.textContent = imageDescription(image.naturalWidth, image.naturalHeight, file.size);
+  picker.className = "secondary";
   workspace.hidden = false;
-  showPreview();
+  showStatus(fileStatus, "");
   requestOutput(true);
+  if (oldSource) URL.revokeObjectURL(oldSource);
+  if (oldOutput) URL.revokeObjectURL(oldOutput);
 }
 
 function hasFiles(event) {
@@ -219,16 +288,36 @@ document.addEventListener("drop", event => {
   dropZone.dataset.dragging = "false";
   void chooseFile(Array.from(event.dataTransfer.files));
 });
-format.addEventListener("change", () => requestOutput(true));
-limit.addEventListener("input", () => requestOutput());
-quality.addEventListener("input", () => requestOutput());
-const testCanvas = document.createElement("canvas");
-testCanvas.width = testCanvas.height = 1;
-for (const option of format.options) {
-  option.disabled = !testCanvas.toDataURL(option.value).startsWith("data:" + option.value + ";");
-  if (option.disabled) option.textContent += "（浏览器不支持）";
+viewSource.addEventListener("click", () => {
+  showOutput = false;
+  renderPreview();
+});
+viewOutput.addEventListener("click", () => {
+  showOutput = true;
+  renderPreview();
+});
+for (const option of [...formats, ...modes]) option.addEventListener("change", () => requestOutput(true));
+for (const field of [edge, percent, quality]) field.addEventListener("input", () => requestOutput());
+for (const field of [targetWidth, targetHeight]) field.addEventListener("input", () => {
+  dimensionAxis = field;
+  synchronizeDimension();
+  requestOutput();
+});
+lock.addEventListener("change", () => {
+  synchronizeDimension();
+  requestOutput(true);
+});
+for (const preset of presets) preset.addEventListener("click", () => {
+  modes.find(option => option.value === "edge").checked = true;
+  edge.value = preset.dataset.edge;
+  requestOutput(true);
+});
+
+const probe = document.createElement("canvas");
+probe.width = probe.height = 1;
+for (const format of formats) {
+  if (format.value === "image/bmp") continue;
+  format.disabled = !probe.toDataURL(format.value).startsWith("data:" + format.value + ";");
+  if (format.disabled) format.nextElementSibling.querySelector("small").textContent = "当前不支持";
 }
-if (format.selectedOptions[0]?.disabled) {
-  format.value = Array.from(format.options).find(option => !option.disabled)?.value ?? "image/png";
-}
-renderSettings();
+if (formats.some(format => format.checked && format.disabled)) formats.find(format => !format.disabled).checked = true;

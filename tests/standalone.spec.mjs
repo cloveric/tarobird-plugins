@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { inspectImage } from "../image-compressor/image-compression.mjs";
+import { inspectConversionImage } from "../image-compressor/conversion.mjs";
 
 const artifact = plugin => {
   const base = new URL("../" + plugin + "/dist/", import.meta.url);
@@ -49,6 +50,10 @@ async function transparentImage(page) {
   });
 }
 
+const imageOption = (page, name, value) => page.locator("label.card").filter({
+  has: page.locator('input[name="' + name + '"][value="' + value + '"]'),
+});
+
 test("image compressor exports actual formats offline, resizes, and preserves PNG transparency", async ({ page, browserName }, info) => {
   const network = [];
   const macFirefox = browserName === "firefox" && process.platform === "darwin";
@@ -82,11 +87,11 @@ test("image compressor exports actual formats offline, resizes, and preserves PN
   }
   const downloadButton = page.getByRole("link", { name: "下载图片" });
   await expect(downloadButton).toBeEnabled();
-  const format = page.getByLabel("输出格式");
+  const chooseFormat = type => imageOption(page, "output-format", type).click();
   if (macFirefox) {
     // The headless macOS build is unstable with offline emulation, axe,
     // and WebP download events. Verify the generated file directly.
-    await expect(format).toHaveValue("image/webp");
+    await expect(page.locator('[name="output-format"]:checked')).toHaveValue("image/webp");
     await expect(downloadButton).toHaveAttribute("download", "测试截图-compressed.webp");
     const bytes = await downloadButton.evaluate(async link =>
       Array.from(new Uint8Array(await window.localImageBlobs.get(link.href).arrayBuffer())));
@@ -113,11 +118,12 @@ test("image compressor exports actual formats offline, resizes, and preserves PN
     return Array.from(paint.getImageData(95, 47, 1, 1).data);
   });
 
+  await imageOption(page, "resize-mode", "edge").click();
   await edge.fill("9000");
   await expect(edge).toHaveAttribute("aria-invalid", "true");
   await expect(downloadButton).toBeDisabled();
   await edge.fill("96");
-  await format.selectOption("image/png");
+  await chooseFormat("image/png");
   await expect(page.getByLabel("压缩质量")).toBeHidden();
   await expect(page.locator("#source-meta")).toContainText("480 × 240");
   await expect(page.locator("#result-meta")).toContainText("96 × 48");
@@ -126,17 +132,17 @@ test("image compressor exports actual formats offline, resizes, and preserves PN
   await downloadAs("image/png", "png");
   expect((await corner())[3]).toBe(0);
 
-  await format.selectOption("image/jpeg");
+  await chooseFormat("image/jpeg");
   await expect(page.getByLabel("压缩质量")).toBeVisible();
   await expect(page.locator("#format-note")).toContainText("填白");
   await downloadAs("image/jpeg", "jpg");
   expect((await corner()).every(channel => channel >= 250)).toBe(true);
 
-  const webp = format.locator("option[value='image/webp']");
-  if (await webp.isDisabled()) {
-    await expect(webp).toContainText("浏览器不支持");
+  const webp = imageOption(page, "output-format", "image/webp");
+  if (await webp.locator("input").isDisabled()) {
+    await expect(webp).toContainText("当前不支持");
   } else {
-    await format.selectOption("image/webp");
+    await chooseFormat("image/webp");
     await downloadAs("image/webp", "webp");
     expect((await corner())[3]).toBe(0);
   }
@@ -157,7 +163,7 @@ test("image compressor drops a superseded encode and recovers from a non-image f
   const picture = await transparentImage(page);
   const input = page.locator("#image-file");
   await input.setInputFiles({ name: "坏图片.png", mimeType: "image/png", buffer: Buffer.from("not an actual image") });
-  await expect(page.getByRole("status")).toContainText("有效的静态");
+  await expect(page.locator("#file-status")).toContainText("有效的静态");
   await expect(page.locator("#image-workspace")).toBeHidden();
 
   await input.setInputFiles({ name: "旧图.png", mimeType: "image/png", buffer: Buffer.from(picture, "base64") });
@@ -174,6 +180,74 @@ test("image compressor drops a superseded encode and recovers from a non-image f
   await page.evaluate(() => window.releaseFirstImage());
   await expect(downloadButton).toBeEnabled();
   await expect(downloadButton).toHaveAttribute("download", /^新图-compressed\.(webp|jpg)$/);
+});
+
+test("image compressor has percentage, locked and unlocked dimensions, and size presets", async ({ page }) => {
+  await page.setViewportSize({ width: 280, height: 480 });
+  await page.goto(artifact("image-compressor"));
+  const picture = await transparentImage(page);
+  await page.locator("#image-file").setInputFiles({
+    name: "调尺寸.png", mimeType: "image/png", buffer: Buffer.from(picture, "base64"),
+  });
+  const result = page.locator("#result-meta");
+  await expect(result).toContainText("480 × 240");
+  await page.locator("#view-source").click();
+  await expect(page.locator("#image-preview")).toHaveAttribute("alt", "原图预览");
+  await imageOption(page, "resize-mode", "percent").click();
+  await page.locator("#percent").fill("５０");
+  await expect(result).toContainText("240 × 120");
+  await expect(page.locator("#view-source")).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#view-output").click();
+  await expect(page.locator("#image-preview")).toHaveJSProperty("naturalWidth", 240);
+
+  await imageOption(page, "resize-mode", "exact").click();
+  const width = page.locator("#target-width");
+  const height = page.locator("#target-height");
+  await width.fill("250");
+  await expect(height).toHaveValue("125");
+  await height.fill("72");
+  await expect(width).toHaveValue("144");
+  await expect(result).toContainText("144 × 72");
+  await page.locator("#lock-aspect").uncheck();
+  await width.fill("75");
+  await expect(height).toHaveValue("72");
+  await expect(result).toContainText("75 × 72");
+  await width.fill("0");
+  await expect(width).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#download-image")).toBeDisabled();
+  await width.fill("6000");
+  await height.fill("6000");
+  await expect(page.locator("#image-status")).toContainText("3200 万");
+
+  await page.getByRole("button", { name: "512 px" }).click();
+  await expect(page.locator("#edge-limit")).toHaveValue("512");
+  await expect(result).toContainText("480 × 240");
+  await page.locator("#edge-limit").fill("128");
+  await expect(result).toContainText("128 × 64");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(280);
+});
+
+test("image compressor converts a static GIF to BMP and reopens the actual download", async ({ page }) => {
+  await page.goto(artifact("image-compressor"));
+  const input = page.locator("#image-file");
+  const gif = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
+  await input.setInputFiles({ name: "像素.gif", mimeType: "image/gif", buffer: gif });
+  await expect(page.locator("#source-label")).toHaveText("原图 · GIF");
+  await imageOption(page, "output-format", "image/bmp").click();
+  const button = page.locator("#download-image");
+  await expect(button).toHaveAttribute("download", "像素-compressed.bmp");
+  await expect(page.locator("#quality-group")).toBeHidden();
+  const [file] = await Promise.all([page.waitForEvent("download", { timeout: 8000 }), button.click()]);
+  expect(file.suggestedFilename()).toBe("像素-compressed.bmp");
+  const bytes = readFileSync(await file.path());
+  expect(inspectConversionImage(Uint8Array.from(bytes).buffer)).toEqual({ type: "image/bmp", width: 1, height: 1 });
+  await input.setInputFiles({ name: "重新导入.bmp", mimeType: "image/bmp", buffer: bytes });
+  await expect(page.locator("#source-label")).toHaveText("原图 · BMP");
+  await expect(button).toHaveAttribute("download", "重新导入-compressed.bmp");
+  await expect(page.locator("#image-preview")).toHaveJSProperty("naturalWidth", 1);
+  await input.setInputFiles({ name: "无效.bmp", mimeType: "image/bmp", buffer: Buffer.from("BM") });
+  await expect(page.locator("#file-status")).toContainText("有效的静态");
+  await expect(button).toHaveAttribute("download", "重新导入-compressed.bmp");
 });
 
 test("calculator handles exact continuation and keyboard-only use offline", async ({ page }, info) => {

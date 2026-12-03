@@ -1,19 +1,12 @@
 # Image Compressor
 
-Download the versioned HTML file from the release and open it in a browser.
-Drop or select a static PNG, JPEG or WebP image. Choose the output format,
-optionally set the longest edge in pixels, and adjust quality for JPEG or
-WebP. The preview and the two size readouts update before downloading.
+Download the versioned HTML file from the [release](https://github.com/cloveric/tarobird-plugins/releases/tag/image-compressor-v2.0.0) and open it in a browser. Drop or select one static JPEG, PNG, WebP, BMP, or single-frame GIF.
 
-Resize keeps the aspect ratio and only shrinks the image. PNG and WebP
-preserve transparency. JPEG uses a white background. An image re-encoded
-to a different format may be larger than the source, and the size readouts
-show the actual result.
+- Select JPEG, PNG, WebP, or BMP in **转换格式**. JPEG and BMP composite transparency onto white. PNG and WebP preserve transparency. The JPEG and WebP quality slider changes file size and visual quality.
+- Keep the original size, scale by 1–200%, enter both dimensions, or set a maximum edge. Locked dimensions preserve the original aspect ratio. Longest-edge presets of 512, 1080, 1920, and 2560 pixels only shrink.
+- Use the preview buttons to switch between the original and the output. Both sets of dimensions and file sizes appear next to the preview. A different format can produce a larger file.
 
-All processing happens in the open page. The app accepts one image up to
-32 MiB, 8192 pixels on its longest edge, and 32 million pixels in total.
-Chromium and Firefox can export all three formats. Browsers with no native
-WebP encoder, such as the tested WebKit build, can export JPEG and PNG.
+Processing is local and works offline. The image must be at most 32 MiB, 8192 pixels along either edge, and 32 million pixels in total. The dimension limits also apply to outputs, and BMP output has a 32 MiB cap. A browser without a native WebP encoder dims that output option.
 
 ## Build and test
 

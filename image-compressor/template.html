@@ -7,227 +7,380 @@
   <style>
     :root {
       color-scheme: light dark;
-      --page: #eaf0f2;
-      --panel: #ffffff;
-      --surface: #f4f7f8;
-      --ink: #17242a;
-      --muted: #4f626c;
-      --border: #b3c2ca;
-      --accent: #09666a;
-      --accent-strong: #075359;
-      --drop: #ecf7f6;
-      --focus: #086c71;
-      --error: #952f30;
-      --success: #17604e;
-      --notice: #71531c;
-      --checker: #dce4e8;
-      --checker-base: #f5f8f9;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --page: #f0f2f6;
+      --surface: #fdfdff;
+      --soft: #f0f2f7;
+      --desk: #e9ecf4;
+      --ink: #192134;
+      --muted: #525d72;
+      --rule: #d0d6e2;
+      --accent: #3949a5;
+      --active: #e6eaff;
+      --focus: #485bc2;
+      --on-accent: #fff;
+      --positive: #1c6a52;
+      --negative: #a52a40;
+      --notice: #784c13;
+      --grid-dark: #dee3ee;
+      --grid-light: #f3f5fb;
+      --shadow: 0 10px 28px #242f4c0d;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --page: #131b20;
-        --panel: #1b252b;
-        --surface: #222f36;
-        --ink: #edf5f6;
-        --muted: #bccdd4;
-        --border: #536871;
-        --accent: #82d5d1;
-        --accent-strong: #a2e4e0;
-        --drop: #1e3439;
-        --focus: #a2e4e0;
-        --error: #ffb4af;
-        --success: #a1e3bf;
-        --notice: #f2d6a1;
-        --checker: #2c3a42;
-        --checker-base: #202c33;
+        --page: #151923;
+        --surface: #1c222f;
+        --soft: #252d3d;
+        --desk: #171c27;
+        --ink: #f0f2fb;
+        --muted: #b1bbce;
+        --rule: #424e64;
+        --accent: #b5c0ff;
+        --active: #323e65;
+        --focus: #b6c3ff;
+        --on-accent: #151d39;
+        --positive: #9bddbd;
+        --negative: #ffadb9;
+        --notice: #f3ce92;
+        --grid-dark: #333b50;
+        --grid-light: #434d64;
+        --shadow: 0 10px 28px #04050a35;
       }
     }
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    body {
-      margin: 0;
-      min-width: 0;
-      padding: 12px;
-      background: var(--page);
-      color: var(--ink);
-      font-size: 14px;
-      line-height: 1.45;
-    }
-    main {
-      display: grid;
-      gap: 12px;
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 16px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-    }
-    h1, p, figure, dl, dd { margin: 0; }
-    h1 { font-size: 1.19rem; line-height: 1.3; letter-spacing: -.015em; }
-    .privacy, .hint, .format-note, figcaption, dt, .status {
-      color: var(--muted);
-      font-size: .8125rem;
-    }
-    .privacy { margin-top: 4px; }
-    button, select, input { font: inherit; }
-    button {
-      min-height: 36px;
-      border: 1px solid var(--accent);
-      border-radius: 8px;
-      padding: 6px 12px;
-      background: transparent;
-      color: var(--accent);
-      font-weight: 650;
-      cursor: pointer;
-    }
-    button:hover:not(:disabled) { background: var(--drop); }
-    button:disabled { opacity: .6; cursor: default; }
+    body { margin: 0; background: var(--page); color: var(--ink); font-size: 14px; line-height: 1.4; }
+    main { width: min(1096px,100%); margin: auto; padding: 0 22px 20px; }
+    h1,h2,p,figure,dl,dd { margin: 0; }
+    button,input { font: inherit; }
+    button { cursor: pointer; }
     :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .topbar { min-height: 68px; display: flex; gap: 16px; align-items: center; justify-content: space-between; }
+    .topbar h1 { font-size: 21px; font-weight: 725; letter-spacing: -.035em; }
+    .privacy { font-size: 12px; color: var(--muted); text-align: end; }
+    .primary,.secondary,.preset {
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 6px 11px;
+      min-height: 34px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .secondary:hover,.preset:hover { background: var(--soft); }
+    .primary {
+      border-color: transparent;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-weight: 675;
+    }
+    .primary[href]:hover,.primary:hover:not([aria-disabled]) { filter: brightness(1.10); }
+    .primary[aria-disabled=true] { opacity: .55; }
     .drop-zone {
-      display: grid;
-      justify-items: center;
-      gap: 10px;
-      padding: 20px 12px;
-      text-align: center;
-      background: var(--drop);
-      border: 1px dashed var(--accent);
+      border: 1px solid var(--rule);
+      background: var(--surface);
       border-radius: 12px;
       min-width: 0;
     }
-    .drop-zone[data-dragging="true"] { outline: 3px solid var(--focus); outline-offset: 2px; }
-    .drop-zone[data-loaded="true"] {
-      grid-template-columns: minmax(0, 1fr) auto;
+    .drop-zone[data-dragging=true] { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .drop-zone[data-loaded=false] {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 15px;
+      min-height: clamp(240px,51vh,375px);
+      text-align: center;
+      border-style: dashed;
+      padding: 18px;
+    }
+    .drop-heading { font-size: 19px; font-weight: 675; }
+    .drop-zone[data-loaded=false] .hint { margin-top: 5px; }
+    .drop-zone[data-loaded=true] {
+      display: flex;
       align-items: center;
-      justify-items: start;
-      padding: 8px;
-      text-align: left;
-      background: var(--surface);
-      border-style: solid;
-      border-color: var(--border);
+      justify-content: space-between;
+      gap: 9px;
+      padding: 8px 10px 8px 13px;
     }
-    .drop-zone[data-loaded="true"] .drop-instructions, .file-name:empty { display: none; }
-    .drop-heading { font-weight: 700; }
-    .hint { margin-top: 3px; }
-    .file-name { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .workspace { display: grid; gap: 12px; min-width: 0; }
-    .preview-frame {
-      display: grid;
-      place-items: center;
-      min-width: 0;
-      height: clamp(112px, 28vh, 230px);
-      padding: 8px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background-color: var(--checker-base);
-      background-image:
-        linear-gradient(45deg, var(--checker) 25%, transparent 25%, transparent 75%, var(--checker) 75%),
-        linear-gradient(45deg, var(--checker) 25%, transparent 25%, transparent 75%, var(--checker) 75%);
-      background-size: 16px 16px;
-      background-position: 0 0, 8px 8px;
+    .drop-zone[data-loaded=true] .drop-instructions { display: none; }
+    .file-info { min-width: 0; display: flex; align-items: center; gap: 9px; }
+    .file-info:has(.file-name:empty) { display: none; }
+    .file-kind {
+      padding: 3px 5px;
+      flex: none;
+      color: var(--accent);
+      background: var(--active);
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .02em;
     }
-    .preview-frame img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
-    figcaption { margin-top: 4px; }
-    .options, .sizes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .field { display: grid; min-width: 0; gap: 4px; }
-    .field label { font-size: .8125rem; font-weight: 650; }
-    .field input:not([type="range"]), .field select {
-      width: 100%;
-      min-width: 0;
-      min-height: 36px;
-      padding: 6px 7px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface);
-      color: var(--ink);
-    }
-    .field input::placeholder { color: var(--muted); opacity: 1; }
-    .field input[aria-invalid="true"] { border-color: var(--error); }
-    .range-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; }
-    .field input[type="range"] { margin: 0; width: 100%; min-height: 24px; accent-color: var(--accent); }
-    .sizes > div { min-width: 0; padding: 7px 8px; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; }
-    .sizes dd { font-size: .8125rem; font-weight: 630; overflow-wrap: anywhere; }
+    .file-name { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hint,.status,figcaption { color: var(--muted); font-size: 12px; }
     .status:empty { display: none; }
-    .status[data-state="error"] { color: var(--error); }
-    .status[data-state="success"] { color: var(--success); }
-    .status[data-state="notice"] { color: var(--notice); }
-    .download {
+    #file-status:not(:empty) { margin: 9px 0 0; }
+    .status[data-state=error] { color: var(--negative); }
+    .status[data-state=success] { color: var(--positive); }
+    .status[data-state=notice] { color: var(--notice); }
+    .studio {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: minmax(0,1fr) minmax(310px,336px);
+      gap: 12px;
+      align-items: start;
+    }
+    .preview-panel,.controls {
+      min-width: 0;
+      background: var(--surface);
+      border-radius: 13px;
+      border: 1px solid var(--rule);
+      box-shadow: var(--shadow);
+    }
+    .preview-panel { padding: 13px; }
+    .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 11px; }
+    .heading { font-size: 14px; font-weight: 715; }
+    .switch {
+      display: flex;
+      gap: 2px;
+      padding: 2px;
+      background: var(--soft);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+    }
+    .switch button {
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      border-radius: 5px;
+      padding: 4px 12px;
+      min-height: 28px;
+      font-weight: 590;
+      font-size: 12px;
+    }
+    .switch button[aria-pressed=true] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px #0002; }
+    .switch button:disabled { opacity: .6; cursor: default; }
+    .preview-frame {
+      position: relative;
+      overflow: hidden;
       display: grid;
       place-items: center;
-      width: 100%;
-      min-height: 36px;
-      padding: 7px 10px;
+      --frame-height: clamp(225px,52dvh,465px);
+      --frame-inset: 30px;
+      height: var(--frame-height);
+      padding: 14px;
+      border: 1px solid var(--rule);
       border-radius: 8px;
-      background: var(--accent);
-      color: var(--panel);
-      font-weight: 650;
-      text-decoration: none;
+      background: var(--desk);
     }
-    .download[aria-disabled="true"] { opacity: .65; }
-    .download[href]:hover { background: var(--accent-strong); }
-    @media (max-width: 320px) {
-      body { padding: 8px; }
-      main { padding: 12px; gap: 9px; border-radius: 12px; }
-      .workspace { gap: 9px; }
+    .preview-image {
+      display: grid;
+      place-items: center;
+      max-height: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 0;
+      aspect-ratio: var(--ratio,1);
+      width: min(100%,calc((var(--frame-height) - var(--frame-inset)) * var(--ratio,1)));
+      background: conic-gradient(var(--grid-light) 25%,var(--grid-dark) 0 50%,var(--grid-light) 0 75%,var(--grid-dark) 0) 0 0/14px 14px;
+    }
+    .preview-image img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+    figcaption { margin-top: 6px; min-height: 1.4em; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      margin-top: 12px;
+      border-top: 1px solid var(--rule);
+    }
+    .metrics div { min-width: 0; padding: 10px 8px 0 0; }
+    .metrics div + div { padding-inline: 12px 0; border-left: 1px solid var(--rule); }
+    .metrics dt { font-size: 12px; color: var(--muted); }
+    .metrics dd { margin-top: 3px; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .controls { padding: 14px; }
+    .section + .section { border-top: 1px solid var(--rule); margin-top: 14px; padding-top: 12px; }
+    .grid-cards { display: grid; gap: 6px; }
+    .formats { grid-template-columns: repeat(4,minmax(0,1fr)); margin-top: 8px; }
+    .card { position: relative; min-width: 0; cursor: pointer; }
+    .card input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .choice {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-width: 0;
+      text-align: center;
+      min-height: 38px;
+      border: 1px solid var(--rule);
+      border-radius: 7px;
+      background: var(--soft);
+      color: var(--ink);
+      padding: 5px 2px;
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .choice small { font-size: 10px; font-weight: 480; color: var(--muted); }
+    .card input:checked + .choice { border-color: var(--accent); background: var(--active); color: var(--accent); }
+    .card input:focus-visible + .choice { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .card input:disabled + .choice { opacity: .7; cursor: not-allowed; }
+    .formats .choice { min-height: 46px; }
+    .note { margin-top: 7px; }
+    .modes { grid-template-columns: repeat(4,minmax(0,1fr)); margin-top: 8px; }
+    .mode-fields:not([hidden]) { display: grid; gap: 7px; margin-top: 9px; }
+    .field { min-width: 0; display: grid; gap: 4px; font-size: 12px; }
+    .field input:not([type=range]) {
+      width: 100%;
+      min-width: 0;
+      min-height: 33px;
+      background: var(--soft);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      border-radius: 7px;
+      padding: 5px 7px;
+      font-variant-numeric: tabular-nums;
+    }
+    .field input[aria-invalid=true] { border-color: var(--negative); }
+    .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+    .aspect { font-size: 12px; display: flex; align-items: center; gap: 5px; }
+    .aspect input,.quality input { accent-color: var(--accent); }
+    .preset-label { margin-top: 8px; }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4,minmax(0,1fr));
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .preset { min-height: 29px; padding: 4px; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .preset[aria-pressed=true] { border-color: var(--accent); background: var(--active); color: var(--accent); }
+    .quality { display: grid; gap: 5px; }
+    .quality-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    #quality-value { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .quality input { width: 100%; margin: 0; min-height: 24px; }
+    .actions { display: grid; gap: 7px; }
+    .download { display: grid; place-items: center; min-height: 39px; text-align: center; }
+    @media (max-width: 710px) {
+      main { padding: 0 10px 12px; }
+      .topbar { min-height: 48px; gap: 6px; }
+      .topbar h1 { font-size: 16px; }
+      .privacy { font-size: 11px; }
+      .studio { grid-template-columns: minmax(0,1fr); gap: 8px; margin-top: 8px; }
+      .preview-panel,.controls { padding: 9px; }
+      .preview-head { margin-bottom: 7px; }
+      .preview-frame { --frame-height: clamp(133px,32dvh,220px); --frame-inset: 18px; padding: 8px; }
+      .metrics { margin-top: 8px; }
+      .metrics div { padding-top: 6px; }
+      .metrics div + div { padding-inline-start: 7px; }
+      .metrics dd { font-size: 12px; }
+      .section + .section { margin-top: 10px; padding-top: 9px; }
     }
     @media (pointer: coarse) {
-      button, .download, .field input:not([type="range"]), .field select { min-height: 44px; font-size: 1rem; }
-      .field input[type="range"] { min-height: 34px; }
+      .choice,.preset,.switch button,.secondary { min-height: 34px; }
     }
   </style>
 </head>
 <body>
   <main aria-labelledby="app-title">
-    <header>
+    <header class="topbar">
       <h1 id="app-title">图片压缩与转换</h1>
-      <p class="privacy">图片留在本机，可离线使用。</p>
+      <p class="privacy">离线处理 · 图片留在本机</p>
     </header>
-    <div id="drop-zone" class="drop-zone" data-loaded="false">
+
+    <section id="drop-zone" class="drop-zone" data-loaded="false" aria-label="导入图片">
       <div class="drop-instructions">
-        <p class="drop-heading">拖入一张图片</p>
-        <p class="hint">静态 PNG、JPEG、WebP · 32 MB 以内</p>
+        <p class="drop-heading">拖入或选择一张图片</p>
+        <p class="hint">静态 JPEG、PNG、WebP、BMP、GIF · 32 MB 以内</p>
       </div>
-      <p id="file-name" class="file-name"></p>
-      <input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden>
-      <button id="choose-image" type="button">选择图片</button>
-    </div>
-    <section id="image-workspace" class="workspace" aria-label="压缩设置和结果" hidden>
-      <figure>
-        <div class="preview-frame"><img id="image-preview" alt="原图预览"></div>
-        <figcaption id="preview-title">原图预览</figcaption>
-      </figure>
-      <div class="options">
-        <div class="field">
-          <label for="output-format">输出格式</label>
-          <select id="output-format">
-            <option value="image/webp" selected>WebP</option>
-            <option value="image/jpeg">JPEG</option>
-            <option value="image/png">PNG</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="edge-limit">最长边（px）</label>
-          <input id="edge-limit" type="text" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="原尺寸" aria-describedby="resize-note">
-        </div>
+      <div class="file-info">
+        <span id="file-kind" class="file-kind"></span>
+        <p id="file-name" class="file-name"></p>
       </div>
-      <p id="resize-note" class="hint">留空保留原尺寸，缩小时保持比例。</p>
-      <div id="quality-group" class="field">
-        <div class="range-heading">
-          <label for="image-quality">压缩质量</label>
-          <span id="quality-value">82%</span>
-        </div>
-        <input id="image-quality" type="range" min="1" max="100" value="82">
-      </div>
-      <p id="format-note" class="format-note" hidden></p>
-      <dl class="sizes">
-        <div><dt>原图</dt><dd id="source-meta">—</dd></div>
-        <div><dt>输出</dt><dd id="result-meta">—</dd></div>
-      </dl>
-      <a id="download-image" class="download" role="link" aria-disabled="true">下载图片</a>
+      <input id="image-file" type="file" aria-label="选择要处理的图片" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif,.png,.jpg,.jpeg,.webp,.bmp,.gif" hidden>
+      <button id="choose-image" class="primary" type="button">选择图片</button>
     </section>
-    <p id="image-status" class="status" role="status" aria-atomic="true"></p>
+    <p id="file-status" class="status" role="status" aria-atomic="true"></p>
+
+    <section id="image-workspace" class="studio" aria-label="图片处理" hidden>
+      <div class="preview-panel">
+        <div class="preview-head">
+          <h2 class="heading">预览</h2>
+          <div class="switch" role="group" aria-label="预览图像">
+            <button id="view-source" type="button" aria-pressed="true">原图</button>
+            <button id="view-output" type="button" aria-pressed="false" disabled>输出</button>
+          </div>
+        </div>
+        <figure>
+          <div id="preview-frame" class="preview-frame">
+            <div id="preview-image" class="preview-image"><img id="image-preview" alt="原图预览"></div>
+          </div>
+          <figcaption id="preview-title">原图预览</figcaption>
+        </figure>
+        <dl class="metrics">
+          <div><dt id="source-label">原图</dt><dd id="source-meta">—</dd></div>
+          <div><dt id="result-label">输出</dt><dd id="result-meta">—</dd></div>
+        </dl>
+      </div>
+
+      <aside class="controls" aria-label="转换与尺寸设置">
+        <section class="section" aria-labelledby="format-heading">
+          <h2 id="format-heading" class="heading">转换格式</h2>
+          <div class="grid-cards formats" role="radiogroup" aria-labelledby="format-heading">
+            <label class="card"><input type="radio" name="output-format" value="image/jpeg"><span class="choice">JPEG<small>照片通用</small></span></label>
+            <label class="card"><input type="radio" name="output-format" value="image/png"><span class="choice">PNG<small>无损透明</small></span></label>
+            <label class="card"><input type="radio" name="output-format" value="image/webp" checked><span class="choice">WebP<small>体积较小</small></span></label>
+            <label class="card"><input type="radio" name="output-format" value="image/bmp"><span class="choice">BMP<small>标准位图</small></span></label>
+          </div>
+          <p id="format-note" class="hint note" hidden></p>
+        </section>
+
+        <section class="section" aria-labelledby="resize-heading">
+          <h2 id="resize-heading" class="heading">调整尺寸</h2>
+          <div class="grid-cards modes" role="radiogroup" aria-labelledby="resize-heading">
+            <label class="card"><input type="radio" name="resize-mode" value="original" checked><span class="choice">原尺寸</span></label>
+            <label class="card"><input type="radio" name="resize-mode" value="percent"><span class="choice">百分比</span></label>
+            <label class="card"><input type="radio" name="resize-mode" value="exact"><span class="choice">宽 × 高</span></label>
+            <label class="card"><input type="radio" name="resize-mode" value="edge"><span class="choice">最长边</span></label>
+          </div>
+          <div id="percent-fields" class="mode-fields" hidden>
+            <label class="field">缩放比例（%）<input id="percent" type="text" inputmode="numeric" value="100" maxlength="8" autocomplete="off"></label>
+          </div>
+          <div id="exact-fields" class="mode-fields" hidden>
+            <div class="pair">
+              <label class="field">宽度（px）<input id="target-width" type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+              <label class="field">高度（px）<input id="target-height" type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+            </div>
+            <label class="aspect"><input id="lock-aspect" type="checkbox" checked>锁定原图比例</label>
+          </div>
+          <div id="edge-fields" class="mode-fields" hidden>
+            <label class="field">最长边（px）<input id="edge-limit" type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+            <p class="hint">保持比例，仅缩小。</p>
+          </div>
+          <p id="preset-label" class="hint preset-label">最长边快捷尺寸</p>
+          <div class="presets" role="group" aria-labelledby="preset-label">
+            <button type="button" class="preset" data-edge="512" aria-pressed="false">512 px</button>
+            <button type="button" class="preset" data-edge="1080" aria-pressed="false">1080 px</button>
+            <button type="button" class="preset" data-edge="1920" aria-pressed="false">1920 px</button>
+            <button type="button" class="preset" data-edge="2560" aria-pressed="false">2560 px</button>
+          </div>
+        </section>
+
+        <section id="quality-group" class="section quality">
+          <div class="quality-head">
+            <label class="heading" for="image-quality">压缩质量</label>
+            <span id="quality-value">82%</span>
+          </div>
+          <input id="image-quality" type="range" min="1" max="100" value="82">
+        </section>
+        <div class="section actions">
+          <a id="download-image" class="download primary" role="link" aria-disabled="true">下载图片</a>
+          <p id="image-status" class="status" role="status" aria-atomic="true"></p>
+        </div>
+      </aside>
+    </section>
   </main>
   <!-- standalone-script -->
 </body>

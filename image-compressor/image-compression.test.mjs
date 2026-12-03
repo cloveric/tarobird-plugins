@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fitDimensions, inspectImage, outputFilename, supportedDimensions } from "./image-compression.mjs";
+import { bmpFileSize, inspectConversionImage, packBMP, resizeImage } from "./conversion.mjs";
 
 test("fits the longest edge, preserves orientation, and never upscales", () => {
   assert.deepEqual(fitDimensions(4032, 3024, 1280), { width: 1280, height: 960 });
@@ -30,4 +31,30 @@ test("names downloads with the actual output extension", () => {
   assert.equal(outputFilename("截图 12.02.png", "image/jpeg"), "截图 12.02-compressed.jpg");
   assert.equal(outputFilename("bad:angle?.jpg", "image/webp"), "bad_angle_-compressed.webp");
   assert.equal(outputFilename(".jpg", "image/png"), "image-compressed.png");
+  assert.equal(outputFilename("图像.gif", "image/bmp"), "图像-compressed.bmp");
+});
+
+test("resizes by percentage or explicit dimensions within the output limits", () => {
+  assert.deepEqual(resizeImage(1200, 800, { mode: "percent", value: 125 }), { width: 1500, height: 1000 });
+  assert.deepEqual(resizeImage(77, 1, { mode: "percent", value: 1 }), { width: 1, height: 1 });
+  assert.equal(resizeImage(4000, 4000, { mode: "percent", value: 200 }), null);
+  assert.equal(resizeImage(100, 100, { mode: "percent", value: 12.5 }), null);
+  assert.deepEqual(resizeImage(1200, 800, { mode: "exact", targetWidth: 96, targetHeight: 96 }), { width: 96, height: 96 });
+});
+
+test("recognizes single-frame GIFs and rejects truncated or multi-frame files", () => {
+  const gif = Uint8Array.from(Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64"));
+  assert.deepEqual(inspectConversionImage(gif.buffer), { type: "image/gif", width: 1, height: 1 });
+  const secondFrame = gif.slice(gif.indexOf(44), -1);
+  const animated = new Uint8Array([...gif.slice(0, -1), ...secondFrame, 59]);
+  assert.equal(inspectConversionImage(animated.buffer).animated, true);
+  assert.equal(inspectConversionImage(gif.slice(0, -2).buffer), null);
+});
+
+test("packs 24-bit BMP in bottom-up BGR rows with alignment padding", () => {
+  const bytes = packBMP(1, 2, Uint8Array.of(255, 0, 0, 255, 0, 0, 255, 255));
+  assert.equal(bytes.length, bmpFileSize(1, 2));
+  assert.deepEqual(inspectConversionImage(bytes.buffer), { type: "image/bmp", width: 1, height: 2 });
+  assert.deepEqual([...bytes.slice(54)], [255, 0, 0, 0, 0, 0, 255, 0]);
+  assert.throws(() => packBMP(8192, 8192, new Uint8Array(0)), RangeError);
 });

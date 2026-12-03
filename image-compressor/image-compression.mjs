@@ -5,6 +5,7 @@ export const IMAGE_FORMATS = {
   "image/webp": { label: "WebP", extension: "webp", lossy: true },
   "image/jpeg": { label: "JPEG", extension: "jpg", lossy: true },
   "image/png": { label: "PNG", extension: "png", lossy: false },
+  "image/bmp": { label: "BMP", extension: "bmp", lossy: false },
 };
 
 function pngInfo(view) {
