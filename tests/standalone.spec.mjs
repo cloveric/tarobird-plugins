@@ -223,14 +223,18 @@ test("image compressor has percentage, locked and unlocked dimensions, and size 
   await expect(result).toContainText("75 × 72");
   await width.fill("0");
   await expect(width).toHaveAttribute("aria-invalid", "true");
+  await expect(width).toHaveAccessibleDescription(/1–8192/);
   await expect(page.locator("#download-image")).toBeDisabled();
   await width.fill("6000");
   await height.fill("6000");
-  await expect(page.locator("#image-status")).toContainText("3200 万");
+  await expect(page.locator("#resize-error")).toContainText("3200 万");
+  await expect(width).toHaveAttribute("aria-invalid", "true");
+  await expect(height).toHaveAttribute("aria-invalid", "true");
 
   await page.getByRole("button", { name: "512 px" }).click();
   await expect(page.locator("#edge-limit")).toHaveValue("512");
   await expect(result).toContainText("480 × 240");
+  await expect(page.locator("#resize-error")).toBeEmpty();
   await page.locator("#edge-limit").fill("128");
   await expect(result).toContainText("128 × 64");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(280);
@@ -258,6 +262,41 @@ test("image compressor converts a static GIF to BMP and reopens the actual downl
   await expect(page.locator("#file-status")).toContainText("有效的静态");
   await expect(button).toHaveAttribute("download", "重新导入-compressed.bmp");
 });
+
+const rgba = colors => colors.flatMap(color => [...color, 255]);
+
+for (const [name, pixels] of [
+  ["core-rgb.bmp", rgba([[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 255], [0, 0, 0], [255, 255, 0]])],
+  ["core-palette.bmp", rgba([[255, 255, 255], [0, 0, 0], [255, 255, 255], [0, 0, 0], [255, 255, 255], [0, 0, 0]])],
+]) {
+  test("image compressor converts a valid " + name + " with its original colors", async ({ page }) => {
+    await page.goto(artifact("image-compressor"));
+    const bytes = readFileSync(new URL("./fixtures/" + name, import.meta.url));
+    // First prove this fixture is decodable independently of the plugin's sniffing.
+    expect(await page.evaluate(async bytes => {
+      const url = URL.createObjectURL(new Blob([Uint8Array.from(bytes)], { type: "image/bmp" }));
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return [image.naturalWidth, image.naturalHeight];
+      } finally { URL.revokeObjectURL(url); }
+    }, [...bytes])).toEqual([3, 2]);
+    await page.locator("#image-file").setInputFiles({ name, mimeType: "image/bmp", buffer: bytes });
+    await expect(page.locator("#source-label")).toHaveText("原图 · BMP");
+    await imageOption(page, "output-format", "image/png").click();
+    await expect(page.locator("#download-image")).toHaveAttribute("download", name.replace(".bmp", "-compressed.png"));
+    expect(await page.locator("#image-preview").evaluate(async image => {
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = 3;
+      canvas.height = 2;
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
+      return [...context.getImageData(0, 0, 3, 2).data];
+    })).toEqual(pixels);
+  });
+}
 
 test("calculator handles exact continuation and keyboard-only use offline", async ({ page }, info) => {
   await page.route("https://**/*", () => { throw new Error("Calculator made a network request"); });

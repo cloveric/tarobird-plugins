@@ -232,6 +232,7 @@
     .note { margin-top: 7px; }
     .modes { grid-template-columns: repeat(4,minmax(0,1fr)); margin-top: 8px; }
     .mode-fields:not([hidden]) { display: grid; gap: 7px; margin-top: 9px; }
+    #resize-error:not(:empty) { margin-top: 6px; }
     .field { min-width: 0; display: grid; gap: 4px; font-size: 12px; }
     .field input:not([type=range]) {
       width: 100%;
@@ -346,19 +347,20 @@
             <label class="card"><input type="radio" name="resize-mode" value="edge"><span class="choice">最长边</span></label>
           </div>
           <div id="percent-fields" class="mode-fields" hidden>
-            <label class="field">缩放比例（%）<input id="percent" type="text" inputmode="numeric" value="100" maxlength="8" autocomplete="off"></label>
+            <label class="field">缩放比例（%）<input id="percent" type="text" inputmode="numeric" value="100" maxlength="8" autocomplete="off" aria-describedby="resize-error"></label>
           </div>
           <div id="exact-fields" class="mode-fields" hidden>
             <div class="pair">
-              <label class="field">宽度（px）<input id="target-width" type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label>
-              <label class="field">高度（px）<input id="target-height" type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+              <label class="field">宽度（px）<input id="target-width" type="text" inputmode="numeric" maxlength="8" autocomplete="off" aria-describedby="resize-error"></label>
+              <label class="field">高度（px）<input id="target-height" type="text" inputmode="numeric" maxlength="8" autocomplete="off" aria-describedby="resize-error"></label>
             </div>
             <label class="aspect"><input id="lock-aspect" type="checkbox" checked>锁定原图比例</label>
           </div>
           <div id="edge-fields" class="mode-fields" hidden>
-            <label class="field">最长边（px）<input id="edge-limit" type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+            <label class="field">最长边（px）<input id="edge-limit" type="text" inputmode="numeric" maxlength="8" autocomplete="off" aria-describedby="resize-error"></label>
             <p class="hint">保持比例，仅缩小。</p>
           </div>
+          <p id="resize-error" class="status" role="status" aria-atomic="true"></p>
           <p id="preset-label" class="hint preset-label">最长边快捷尺寸</p>
           <div class="presets" role="group" aria-labelledby="preset-label">
             <button type="button" class="preset" data-edge="512" aria-pressed="false">512 px</button>

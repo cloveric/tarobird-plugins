@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { fitDimensions, inspectImage, outputFilename, supportedDimensions } from "./image-compression.mjs";
 import { bmpFileSize, inspectConversionImage, packBMP, resizeImage } from "./conversion.mjs";
@@ -57,4 +58,20 @@ test("packs 24-bit BMP in bottom-up BGR rows with alignment padding", () => {
   assert.deepEqual(inspectConversionImage(bytes.buffer), { type: "image/bmp", width: 1, height: 2 });
   assert.deepEqual([...bytes.slice(54)], [255, 0, 0, 0, 0, 0, 255, 0]);
   assert.throws(() => packBMP(8192, 8192, new Uint8Array(0)), RangeError);
+});
+
+test("recognizes core-header BMPs without reading past truncated headers", () => {
+  for (const name of ["core-rgb.bmp", "core-palette.bmp"]) {
+    const bytes = Uint8Array.from(readFileSync(new URL("../tests/fixtures/" + name, import.meta.url)));
+    assert.deepEqual(inspectConversionImage(bytes.buffer), { type: "image/bmp", width: 3, height: 2 });
+    for (let length = 0; length <= 26; length++) {
+      assert.equal(inspectConversionImage(bytes.slice(0, length).buffer), null);
+    }
+    const invalid = bytes.slice();
+    new DataView(invalid.buffer).setUint16(22, 2, true);
+    assert.equal(inspectConversionImage(invalid.buffer), null);
+    invalid.set(bytes);
+    new DataView(invalid.buffer).setUint32(10, 25, true);
+    assert.equal(inspectConversionImage(invalid.buffer), null);
+  }
 });

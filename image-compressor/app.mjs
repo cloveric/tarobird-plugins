@@ -23,6 +23,7 @@ const quality = element("image-quality");
 const qualityGroup = element("quality-group");
 const qualityValue = element("quality-value");
 const formatNote = element("format-note");
+const resizeError = element("resize-error");
 const resultMeta = element("result-meta");
 const status = element("image-status");
 const fileStatus = element("file-status");
@@ -50,8 +51,13 @@ function imageDescription(width, height, bytes) {
 }
 
 function showStatus(node, message, state = "") {
-  node.textContent = message;
+  if (node.textContent !== message) node.textContent = message;
   node.dataset.state = state;
+}
+
+function showResizeError(message) {
+  showStatus(status, "");
+  showStatus(resizeError, message, "error");
 }
 
 function renderPreview() {
@@ -122,16 +128,17 @@ function outputDimensions(mode) {
   const badEdge = mode === "edge" && !dimensions;
   const badWidth = mode === "exact" && !(width >= 1 && width <= MAX_IMAGE_EDGE);
   const badHeight = mode === "exact" && !(height >= 1 && height <= MAX_IMAGE_EDGE);
-  percent.setAttribute("aria-invalid", String(badPercent));
+  const invalidPair = mode === "exact" && !dimensions && !badWidth && !badHeight;
+  percent.setAttribute("aria-invalid", String(mode === "percent" && !dimensions));
   edge.setAttribute("aria-invalid", String(badEdge));
-  targetWidth.setAttribute("aria-invalid", String(badWidth));
-  targetHeight.setAttribute("aria-invalid", String(badHeight));
+  targetWidth.setAttribute("aria-invalid", String(badWidth || invalidPair));
+  targetHeight.setAttribute("aria-invalid", String(badHeight || invalidPair));
   if (dimensions) return dimensions;
   const message = badPercent ? "缩放比例请输入 1–200 的整数。"
     : badEdge ? "最长边请输入 1–8192 像素的整数。"
       : badWidth || badHeight ? "宽度和高度请输入 1–8192 像素的整数。"
         : "输出最长边不能超过 8192 像素，总像素不能超过 3200 万。";
-  showStatus(status, message, "error");
+  showResizeError(message);
   return null;
 }
 
@@ -144,9 +151,10 @@ function requestOutput(immediate = false) {
   const dimensions = outputDimensions(mode);
   if (!dimensions) return;
   if (type === "image/bmp" && bmpFileSize(dimensions.width, dimensions.height) > MAX_IMAGE_BYTES) {
-    showStatus(status, "BMP 输出超过 32 MB，请缩小尺寸或选择其他格式。", "error");
+    showResizeError("BMP 输出超过 32 MB，请缩小尺寸或选择其他格式。");
     return;
   }
+  showStatus(resizeError, "");
   const task = { revision, image: source.image, type, quality: Number(quality.value), ...dimensions };
   showStatus(status, "正在生成图片…", "busy");
   const start = () => {

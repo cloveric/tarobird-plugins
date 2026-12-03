@@ -3,10 +3,16 @@ import { MAX_IMAGE_BYTES, MAX_IMAGE_EDGE, encodeImage, fitDimensions, inspectIma
 const bmpHeaderSize = 54;
 
 function bmpInfo(view) {
-  if (view.byteLength < bmpHeaderSize) return null;
+  if (view.byteLength < 26) return null;
   const dibSize = view.getUint32(14, true);
   const start = view.getUint32(10, true);
-  if (dibSize < 40 || start < 14 + dibSize || start >= view.byteLength || view.getUint16(26, true) !== 1) return null;
+  if (start < 14 + dibSize || start >= view.byteLength) return null;
+  // BITMAPCOREHEADER stores 16-bit dimensions and places planes at byte 22.
+  if (dibSize === 12) {
+    if (view.getUint16(22, true) !== 1) return null;
+    return { type: "image/bmp", width: view.getUint16(18, true), height: view.getUint16(20, true) };
+  }
+  if (dibSize < 40 || view.getUint16(26, true) !== 1) return null;
   return { type: "image/bmp", width: view.getInt32(18, true), height: Math.abs(view.getInt32(22, true)) };
 }
 
