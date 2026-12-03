@@ -1,15 +1,24 @@
-export const DICTIONARY_DOMAINS = ["api.deepseek.com", "generativelanguage.googleapis.com"];
+export const DICTIONARY_DOMAINS = [
+  "api.dictionaryapi.dev", "api.cognitive.microsofttranslator.com",
+  "api.deepseek.com", "generativelanguage.googleapis.com",
+];
 export const DICTIONARY_TERM_MAX = 120;
 export const DICTIONARY_KEY_MAX = 256;
 const CONTEXT_MAX = 600;
 const DEEPSEEK_ENDPOINT = "https://api.deepseek.com/chat/completions";
 const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
+const PUBLIC_ENDPOINT = "https://api.dictionaryapi.dev/api/v2/entries/en/";
+const MICROSOFT_ENDPOINT = "https://api.cognitive.microsofttranslator.com/dictionary/lookup";
 const MAX_RESPONSE_BYTES = 48 * 1024;
 const LOOKUP_TIMEOUT = 30_000;
 const SESSION_CACHE_LIMIT = 64;
 const languageNames = { zh: "Simplified Chinese", en: "English" };
-const providerNames = { deepseek: "DeepSeek", gemini: "Gemini" };
+const providerNames = {
+  public: "Free Dictionary API", microsoft: "Microsoft Azure Translator",
+  deepseek: "DeepSeek", gemini: "Gemini",
+};
 const providerKeyPages = {
+  microsoft: "https://portal.azure.com/#create/Microsoft.CognitiveServicesTextTranslation",
   deepseek: "https://platform.deepseek.com/api_keys",
   gemini: "https://aistudio.google.com/apikeys",
 };
@@ -162,9 +171,9 @@ const statusErrors = {
 };
 const fail = error => ({ ok: false, error });
 
-async function readResponse(response) {
+async function readResponse(response, maxBytes = MAX_RESPONSE_BYTES) {
   if (!/^application\/json\b/i.test(response.headers.get("content-type") ?? "")
-    || Number(response.headers.get("content-length")) > MAX_RESPONSE_BYTES || !response.body) return undefined;
+    || Number(response.headers.get("content-length")) > maxBytes || !response.body) return undefined;
   const reader = response.body.getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
   let bytes = 0;
@@ -173,24 +182,127 @@ async function readResponse(response) {
     const { done, value } = await reader.read();
     if (done) break;
     bytes += value.byteLength;
-    if (bytes > MAX_RESPONSE_BYTES) return undefined;
+    if (bytes > maxBytes) return undefined;
     body += decoder.decode(value, { stream: true });
   }
   body += decoder.decode();
   return JSON.parse(body);
 }
 
+function approvedLink(value, host, path) {
+  if (typeof value !== "string" || value.length > 500) return "";
+  try {
+    const url = new URL(value);
+    if (url.origin === "https://" + host && !url.username && !url.password && url.pathname.startsWith(path)) return url.href;
+  } catch { /* Leave an unrecognized attribution link out. */ }
+  return "";
+}
+
+function publicEntry(payload, term) {
+  if (!Array.isArray(payload)) return fail("invalidResponse");
+  if (!payload.length) return { ok: true, entry: validateEntry({ found: false }, term) };
+  const candidates = payload.flatMap(item => Array.isArray(item?.meanings)
+    ? item.meanings.map(meaning => {
+      const definition = Array.isArray(meaning?.definitions)
+        ? meaning.definitions.find(candidate => text(candidate?.definition, 750)) : undefined;
+      return definition && { item, definition, partOfSpeech: meaning.partOfSpeech };
+    }).filter(Boolean) : []);
+  const preferred = candidates.filter((candidate, index) =>
+    candidates.findIndex(other => other.partOfSpeech === candidate.partOfSpeech) === index);
+  const selected = [...preferred, ...candidates.filter(candidate => !preferred.includes(candidate))].slice(0, 2);
+  const source = selected[0]?.item;
+  const entry = validateEntry({
+    found: true,
+    headword: text(source?.word, DICTIONARY_TERM_MAX) || term,
+    pronunciation: text(source?.phonetic, 120) || (Array.isArray(source?.phonetics)
+      ? source.phonetics.find(item => text(item?.text, 120))?.text : ""),
+    senses: selected.map(({ definition, partOfSpeech }) => ({ definition: definition.definition, partOfSpeech })),
+  }, term);
+  if (!entry) return fail("invalidResponse");
+  const example = selected.map(({ definition }) => text(definition.example, 400)).find(Boolean);
+  const sourceUrl = Array.isArray(source.sourceUrls)
+    ? source.sourceUrls.map(url => approvedLink(url, "en.wiktionary.org", "/wiki/")).find(Boolean) : "";
+  const licenseUrl = approvedLink(source.license?.url, "creativecommons.org", "/licenses/");
+  return {
+    ok: true, entry, usage: example ? { example, translation: "", collocations: [], note: "" } : undefined,
+    sourceUrl, licenseUrl, licenseName: licenseUrl ? text(source.license?.name, 48) : "",
+  };
+}
+
+function microsoftEntry(payload, term) {
+  const record = Array.isArray(payload) ? payload[0] : null;
+  if (!Array.isArray(record?.translations)) return fail("invalidResponse");
+  if (!record.translations.length) return { ok: true, entry: validateEntry({ found: false }, term) };
+  const senses = record.translations
+    .filter(item => text(item?.displayTarget, 750))
+    .slice(0, 2)
+    .map(item => ({ definition: item.displayTarget, partOfSpeech: { NOUN: "n.", VERB: "v.", ADJ: "adj.", ADV: "adv." }[item.posTag] ?? "" }));
+  const entry = validateEntry({ found: true, headword: text(record.displaySource, DICTIONARY_TERM_MAX) || term, senses }, term);
+  return entry ? { ok: true, entry } : fail("invalidResponse");
+}
+
+const normalizeRegion = value => typeof value === "string" && /^[a-z0-9-]{1,40}$/i.test(value.trim())
+  ? value.trim().toLowerCase() : "";
+
+async function lookupReference(input, term, provider, send, signal) {
+  const isPublic = provider === "public";
+  if (isPublic && !/[a-z]/i.test(term)) return fail("englishRequired");
+  const options = { method: "GET", headers: { accept: "application/json" } };
+  let endpoint = PUBLIC_ENDPOINT + encodeURIComponent(term.toLowerCase());
+  if (!isPublic) {
+    const key = normalizeDictionaryKey(input.apiKey);
+    const region = normalizeRegion(input.region);
+    if (!key) return fail("auth");
+    if (input.region && !region) return fail("invalidRegion");
+    if (term.length > 100) return fail("microsoftLength");
+    const fromChinese = /\p{Script=Han}/u.test(term);
+    endpoint = MICROSOFT_ENDPOINT + (fromChinese ? "?api-version=3.0&from=zh-Hans&to=en" : "?api-version=3.0&from=en&to=zh-Hans");
+    options.method = "POST";
+    options.headers["content-type"] = "application/json";
+    options.headers["Ocp-Apim-Subscription-Key"] = key;
+    if (region) options.headers["Ocp-Apim-Subscription-Region"] = region;
+    options.body = JSON.stringify([{ Text: term }]);
+  }
+  const timeout = AbortSignal.timeout(8000);
+  const cleanup = new AbortController();
+  const requestSignal = AbortSignal.any(signal ? [timeout, cleanup.signal, signal] : [timeout, cleanup.signal]);
+  let reading = false;
+  try {
+    const response = await send(endpoint, {
+      ...options, credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", signal: requestSignal,
+    });
+    if (response.redirected || (response.url && response.url !== endpoint)) return fail("unavailable");
+    if (isPublic && response.status === 404) return { ok: true, entry: validateEntry({ found: false }, term) };
+    if (!response.ok) {
+      const error = statusErrors[response.status] ?? "unavailable";
+      return fail(isPublic && error === "auth" ? "unavailable" : error);
+    }
+    reading = true;
+    const body = await readResponse(response, 192 * 1024);
+    return isPublic ? publicEntry(body, term) : microsoftEntry(body, term);
+  } catch {
+    return fail(signal?.aborted ? "cancelled" : timeout.aborted ? "timeout" : reading ? "invalidResponse" : "network");
+  } finally {
+    cleanup.abort();
+  }
+}
+
 export async function lookupDictionary(input, { send = fetch, signal } = {}) {
   if (!input || typeof input !== "object" || Array.isArray(input)
-    || Object.keys(input).some(key => !["apiKey", "term", "language", "provider", "mode", "sentence"].includes(key))) return fail("invalidInput");
+    || Object.keys(input).some(key => !["apiKey", "term", "language", "provider", "mode", "sentence", "region"].includes(key))) return fail("invalidInput");
   const term = text(input.term, DICTIONARY_TERM_MAX);
   const language = input.language;
   const provider = input.provider ?? "deepseek";
   const mode = input.mode ?? "quick";
   const sentence = typeof input.sentence === "string" ? text(input.sentence.trim(), CONTEXT_MAX) : "";
   if (!term || (language !== "zh" && language !== "en")
-    || (provider !== "deepseek" && provider !== "gemini") || typeof mode !== "string" || !Object.hasOwn(schemas, mode)
+    || typeof provider !== "string" || !Object.hasOwn(providerNames, provider)
+    || typeof mode !== "string" || !Object.hasOwn(schemas, mode)
     || (mode === "context" ? !sentence : Object.hasOwn(input, "sentence"))) return fail("invalidInput");
+  if (provider === "public" || provider === "microsoft") {
+    return mode === "quick" ? lookupReference(input, term, provider, send, signal) : fail("invalidInput");
+  }
+  if (input.region !== undefined) return fail("invalidInput");
   const key = normalizeDictionaryKey(input.apiKey);
   if (!key) return fail("auth");
   const gemini = provider === "gemini";
@@ -264,6 +376,11 @@ const labels = {
     keySaveAndLookup: "Use key and look up", keySaveAndExplain: "Use key and explain", keyHelp: "Get a {provider} API key", keyPlaceholder: "Paste your API key",
     keyPrivacy: "Keys and recent results stay in this page until you reload or close it.",
     providerNotice: "Submitting a lookup sends the input to {provider}.",
+    publicProvider: "Free English dictionary", microsoftProvider: "Microsoft English–Chinese",
+    referenceExample: "Dictionary example", region: "Azure region (leave blank for a global resource)",
+    invalidRegion: "Enter the region shown for your Azure Translator resource, such as eastasia.",
+    microsoftLength: "Microsoft Dictionary Lookup accepts up to 100 characters.",
+    englishRequired: "Enter an English word or phrase for the public dictionary.",
     copy: "Copy", entry: "Dictionary entry", chinese: "Chinese", english: "English",
     keyMissing: "{provider} key required", keyActive: "{provider} key set for this session", keyInvalid: "Enter a valid API Key.",
     keyCleared: "Key cleared", keyRejected: "{provider} rejected this key.",
@@ -291,6 +408,11 @@ const labels = {
     keySaveAndLookup: "使用密钥并查词", keySaveAndExplain: "使用密钥并解释", keyHelp: "获取 {provider} API Key", keyPlaceholder: "粘贴 API Key",
     keyPrivacy: "密钥和近期词条仅保存在本页，刷新或关闭即清除。",
     providerNotice: "提交查询时，输入会发送给 {provider}。",
+    publicProvider: "公共英英词典", microsoftProvider: "微软英汉词典 · API",
+    referenceExample: "词典例句", region: "Azure 区域（全局资源可留空）",
+    invalidRegion: "请输入 Azure Translator 资源显示的区域，例如 eastasia。",
+    microsoftLength: "微软词典查询最多支持 100 字符。",
+    englishRequired: "公共英英词典接受英文单词或短语。",
     copy: "复制", entry: "词条", chinese: "中文", english: "英文",
     keyMissing: "待设置 {provider} 密钥", keyActive: "已为本次会话设置 {provider} 密钥", keyInvalid: "请输入有效的 API Key。",
     keyCleared: "密钥已清除", keyRejected: "{provider} 拒绝了这个密钥。",
@@ -325,11 +447,16 @@ export function mountDictionary(root, {
   ].map(part);
   const keyHelp = part("key-help");
   const keyAction = part("key-action");
+  const [keyPanel, regionField, regionInput, languageField, attribution, sourceLink, licenseLink] = [
+    "key-panel", "region-field", "region", "language-field", "attribution", "entry-source", "entry-license",
+  ].map(part);
   const [usageButton, usagePanel, usageContent, usageStatus] = ["usage-button", "usage-panel", "usage-content", "usage-status"].map(part);
   const [contextDetails, contextForm, sentence, explain, contextContent, contextStatus] = [
     "context-details", "context-form", "sentence", "explain", "context-content", "context-status",
   ].map(part);
   const sessions = new Map();
+  const publicSession = { cache: new Map() };
+  const isModel = () => provider.value === "deepseek" || provider.value === "gemini";
   let activeRequest;
   let pendingLookup;
   let shownEntry;
@@ -347,13 +474,18 @@ export function mountDictionary(root, {
 
   function render() {
     const hasKey = sessions.has(provider.value);
-    keyHelp.href = providerKeyPages[provider.value];
+    const microsoft = provider.value === "microsoft";
+    keyPanel.hidden = provider.value === "public";
+    regionField.hidden = !microsoft;
+    languageField.hidden = contextDetails.hidden = !isModel();
+    keyHelp.href = providerKeyPages[provider.value] ?? "https://dictionaryapi.dev/";
     keyHelp.textContent = localized("keyHelp");
     keyAction.textContent = messages[pendingLookup?.mode === "context" ? "keySaveAndExplain" : pendingLookup ? "keySaveAndLookup" : "keySave"];
     const keyProblem = keyFeedback === "keyRejected" || keyFeedback === "keyInvalid";
     keyStatus.textContent = localized(keyFeedback);
-    keyStatus.dataset.state = keyProblem ? "error" : hasKey ? "ready" : "missing";
+    keyStatus.dataset.state = keyProblem || keyFeedback === "invalidRegion" ? "error" : hasKey ? "ready" : "missing";
     keyInput.setAttribute("aria-invalid", String(keyProblem));
+    regionInput.setAttribute("aria-invalid", String(keyFeedback === "invalidRegion"));
     keyClear.disabled = !hasKey && !keyInput.value;
     notice.textContent = localized("providerNotice");
     status.textContent = localized(feedback);
@@ -365,6 +497,8 @@ export function mountDictionary(root, {
     submit.setAttribute("aria-disabled", String(fetchingEntry));
     submit.setAttribute("aria-busy", String(fetchingEntry));
     usageButton.setAttribute("aria-expanded", String(usageOpen));
+    usageButton.hidden = !isModel() && !shownUsage;
+    usageButton.textContent = messages[isModel() ? "usage" : "referenceExample"];
     usageButton.setAttribute("aria-disabled", String(!shownUsage && Boolean(activeRequest)));
     usageButton.setAttribute("aria-busy", String(fetchingUsage));
     usagePanel.hidden = !usageOpen;
@@ -393,6 +527,9 @@ export function mountDictionary(root, {
     usageOpen = false;
     usageFeedback = "";
     usageContent.replaceChildren();
+    attribution.hidden = true;
+    sourceLink.removeAttribute("href");
+    licenseLink.removeAttribute("href");
     entry.hidden = !value;
     if (!value) {
       headword.textContent = "";
@@ -448,7 +585,9 @@ export function mountDictionary(root, {
   }
 
   function saveKey() {
+    if (provider.value === "public") return;
     const candidate = normalizeDictionaryKey(keyInput.value);
+    const region = provider.value === "microsoft" ? normalizeRegion(regionInput.value) : "";
     const resume = pendingLookup?.term === term.value.trim()
       && (pendingLookup.mode !== "context" || (contextDetails.open && pendingLookup.sentence === sentence.value.trim()))
       ? pendingLookup.mode : undefined;
@@ -458,9 +597,15 @@ export function mountDictionary(root, {
       keyInput.focus();
       return;
     }
+    if (provider.value === "microsoft" && regionInput.value.trim() && !region) {
+      keyFeedback = "invalidRegion";
+      render();
+      regionInput.focus();
+      return;
+    }
     keyInput.value = "";
     cancelLookup();
-    sessions.set(provider.value, { apiKey: candidate, cache: new Map() });
+    sessions.set(provider.value, { apiKey: candidate, region, cache: new Map() });
     pendingLookup = undefined;
     keyFeedback = "keyActive";
     feedback = "";
@@ -475,6 +620,7 @@ export function mountDictionary(root, {
   function resetKeyField(keyState) {
     cancelLookup();
     keyInput.value = "";
+    regionInput.value = sessions.get(provider.value)?.region ?? "";
     keyFeedback = keyState;
     feedback = "";
     render();
@@ -492,6 +638,7 @@ export function mountDictionary(root, {
   async function runLookup(mode) {
     const withUsage = mode === "usage";
     const withContext = mode === "context";
+    if (mode !== "quick" && !isModel()) return;
     if (activeRequest?.mode === "quick" || (mode !== "quick" && activeRequest) || (withUsage && !shownEntry)) return;
     const trigger = document.activeElement;
     const wanted = term.value.trim();
@@ -510,7 +657,7 @@ export function mountDictionary(root, {
     }
     const query = withContext ? { term: wanted, sentence: original } : { term: wanted };
     const activeProvider = provider.value;
-    const session = sessions.get(activeProvider);
+    const session = activeProvider === "public" ? publicSession : sessions.get(activeProvider);
     const definitionLanguage = language.value;
     if (withUsage) usageOpen = true;
     if (!session) {
@@ -526,7 +673,7 @@ export function mountDictionary(root, {
 
     pendingLookup = undefined;
     cancelLookup();
-    const cacheKey = JSON.stringify([definitionLanguage, mode, wanted, original]);
+    const cacheKey = JSON.stringify([isModel() ? definitionLanguage : "", mode, wanted, original]);
     const cache = session.cache;
     let reply = cache.get(cacheKey);
     if (!reply) {
@@ -543,7 +690,9 @@ export function mountDictionary(root, {
       }
       render();
       try {
-        reply = await lookup({ ...query, apiKey: session.apiKey, language: definitionLanguage, provider: activeProvider, mode },
+        const options = activeProvider === "microsoft" ? { region: session.region } : {};
+        reply = await lookup({ ...query, ...options, apiKey: session.apiKey,
+          language: definitionLanguage, provider: activeProvider, mode },
           { signal: request.controller.signal });
       } catch {
         reply = fail("network");
@@ -577,6 +726,17 @@ export function mountDictionary(root, {
         }
       } else {
         display(reply.entry.found ? reply.entry : undefined);
+        if (reply.usage) displayUsage(reply.usage);
+        if (activeProvider === "public" && reply.entry.found) {
+          attribution.hidden = false;
+          sourceLink.href = reply.sourceUrl || "https://dictionaryapi.dev/";
+          sourceLink.textContent = reply.sourceUrl ? "Wiktionary · Free Dictionary API" : "Free Dictionary API";
+          licenseLink.hidden = !reply.licenseUrl || !reply.licenseName;
+          if (!licenseLink.hidden) {
+            licenseLink.href = reply.licenseUrl;
+            licenseLink.textContent = reply.licenseName;
+          }
+        }
         if (!reply.entry.found) feedback = "notFound";
       }
     } else if (reply.error === "auth") {
@@ -630,11 +790,10 @@ export function mountDictionary(root, {
     keyInput.focus();
   });
   keyInput.addEventListener("input", render);
-  keyInput.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.isComposing) {
-      event.preventDefault();
-      saveKey();
-    }
+  for (const field of [keyInput, regionInput]) field.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.isComposing) return;
+    event.preventDefault();
+    saveKey();
   });
   term.addEventListener("input", onEdit);
   language.addEventListener("change", onEdit);
@@ -642,6 +801,9 @@ export function mountDictionary(root, {
     display(undefined);
     resetContext();
     if (pendingLookup?.mode === "usage") pendingLookup = { ...pendingLookup, mode: "quick" };
+    if (provider.value === "public" || (provider.value === "microsoft" && pendingLookup?.mode === "context")) pendingLookup = undefined;
+    if (!isModel()) contextDetails.open = false;
+    if (provider.value === "public") settings.open = false;
     resetKeyField(sessions.has(provider.value) ? "keyActive" : "keyMissing");
   });
   copy.addEventListener("click", async () => {
@@ -664,6 +826,7 @@ export function mountDictionary(root, {
   });
   window.addEventListener("pagehide", () => {
     sessions.clear();
+    publicSession.cache.clear();
     pendingLookup = undefined;
     display(undefined);
     resetContext();
@@ -685,6 +848,7 @@ export function mountDictionary(root, {
   term.placeholder = messages.term;
   sentence.placeholder = messages.sentencePlaceholder;
   keyInput.placeholder = messages.keyPlaceholder;
+  provider.value = "public";
   language.value = messages === labels.zh ? "zh" : "en";
   render();
 }

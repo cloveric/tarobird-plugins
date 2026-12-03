@@ -367,6 +367,83 @@ test("currency converter preserves dated rates on failure and can still swap and
   await expect(fx("result")).toHaveText(exactResult);
 });
 
+test("dictionary opens with a keyless public source and shows the returned entry and example", async ({ page }, info) => {
+  const dict = name => part(page, "dictionary", name);
+  const requests = [];
+  await page.route("https://api.dictionaryapi.dev/api/v2/entries/en/**", route => {
+    requests.push(route.request().url());
+    expect(route.request().method()).toBe("GET");
+    expect(route.request().headers().authorization).toBeUndefined();
+    if (route.request().url().endsWith("/absentword")) return route.fulfill({ status: 404 });
+    return route.fulfill({ json: [{
+      word: "charge", phonetic: "/tʃɑɹdʒ/",
+      meanings: [{ partOfSpeech: "noun", definitions: [{ definition: "A fee.", example: "There is a small charge." }] }],
+      sourceUrls: ["https://en.wiktionary.org/wiki/charge"],
+      license: { name: "CC BY-SA 3.0", url: "https://creativecommons.org/licenses/by-sa/3.0" },
+    }] });
+  });
+  await page.goto(artifact("dictionary"));
+  await expect(dict("provider")).toHaveValue("public");
+  await expect(dict("api-key")).toBeHidden();
+  await dict("term").fill("Charge");
+  expect(requests).toHaveLength(0);
+  await dict("term").press("Enter");
+  await expect(dict("senses")).toContainText("A fee.");
+  await expect(dict("entry-source")).toHaveAttribute("href", "https://en.wiktionary.org/wiki/charge");
+  await expect(dict("entry-license")).toHaveText("CC BY-SA 3.0");
+  await dict("usage-button").click();
+  await expect(dict("usage-content")).toContainText("There is a small charge.");
+  expect(requests).toHaveLength(1);
+  await verifyScreen(page, "16-dictionary-public", info);
+  await dict("provider").selectOption("deepseek");
+  await expect(dict("entry")).toBeHidden();
+  await dict("provider").selectOption("public");
+  expect(requests).toHaveLength(1);
+  await dict("term").press("Enter");
+  await expect(dict("senses")).toContainText("A fee.");
+  expect(requests).toHaveLength(1);
+  await dict("term").fill("absentword");
+  await dict("term").press("Enter");
+  await expect(dict("status")).toContainText("没有找到词条");
+});
+
+test("dictionary sends Azure credentials only to Microsoft and accepts both lookup directions", async ({ page }) => {
+  const dict = name => part(page, "dictionary", name);
+  const sent = [];
+  await page.route("https://api.cognitive.microsofttranslator.com/dictionary/lookup**", route => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const chinese = url.searchParams.get("from") === "zh-Hans";
+    sent.push([url.searchParams.get("from"), url.searchParams.get("to")]);
+    expect(req.headers()["ocp-apim-subscription-key"]).toBe("test-azure-key");
+    expect(req.headers()["ocp-apim-subscription-region"]).toBe("eastasia");
+    expect(req.postDataJSON()).toEqual([{ Text: chinese ? "充电" : "charge" }]);
+    return route.fulfill({ json: [{ displaySource: chinese ? "充电" : "charge",
+      translations: [{ displayTarget: chinese ? "charge" : "充电", posTag: "VERB" }] }] });
+  });
+  await page.goto(artifact("dictionary"));
+  await dict("provider").selectOption("microsoft");
+  await dict("term").fill("charge");
+  await dict("term").press("Enter");
+  await expect(dict("api-key")).toBeFocused();
+  await expect(dict("context-details")).toBeHidden();
+  await dict("api-key").fill("test-azure-key");
+  await dict("region").fill("east asia");
+  await dict("key-save").click();
+  await expect(dict("region")).toBeFocused();
+  expect(sent).toHaveLength(0);
+  await dict("region").fill("EastAsia");
+  await dict("key-save").click();
+  await expect(dict("senses")).toContainText("充电");
+  await dict("term").fill("充电");
+  await dict("term").press("Enter");
+  await expect(dict("senses")).toContainText("charge");
+  expect(sent).toEqual([["en", "zh-Hans"], ["zh-Hans", "en"]]);
+  await dict("provider").selectOption("deepseek");
+  await expect(dict("key-status")).toContainText("待设置 DeepSeek");
+  await expect(dict("region")).toBeHidden();
+});
+
 test("dictionary recovers from a provider failure without losing its session key", async ({ page }, info) => {
   const dict = name => part(page, "dictionary", name);
   let failing = true;
@@ -381,6 +458,7 @@ test("dictionary recovers from a provider failure without losing its session key
     return route.fulfill({ json: successfulChat(JSON.stringify(entry)) });
   });
   await page.goto(artifact("dictionary"));
+  await dict("provider").selectOption("deepseek");
   await dict("term").fill("resilient");
   await dict("lookup").click();
   await expect(dict("api-key")).toBeFocused();
@@ -399,6 +477,7 @@ test("dictionary recovers from a provider failure without losing its session key
   expect(keys).toEqual(["Bearer test-dictionary-key", "Bearer test-dictionary-key"]);
   await verifyScreen(page, "03-dictionary", info);
   await page.reload();
+  await dict("provider").selectOption("deepseek");
   await expect(dict("key-status")).toContainText("待设置");
 });
 
@@ -413,6 +492,7 @@ test("dictionary keeps provider keys separate and handles Gemini permissions", a
     return route.fulfill({ json: { candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify(entry) }] } }] } });
   });
   await page.goto(artifact("dictionary"));
+  await dict("provider").selectOption("deepseek");
   await dict("settings").locator("summary").click();
   await dict("provider").selectOption("gemini");
   await expect(dict("key-help")).toHaveAttribute("href", "https://aistudio.google.com/apikeys");
@@ -446,6 +526,7 @@ test("dictionary renders a quick entry first, loads usage on demand and reuses t
     return route.fulfill({ json: successfulChat(JSON.stringify(reply)) });
   });
   await page.goto(artifact("dictionary"));
+  await dict("provider").selectOption("deepseek");
   await dict("term").fill("resilient");
   await dict("term").press("Enter");
   await dict("api-key").fill("test-fast-dictionary-key");
@@ -479,6 +560,7 @@ test("dictionary renders a quick entry first, loads usage on demand and reuses t
   await expect(dict("senses")).toContainText("有韧性的");
   expect(requests).toEqual(["quick", "usage", "usage", "quick"]);
   await page.reload();
+  await dict("provider").selectOption("deepseek");
   await dict("term").fill("resilient");
   await dict("term").press("Enter");
   await expect(dict("api-key")).toBeFocused();
@@ -501,6 +583,7 @@ test("dictionary resumes a contextual lookup after key entry and keeps sentences
     return route.fulfill({ json: successfulChat(JSON.stringify(reply)) });
   });
   await page.goto(artifact("dictionary"));
+  await dict("provider").selectOption("deepseek");
   await expect(dict("sentence")).toBeHidden();
   await dict("term").fill("charge");
   await dict("context-details").locator("summary").press("Enter");
@@ -539,6 +622,7 @@ test("dictionary drops an old contextual reply after editing and allows another 
   const stale = { found: true, meaning: "过期的句中含义" };
   const held = await holdResponse(page, endpoint, { json: successfulChat(JSON.stringify(stale)) });
   await page.goto(artifact("dictionary"));
+  await dict("provider").selectOption("deepseek");
   await dict("term").fill("charge");
   await dict("context-details").locator("summary").click();
   await dict("sentence").fill("The shop charges $10.");
@@ -1150,6 +1234,7 @@ test("dictionary cancels old providers, preserves separate keys and retries a ma
     return route.fulfill({ json: malformed ? {} : { candidates: [{ finishReason: "STOP", content: { parts: [{ text: JSON.stringify(entry) }] } }] } });
   });
   await page.goto(artifact("dictionary"));
+  await dict("provider").selectOption("deepseek");
   await dict("term").fill("moss");
   await dict("lookup").click();
   await dict("api-key").fill("test-deepseek-isolated");

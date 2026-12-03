@@ -1152,6 +1152,8 @@
       cursor: progress;
     }
     .dict-key-help { color: var(--dict-accent-soft-text); }
+    .dict-attribution { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 8px 0 0; }
+    .dict-attribution a { display: inline-flex; align-items: center; min-height: 24px; }
   </style>
 </head>
 <body class="dict-page">
@@ -1184,6 +1186,29 @@
 
       <div class="dict-controls-row">
         <div class="dict-field">
+          <label class="dict-field-label" for="provider" data-i18n="provider">Provider</label>
+          <div class="dict-select-wrap">
+            <select id="provider" class="dict-select" data-dictionary-part="provider">
+              <option value="public" data-i18n="publicProvider" selected>Free English dictionary</option>
+              <option value="microsoft" data-i18n="microsoftProvider">Microsoft English–Chinese</option>
+              <option value="deepseek">DeepSeek · API</option>
+              <option value="gemini">Google Gemini · API</option>
+            </select>
+            <svg class="dict-select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 6.25 8 9.75l3.5-3.5"></path>
+            </svg>
+          </div>
+        </div>
+        <button type="submit" id="lookup" data-dictionary-part="lookup" class="dict-submit-btn">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="7.25" cy="7.25" r="4.75"></circle>
+            <path d="M13.5 13.5 10.65 10.65"></path>
+          </svg>
+          <span data-i18n="lookup">Look up</span>
+        </button>
+      </div>
+
+        <div class="dict-field" data-dictionary-part="language-field" hidden>
           <label class="dict-field-label" for="language" data-i18n="language">Definition language</label>
           <div class="dict-select-wrap">
             <select id="language" data-dictionary-part="language" class="dict-select">
@@ -1196,14 +1221,6 @@
           </div>
         </div>
 
-        <button type="submit" id="lookup" data-dictionary-part="lookup" class="dict-submit-btn">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="7.25" cy="7.25" r="4.75"></circle>
-            <path d="M13.5 13.5 10.65 10.65"></path>
-          </svg>
-          <span data-i18n="lookup">Look up</span>
-        </button>
-      </div>
 
       <p class="dict-notice">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1211,7 +1228,7 @@
           <path d="M8 7.25V11"></path>
           <circle cx="8" cy="5.25" r="0.6" fill="currentColor" stroke="none"></circle>
         </svg>
-        <span data-dictionary-part="provider-notice">Lookup text is sent to DeepSeek.</span>
+        <span data-dictionary-part="provider-notice">Lookup text is sent to the selected provider.</span>
       </p>
     </form>
 
@@ -1245,6 +1262,10 @@
         </header>
 
         <ol id="senses" data-dictionary-part="senses" class="dict-senses"></ol>
+        <p class="dict-key-note dict-attribution" data-dictionary-part="attribution" hidden>
+          <a class="dict-key-help" data-dictionary-part="entry-source" target="_blank" rel="noreferrer"></a>
+          <a class="dict-key-help" data-dictionary-part="entry-license" target="_blank" rel="noreferrer" hidden></a>
+        </p>
         <div class="dict-usage">
           <button type="button" class="dict-action-btn" data-dictionary-part="usage-button"
             data-i18n="usage" aria-controls="entry-usage" aria-expanded="false">Examples and phrases</button>
@@ -1264,7 +1285,7 @@
       ></p>
     </section>
 
-    <details class="dict-key-details" data-dictionary-part="context-details">
+    <details class="dict-key-details" data-dictionary-part="context-details" hidden>
       <summary class="dict-key-summary">
         <span data-i18n="context">Meaning in context</span>
         <svg class="dict-key-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1283,7 +1304,7 @@
       </form>
     </details>
 
-    <section class="dict-key-panel" aria-label="API key settings" data-i18n-label="keyTitle">
+    <section class="dict-key-panel" data-dictionary-part="key-panel" aria-label="API key settings" data-i18n-label="keyTitle" hidden>
       <details class="dict-key-details" data-dictionary-part="settings">
         <summary class="dict-key-summary">
           <span class="dict-key-summary-title">
@@ -1302,18 +1323,6 @@
 
         <div class="dict-key-body">
           <div class="dict-field">
-            <label class="dict-field-label" for="provider" data-i18n="provider">Provider</label>
-            <div class="dict-select-wrap">
-              <select id="provider" class="dict-select" data-dictionary-part="provider">
-                <option value="deepseek">DeepSeek</option>
-                <option value="gemini">Gemini</option>
-              </select>
-              <svg class="dict-select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4.5 6.25 8 9.75l3.5-3.5"></path>
-              </svg>
-            </div>
-          </div>
-          <div class="dict-field">
             <label class="dict-field-label" for="api-key" data-i18n="keyInput">API Key</label>
             <input
               id="api-key" data-dictionary-part="api-key"
@@ -1328,6 +1337,12 @@
               placeholder="Enter API key"
               aria-describedby="key-session-note key-status"
             >
+          </div>
+
+          <div class="dict-field" data-dictionary-part="region-field" hidden>
+            <label class="dict-field-label" for="region" data-i18n="region">Azure region (leave blank for a global resource)</label>
+            <input id="region" class="dict-input" data-dictionary-part="region" type="text"
+              maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="eastasia" aria-describedby="key-status">
           </div>
 
           <p class="dict-key-note">

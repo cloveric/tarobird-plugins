@@ -1,29 +1,19 @@
 # Dictionary
 
-Open the released HTML file in a browser. In API settings, choose DeepSeek or
-Gemini and enter that provider's API Key. Choose a definition language, then
-look up a word or phrase. The first lookup requests pronunciation and up to
-two common definitions. Select **例句和搭配** for a separate request with an
-example, common phrases and a short usage note.
+Open the [released HTML file](https://github.com/cloveric/tarobird-plugins/releases/tag/dictionary-v1.5.0) in a browser and select a lookup source next to the lookup button.
 
-To understand a word in a specific sentence, enter the word above and open
-**原句释义**. Paste the sentence and select **解释句中含义**. This sends the word
-and sentence to the selected provider in one request. The quick lookup sends
-only the word.
+| Source | Response | Setup |
+| --- | --- | --- |
+| [Free Dictionary API](https://dictionaryapi.dev/) | English definitions, pronunciation, and an example when the entry provides one | No personal key |
+| [Microsoft Azure Translator](https://learn.microsoft.com/en-us/azure/ai-services/translator/text-translation/reference/v3/dictionary-lookup) | English–Simplified Chinese dictionary translations in either direction | Azure Translator key and the region shown in the Azure portal. A global Translator resource can leave the region blank. |
+| [DeepSeek](https://api-docs.deepseek.com/api/create-chat-completion) | Quick definitions, examples, phrases, and contextual meaning on demand | DeepSeek API key |
+| [Google Gemini](https://ai.google.dev/gemini-api/docs) | Quick definitions, examples, phrases, and contextual meaning on demand | Gemini API key |
 
-If you start a lookup without a key, the settings show where to get one.
-Select **使用密钥并查词** or **使用密钥并解释** to continue the same lookup.
-Keys are kept separately in page memory for the current session. Lookups sent
-to DeepSeek use `deepseek-flash`. Lookups sent to Gemini use
-`gemini-3.5-flash-lite`. Each response is validated and rendered as text.
-Recent successful lookups are reused within the same page and by the same
-provider and definition language. Reloading the page clears the cache and keys.
+All four sources use the network. Submit a lookup to send the word or phrase to the selected source. Model lookups send the original sentence only when using **原句释义**. The app caches successful results within the current page and clears keys and cache on reload. Keys for different services remain separate in page memory. Public dictionary entries show the Wiktionary source and license when returned by the service.
 
-[DeepSeek API documentation](https://api-docs.deepseek.com/api/create-chat-completion/) · [Gemini API documentation](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite)
+DeepSeek uses `deepseek-flash`. Gemini uses `gemini-3.5-flash-lite`. A quick model lookup requests pronunciation and up to two common definitions. Use **例句和搭配** for a separate request and **原句释义** to interpret a word in a specific sentence.
 
-The release includes a manifest with the source revision, package size,
-SHA-256, and declared capabilities. Marketplace availability follows
-TaroBird's built-in catalog. The released HTML runs directly in a browser.
+The release includes a manifest with the source revision, package size, SHA-256, and declared capabilities. Marketplace availability follows TaroBird's built-in catalog. The released HTML runs directly in a browser.
 
 ## Build and test
 
@@ -32,7 +22,7 @@ Use Node.js 22 or later. From the root of this repository, run
 ```sh
 node --test dictionary/dictionary.test.mjs
 node dictionary/build.mjs
+npm run test:browser -- --grep dictionary
 ```
 
-The build writes the HTML, manifest and code licence to
-`dictionary/dist/`.
+The build writes the HTML, manifest, and code licence to `dictionary/dist/`.
