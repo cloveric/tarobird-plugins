@@ -50,8 +50,8 @@ test("non-empty catalog stays reproducible across clean checkouts (no dist/) and
   try {
     const calcDist = path.join(tmp, "calc-dist");
     const weatherDist = path.join(tmp, "weather-dist");
-    execFileSync(process.execPath, ["calculator/build.mjs", calcDist], { stdio: "pipe" });
-    execFileSync(process.execPath, ["weather/build.mjs", weatherDist], { stdio: "pipe" });
+    execFileSync(process.execPath, ["calculator/build.mjs", calcDist, "--official"], { stdio: "pipe" });
+    execFileSync(process.execPath, ["weather/build.mjs", weatherDist, "--official"], { stdio: "pipe" });
 
     const specPath = path.join(tmp, "official-catalog.spec.json");
     await writeFile(specPath, JSON.stringify({
@@ -189,7 +189,7 @@ test("CLI executes import-release, build, trusted-comment, and verify cleanly fr
     await mkdir(spacedScripts, { recursive: true });
     await mkdir(spacedCatalog, { recursive: true });
     await copyFile("scripts/official-catalog.mjs", path.join(spacedScripts, "official-catalog.mjs"));
-    execFileSync(process.execPath, ["calculator/build.mjs", calcDist], { stdio: "pipe" });
+    execFileSync(process.execPath, ["calculator/build.mjs", calcDist, "--official"], { stdio: "pipe" });
 
     const specPath = path.join(spacedCatalog, "official-catalog.spec.json");
     const outPath = path.join(spacedCatalog, "official-catalog.v1.json");

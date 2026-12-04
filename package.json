@@ -8,6 +8,7 @@
   "scripts": {
     "build": "node scripts/build-all.mjs",
     "build:catalog": "node scripts/official-catalog.mjs build --spec catalog/official-catalog.spec.json --out catalog/official-catalog.v1.json",
+    "release:official": "node scripts/release-official.mjs",
     "test": "node --test */*.test.mjs",
     "test:browser": "playwright test",
     "check": "npm test && npm run build && npm run verify:packages && npm run verify:catalog && npm run test:browser",

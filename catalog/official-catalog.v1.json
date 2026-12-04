@@ -3,5 +3,181 @@
   "catalogVersion": 1,
   "publishedAt": "2026-12-02T00:00:00Z",
   "repository": "cloveric/tarobird-plugins",
-  "entries": []
+  "entries": [
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "tarobird.calculator",
+        "name": "Calculator",
+        "nameZh": "计算器",
+        "version": "1.2.0",
+        "description": "Offline calculator with exact arithmetic, parentheses, percentages and keyboard input.",
+        "descriptionZh": "离线计算器，支持精确计算、括号、百分比和键盘输入。",
+        "icon": "puzzle",
+        "source": {
+          "repository": "cloveric/tarobird-plugins",
+          "commit": "8d5b9722a1ac5c7fb01116b5a46fd7f4fef375fb"
+        },
+        "artifact": {
+          "sha256": "ee325da6dec3e8f324f9d0ecf1f8c27e5e53bbe3328bf45d1fafb82b989630ac",
+          "sizeBytes": 33094
+        },
+        "entry": "calculator-1.2.0.html",
+        "platforms": [
+          "desktop"
+        ],
+        "contributions": [
+          {
+            "kind": "side-panel",
+            "id": "calculator",
+            "title": "Calculator",
+            "titleZh": "计算器",
+            "icon": "puzzle"
+          }
+        ],
+        "domains": [],
+        "capabilities": [
+          "clipboard.write"
+        ],
+        "requiresHost": false,
+        "official": true
+      },
+      "download": {
+        "url": "https://github.com/cloveric/tarobird-plugins/releases/download/calculator-v1.2.0/calculator-1.2.0.html"
+      },
+      "compatibility": {
+        "minClientVersion": "1.7.0",
+        "minHostVersion": "1.7.0",
+        "requiredHostCapabilities": [
+          "plugins.official-catalog.v1"
+        ],
+        "platforms": [
+          "desktop"
+        ],
+        "runtimes": [
+          "electron",
+          "web-chromium"
+        ]
+      }
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "tarobird.currency-converter",
+        "name": "Currency Converter",
+        "nameZh": "汇率换算",
+        "version": "1.2.3",
+        "description": "Convert 30 currencies using dated ECB reference rates or a manual rate.",
+        "descriptionZh": "使用带日期的欧洲央行参考汇率或自定义汇率，在 30 种货币间换算。",
+        "icon": "puzzle",
+        "source": {
+          "repository": "cloveric/tarobird-plugins",
+          "commit": "7a9ca51faa58463cced4466c7ab1c286e4f3a6a1"
+        },
+        "artifact": {
+          "sha256": "4fbdc65a10af6c8a999906d2f8ebbb5ffc2805b414a283d3fd01e688616036a6",
+          "sizeBytes": 44871
+        },
+        "entry": "currency-converter-1.2.3.html",
+        "platforms": [
+          "desktop"
+        ],
+        "contributions": [
+          {
+            "kind": "side-panel",
+            "id": "currency-converter",
+            "title": "Currency Converter",
+            "titleZh": "汇率换算",
+            "icon": "puzzle"
+          }
+        ],
+        "domains": [
+          "api.frankfurter.dev"
+        ],
+        "capabilities": [
+          "clipboard.write",
+          "storage.device",
+          "network.domains"
+        ],
+        "requiresHost": false,
+        "official": true
+      },
+      "download": {
+        "url": "https://github.com/cloveric/tarobird-plugins/releases/download/currency-converter-v1.2.3/currency-converter-1.2.3.html"
+      },
+      "compatibility": {
+        "minClientVersion": "1.7.0",
+        "minHostVersion": "1.7.0",
+        "requiredHostCapabilities": [
+          "plugins.official-catalog.v1"
+        ],
+        "platforms": [
+          "desktop"
+        ],
+        "runtimes": [
+          "electron",
+          "web-chromium"
+        ]
+      }
+    },
+    {
+      "manifest": {
+        "schemaVersion": 1,
+        "id": "cloveric.weather",
+        "name": "Weather",
+        "nameZh": "天气",
+        "version": "1.3.2",
+        "description": "Look up current conditions and a three-day forecast from Open-Meteo, without an API key.",
+        "descriptionZh": "直接查询 Open-Meteo 当前天气和未来三天的预报，无需 API Key。",
+        "icon": "puzzle",
+        "source": {
+          "repository": "cloveric/tarobird-plugins",
+          "commit": "ac7cf8fc41e716549af9e3a62960793a57bea361"
+        },
+        "artifact": {
+          "sha256": "9ba9ad8fb254faf32d5debb5291dc6fe4d8707679bac8f332ce121b390a6536d",
+          "sizeBytes": 54470
+        },
+        "entry": "weather-1.3.2.html",
+        "platforms": [
+          "desktop"
+        ],
+        "contributions": [
+          {
+            "kind": "side-panel",
+            "id": "weather",
+            "title": "Weather",
+            "titleZh": "天气",
+            "icon": "puzzle"
+          }
+        ],
+        "domains": [
+          "geocoding-api.open-meteo.com",
+          "api.open-meteo.com"
+        ],
+        "capabilities": [
+          "network.domains"
+        ],
+        "requiresHost": false,
+        "official": true
+      },
+      "download": {
+        "url": "https://github.com/cloveric/tarobird-plugins/releases/download/weather-v1.3.2/weather-1.3.2.html"
+      },
+      "compatibility": {
+        "minClientVersion": "1.7.0",
+        "minHostVersion": "1.7.0",
+        "requiredHostCapabilities": [
+          "plugins.official-catalog.v1"
+        ],
+        "platforms": [
+          "desktop"
+        ],
+        "runtimes": [
+          "electron",
+          "web-chromium"
+        ]
+      }
+    }
+  ]
 }

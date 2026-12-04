@@ -346,6 +346,7 @@ export async function importReleaseIntoSpec(options) {
   const resolvedDist = path.resolve(distDir ?? path.join(repoRoot, slug, "dist"));
 
   const distManifest = JSON.parse(await readFile(path.join(resolvedDist, "manifest.json"), "utf8"));
+  validateManifest(distManifest, 0);
   const bundleBytes = await readFile(path.join(resolvedDist, distManifest.entry));
   const sha256 = createHash("sha256").update(bundleBytes).digest("hex");
   const sizeBytes = bundleBytes.byteLength;
@@ -357,7 +358,6 @@ export async function importReleaseIntoSpec(options) {
   const manifest = {
     ...distManifest,
     artifact: { sha256, sizeBytes },
-    official: true,
   };
   const resolvedUrl = downloadUrl ?? `${GITHUB_RELEASE_PREFIX}${tag}/${manifest.entry}`;
   const pinnedEntry = {
@@ -393,7 +393,7 @@ function specToCatalog(spec, allowedOrigins) {
       throw new Error(`Spec entry ${index} must contain a pinned immutable manifest (use 'import-release' to add a release)`);
     }
     return {
-      manifest: { ...rawEntry.manifest, official: true },
+      manifest: rawEntry.manifest,
       download: { url: rawEntry.download?.url },
       ...(rawEntry.compatibility ? { compatibility: rawEntry.compatibility } : {}),
     };
