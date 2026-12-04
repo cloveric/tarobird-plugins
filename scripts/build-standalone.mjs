@@ -9,7 +9,9 @@ export async function buildStandalone({
   modules, domains = [], capabilities, extras = [], inlineData = "", blobImages = false,
 }) {
   const base = new URL(".", directory);
-  const output = resolve(process.argv[2] ?? fileURLToPath(new URL("dist", base)));
+  const args = process.argv.slice(2);
+  const official = args.includes("--official");
+  const output = resolve(args.find(arg => arg !== "--official") ?? fileURLToPath(new URL("dist", base)));
   const marker = "<!-- standalone-script -->";
   const template = await readFile(new URL("template.html", base), "utf8");
   const scripts = await Promise.all(modules.map(file => readFile(new URL(file, base), "utf8")));
@@ -47,7 +49,7 @@ export async function buildStandalone({
     domains,
     capabilities,
     requiresHost: false,
-    official: false,
+    official,
   };
   await mkdir(output, { recursive: true });
   await Promise.all([

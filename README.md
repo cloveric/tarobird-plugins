@@ -10,7 +10,7 @@ For the standalone tools below, open the release, download the versioned `.html`
 
 ## How a file is trusted
 
-For marketplace extensions, TaroBird supports both its built-in catalog and the signed remote official catalog (`official-catalog.v1.json` + `official-catalog.v1.json.sig` under the `official-catalog-v1` release), signed with the TaroBird desktop update minisign key (`catalog:official-v1` + `catalog_version:<N>`). TaroBird verifies the catalog signature before trusting any entry and checks the exact `sizeBytes` and `SHA-256` of every downloaded artifact. See [`catalog/README.md`](catalog/README.md) for the machine-readable catalog specification (`catalog/official-catalog.spec.json`), build/verification tooling (`scripts/official-catalog.mjs`), and maintainer publishing checklist.
+For marketplace extensions, TaroBird supports both its built-in catalog and the signed remote official catalog (`official-catalog.v1.json` + `official-catalog.v1.json.sig` under the `official-catalog-v1` release), signed with the TaroBird desktop update minisign key (`catalog:official-v1` + `catalog_version:<N>`). TaroBird verifies the catalog signature before trusting any entry and checks the exact `sizeBytes` and `SHA-256` of every downloaded artifact. See [`catalog/README.md`](catalog/README.md) for the machine-readable catalog specification (`catalog/official-catalog.spec.json`), build/verification tooling (`scripts/official-catalog.mjs`), and one-command official release instructions.
 
 Standalone releases also publish their own size and SHA-256 for manual download verification.
 

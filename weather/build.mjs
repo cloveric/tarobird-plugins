@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { WEATHER_DOMAINS } from "./weather-api.mjs";
 
 const base = new URL(".", import.meta.url);
-const outputDir = resolve(process.argv[2] ?? fileURLToPath(new URL("dist", base)));
+const args = process.argv.slice(2);
+const outputDir = resolve(args.find(arg => arg !== "--official") ?? fileURLToPath(new URL("dist", base)));
 const [template, api, ui] = await Promise.all(
   ["weather-ui.html", "weather-api.mjs", "weather-ui.mjs"].map(name => readFile(new URL(name, base), "utf8")),
 );
@@ -42,7 +43,7 @@ const manifest = {
   domains: WEATHER_DOMAINS,
   capabilities: ["network.domains"],
   requiresHost: false,
-  official: false,
+  official: args.includes("--official"),
 };
 await mkdir(outputDir, { recursive: true });
 await Promise.all([
