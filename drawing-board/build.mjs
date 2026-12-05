@@ -3,7 +3,8 @@ import { buildStandalone } from "../scripts/build-standalone.mjs";
 await buildStandalone({
   directory: import.meta.url,
   slug: "drawing-board",
-  version: "2.1.1",
+  version: "2.1.2",
+  icon: "drawing",
   title: "Drawing Board",
   titleZh: "绘画板",
   description: "Paint offline with textured brushes, shapes, text, images, and layers. Save editable projects or export PNG.",

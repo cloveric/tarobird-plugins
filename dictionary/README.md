@@ -1,6 +1,6 @@
 # Dictionary
 
-Open the [released HTML file](https://github.com/cloveric/tarobird-plugins/releases/tag/dictionary-v1.5.0) in a browser and select a lookup source next to the lookup button.
+Open the [released HTML file](https://github.com/cloveric/tarobird-plugins/releases/tag/dictionary-v1.5.1) in a browser and select a lookup source next to the lookup button.
 
 | Source | Response | Setup |
 | --- | --- | --- |

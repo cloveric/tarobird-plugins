@@ -6,7 +6,8 @@ const snapshot = normalizeReferenceTable(JSON.parse(await readFile(new URL("refe
 await buildStandalone({
   directory: import.meta.url,
   slug: "currency-converter",
-  version: "1.2.3",
+  version: "1.2.4",
+  icon: "currency",
   title: "Currency Converter",
   titleZh: "汇率换算",
   description: "Convert 30 currencies using dated ECB reference rates or a manual rate.",

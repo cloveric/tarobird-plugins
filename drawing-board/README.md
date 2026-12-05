@@ -1,6 +1,6 @@
 # 绘画板
 
-在[发布页](https://github.com/cloveric/tarobird-plugins/releases/tag/drawing-board-v2.1.1)下载 `drawing-board-2.1.1.html`，用浏览器离线打开。
+在[发布页](https://github.com/cloveric/tarobird-plugins/releases/tag/drawing-board-v2.1.2)下载 `drawing-board-2.1.2.html`，用浏览器离线打开。
 
 - 钢笔、颗粒铅笔、平头马克笔和水彩各有独立笔触。提供 32 个预设色、自选色和最近 6 个用色，可调线宽及不透明度，橡皮只影响当前图层。
 - 支持线条、箭头、矩形、椭圆和多行文字。拖出图形时按住 Shift 可约束角度或比例。
