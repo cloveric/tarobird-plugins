@@ -3,7 +3,8 @@ import { buildStandalone } from "../scripts/build-standalone.mjs";
 await buildStandalone({
   directory: import.meta.url,
   slug: "calculator",
-  version: "1.2.0",
+  version: "1.2.1",
+  icon: "calculator",
   title: "Calculator",
   titleZh: "计算器",
   description: "Offline calculator with exact arithmetic, parentheses, percentages and keyboard input.",

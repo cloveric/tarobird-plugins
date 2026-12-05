@@ -1,6 +1,6 @@
 # Image Compressor
 
-Download the versioned HTML file from the [release](https://github.com/cloveric/tarobird-plugins/releases/tag/image-compressor-v2.0.1) and open it in a browser. Drop or select one static JPEG, PNG, WebP, BMP, or single-frame GIF.
+Download the versioned HTML file from the [release](https://github.com/cloveric/tarobird-plugins/releases/tag/image-compressor-v2.0.2) and open it in a browser. Drop or select one static JPEG, PNG, WebP, BMP, or single-frame GIF.
 
 - Select JPEG, PNG, WebP, or BMP in **转换格式**. JPEG and BMP composite transparency onto white. PNG and WebP preserve transparency. The JPEG and WebP quality slider changes file size and visual quality.
 - Keep the original size, scale by 1–200%, enter both dimensions, or set a maximum edge. Locked dimensions preserve the original aspect ratio. Longest-edge presets of 512, 1080, 1920, and 2560 pixels only shrink.

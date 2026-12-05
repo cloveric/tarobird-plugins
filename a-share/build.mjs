@@ -23,7 +23,7 @@ const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'no
 const html = template.replace("<head>", "<head>\n  " + csp)
   .replace(marker, () => `<script type="module">${script}</script>`);
 const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: base, encoding: "utf8" }).trim();
-const version = "2.0.1";
+const version = "2.0.2";
 const entry = `a-share-${version}.html`;
 const manifest = {
   schemaVersion: 1,
@@ -33,12 +33,12 @@ const manifest = {
   version,
   description: "Follow Mainland Chinese, Hong Kong, US, Japanese and Korean stocks, with a local watchlist and two selectable indices.",
   descriptionZh: "使用腾讯行情查询 A 股、港股、美股、日股和韩股，支持本地自选和两个可选大盘指数。",
-  icon: "puzzle",
+  icon: "stocks",
   source: { repository: "cloveric/tarobird-plugins", commit: revision },
   artifact: { sha256: createHash("sha256").update(html).digest("hex"), sizeBytes: Buffer.byteLength(html) },
   entry,
   platforms: ["desktop"],
-  contributions: [{ kind: "side-panel", id: "a-share", title: "Stock Quotes", titleZh: "股票行情", icon: "puzzle" }],
+  contributions: [{ kind: "side-panel", id: "a-share", title: "Stock Quotes", titleZh: "股票行情", icon: "stocks" }],
   domains: [QUOTE_DOMAIN],
   capabilities: ["network.domains", "storage.device"],
   requiresHost: false,

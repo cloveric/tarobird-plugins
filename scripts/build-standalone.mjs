@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export async function buildStandalone({
-  directory, slug, version, title, titleZh, description, descriptionZh,
+  directory, slug, version, title, titleZh, description, descriptionZh, icon = "puzzle",
   modules, domains = [], capabilities, extras = [], inlineData = "", blobImages = false,
 }) {
   const base = new URL(".", directory);
@@ -38,12 +38,12 @@ export async function buildStandalone({
     version,
     description,
     descriptionZh,
-    icon: "puzzle",
+    icon,
     source: { repository: "cloveric/tarobird-plugins", commit },
     artifact: { sha256: createHash("sha256").update(html).digest("hex"), sizeBytes: Buffer.byteLength(html) },
     entry,
     platforms: ["desktop"],
-    contributions: [{ kind: "side-panel", id: slug, title, titleZh, icon: "puzzle" }],
+    contributions: [{ kind: "side-panel", id: slug, title, titleZh, icon }],
     domains,
     capabilities,
     requiresHost: false,

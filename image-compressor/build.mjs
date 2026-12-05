@@ -3,7 +3,8 @@ import { buildStandalone } from "../scripts/build-standalone.mjs";
 await buildStandalone({
   directory: import.meta.url,
   slug: "image-compressor",
-  version: "2.0.1",
+  version: "2.0.2",
+  icon: "image",
   title: "Image Compressor",
   titleZh: "图片压缩与转换",
   description: "Resize images by percentage, exact dimensions or longest edge, and convert to JPEG, PNG, WebP or BMP offline.",
