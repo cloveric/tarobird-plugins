@@ -660,8 +660,8 @@ const forecast = {
   hourly_units: { temperature_2m: "°C", precipitation_probability: "%" },
   hourly: {
     time: Array.from({ length: 24 }, (_, hour) => "2026-12-02T" + String(hour).padStart(2, "0") + ":00"),
-    temperature_2m: [16, 15, 14, 14, 14, 15, 16, 17, 19, 21, 22, 23, 23, 22, 20.3, 20, 20, 19, 18, 17, 16, 15, 15, 14],
-    precipitation_probability: Array.from({ length: 24 }, (_, hour) => hour < 18 ? 0 : 30),
+    temperature_2m: [16, 15, 14, 14, 14, 15, null, 17, 19, 21, 22, 23, 23, 22, 20.3, 20, 20, 19, 18, 17, 16, 15, 15, 14],
+    precipitation_probability: Array.from({ length: 24 }, (_, hour) => hour === 6 ? null : hour < 18 ? 0 : 30),
     weather_code: Array.from({ length: 24 }, (_, hour) => hour < 18 ? 2 : 61),
   },
 };
@@ -712,10 +712,27 @@ test("weather shows the full local day, expands 24 hours, and marks a past forec
   await expect(page.locator("#today-high")).toHaveText("23°C");
   await expect(page.locator("#today-condition")).toHaveText("局部多云");
   await expect(page.locator("#today-periods li")).toHaveCount(4);
-  await expect(page.locator("#today-periods li").first()).toContainText("14–16°C");
+  await expect(page.locator("#today-periods li").first()).toContainText("14–16°");
   await expect(page.locator("#today-periods li").last()).toContainText("小雨");
   await expect(page.locator("#current-label")).toHaveText("现在");
   await expect(page.locator("#today-periods li").last()).toHaveAttribute("aria-current", "time");
+  await expect(page.locator("#current-icon")).toBeVisible();
+  await expect(page.locator("#forecast-list .day-bar")).toHaveCount(3);
+  const graph = page.locator("#hour-chart");
+  await expect(graph).toBeVisible();
+  expect(await graph.evaluate(canvas =>
+    canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.some(value => value > 0))).toBe(true);
+  const scrubber = page.getByRole("slider", { name: "查看某个小时的天气" });
+  await expect(scrubber).toHaveValue("23");
+  await scrubber.press("Home");
+  await scrubber.press("ArrowRight");
+  await expect(page.locator("#chart-time")).toHaveText("01:00");
+  await expect(scrubber).toHaveAttribute("aria-valuetext", /01:00，15°C/);
+  const graphWidth = (await graph.boundingBox()).width;
+  await graph.click({ position: { x: 30 + 6 * (graphWidth - 47) / 23, y: 60 } });
+  await expect(page.locator("#chart-time")).toHaveText("06:00");
+  await expect(page.locator("#chart-temperature")).toHaveText("—");
+  await expect(page.locator("#chart-precipitation")).toHaveText("降水概率暂无");
   await verifyScreen(page, "04-weather", info, { audit: false });
   const summary = page.locator("#today-hourly summary");
   await summary.press("Enter");
@@ -746,6 +763,8 @@ test("weather shows the full local day, expands 24 hours, and marks a past forec
   await expect(page.locator("#today-date")).toHaveAttribute("datetime", "2026-12-03");
   await expect(page.locator("#today-no-hours")).toBeVisible();
   await expect(page.locator("#today-hourly")).toBeHidden();
+  await expect(page.locator("#hour-graph")).toBeHidden();
+  await expect(page.locator("#today-precipitation")).toHaveText("30%");
 });
 
 test("weather lets users switch a same-name location and keeps the last forecast after a failed search", async ({ page }) => {

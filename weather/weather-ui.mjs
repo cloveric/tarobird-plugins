@@ -1,4 +1,5 @@
 import { findPlaces, loadWeather, normalizeCity } from "./weather-api.mjs";
+import { chartHourAt, paintWeatherSymbol, paintWeatherTimeline } from "./weather-graphics.mjs";
 
 const byId = id => document.getElementById(id);
 const searchForm = byId("search-form");
@@ -10,6 +11,8 @@ const locationName = byId("location-name");
 const refreshButton = byId("refresh-weather");
 const choosePlaceButton = byId("choose-place");
 const hourlyDetails = byId("today-hourly");
+const timeline = byId("hour-chart");
+const hourControl = byId("chart-hour-control");
 const weatherErrors = {
   invalidCity: "请输入 2 至 80 个字符的城市名。",
   rateLimit: "天气服务请求过多，请稍后重试。",
@@ -27,6 +30,8 @@ const periodNames = ["凌晨", "上午", "下午", "晚间"];
 let weather;
 let currentPlace;
 let weatherRequest;
+let selectedHour = null;
+let currentChartHour = -1;
 
 function showStatus(element, state, text) {
   element.dataset.state = state;
@@ -61,6 +66,39 @@ function formatDate(date) {
   return dateFormat.format(new Date(date + "T00:00:00Z"));
 }
 
+function weatherSymbol(parent, name, { weatherCode, night }) {
+  const canvas = appendText(parent, "canvas", name, "");
+  canvas.width = canvas.height = 72;
+  canvas.setAttribute("aria-hidden", "true");
+  paintWeatherSymbol(canvas, weatherCode, night);
+}
+
+function redrawTimeline() {
+  if (weather?.today.hours.length) {
+    paintWeatherTimeline(timeline, weather.today.hours, Number(hourControl.value), currentChartHour);
+  }
+}
+
+function showTimelineHour(index) {
+  const hour = weather.today.hours[index];
+  if (!hour) return;
+  const label = hour.time.slice(11);
+  const temperature = unitText(hour.temperature, "°C");
+  const condition = hour.condition ?? "天气暂无";
+  const rain = hour.precipitationProbability === null ? "降水概率暂无" : "降水 " + unitText(hour.precipitationProbability, "%");
+  const time = byId("chart-time");
+  time.textContent = label;
+  time.dateTime = hour.time;
+  byId("chart-temperature").textContent = temperature;
+  byId("chart-condition").textContent = condition;
+  byId("chart-precipitation").textContent = rain;
+  paintWeatherSymbol(byId("chart-icon"), hour.weatherCode, hour.night);
+  hourControl.value = index;
+  const spokenTemperature = hour.temperature === null ? "气温暂无" : temperature;
+  hourControl.setAttribute("aria-valuetext", [label, spokenTemperature, condition, rain].join("，"));
+  redrawTimeline();
+}
+
 function syncTodayLabel() {
   if (!weather) return;
   let isToday = true;
@@ -85,8 +123,11 @@ function syncTodayLabel() {
   const now = byId("current-label");
   const currentLabel = isToday ? "现在" : "上次实况";
   if (now.textContent !== currentLabel) now.textContent = currentLabel;
-  markCurrentTime(byId("today-periods"), isToday ? Math.floor(hour / 6) : -1);
-  markCurrentTime(byId("today-hours"), isToday ? hour : -1);
+  currentChartHour = isToday ? hour : -1;
+  markCurrentTime(byId("today-periods"), Math.floor(currentChartHour / 6));
+  markCurrentTime(byId("today-hours"), currentChartHour);
+  const fallbackHour = isToday ? hour : Number(weather.current.localTime.slice(11, 13));
+  showTimelineHour(selectedHour ?? fallbackHour);
 }
 
 function markCurrentTime(list, currentIndex) {
@@ -99,20 +140,18 @@ function markCurrentTime(list, currentIndex) {
 
 function renderPeriod(hours, index) {
   const item = document.createElement("li");
-  const firstHour = hours[0].time.slice(11);
-  const lastHour = hours.at(-1).time.slice(11);
   const temperatures = hours.map(hour => hour.temperature);
   const complete = temperatures.every(value => value !== null);
-  const conditions = [...new Set(hours.map(hour => hour.condition).filter(Boolean))];
+  const sample = hours[3].condition ? hours[3] : hours.find(hour => hour.condition);
   const low = complete ? Math.min(...temperatures) : null;
   const high = complete ? Math.max(...temperatures) : null;
-  const condition = conditions.slice(0, 2).join("转") + (conditions.length > 2 ? "等" : "");
   appendText(item, "span", "wx-period-name", periodNames[index]);
-  appendText(item, "span", "wx-period-time", firstHour + "–" + lastHour);
-  appendText(item, "span", "wx-period-condition", condition || "—");
-  appendText(item, "span", "wx-period-temperature", low === high
-    ? unitText(low, "°C") : numberFormat.format(low) + "–" + unitText(high, "°C"));
-  appendText(item, "span", "wx-period-current", "当前时段");
+  if (sample) weatherSymbol(item, "wx-period-icon", sample);
+  appendText(item, "span", "wx-period-condition", sample?.condition ?? "—");
+  const compactRange = !complete ? "—" : Math.round(low) === Math.round(high)
+    ? Math.round(high) + "°" : Math.round(low) + "–" + Math.round(high) + "°";
+  const reading = appendText(item, "span", "wx-period-temperature", compactRange);
+  if (complete) reading.title = unitText(low, "°C") + " 至 " + unitText(high, "°C");
   return item;
 }
 
@@ -139,6 +178,7 @@ function renderToday(today) {
   byId("today-precipitation").textContent = unitText(today.precipitationProbability, "%");
   const hasHours = today.hours.length > 0;
   byId("today-no-hours").hidden = hasHours;
+  byId("hour-graph").hidden = !hasHours;
   byId("today-periods").hidden = hourlyDetails.hidden = !hasHours;
   byId("today-periods").replaceChildren(...(hasHours
     ? periodNames.map((_, index) => renderPeriod(today.hours.slice(index * 6, index * 6 + 6), index)) : []));
@@ -146,25 +186,28 @@ function renderToday(today) {
   syncTodayLabel();
 }
 
-function renderForecast(days) {
+function renderForecast(today, days) {
+  const lows = [today, ...days].map(day => day.low).filter(Number.isFinite);
+  const highs = [today, ...days].map(day => day.high).filter(Number.isFinite);
+  const minimum = Math.min(...lows);
+  const span = Math.max(1, Math.max(...highs) - minimum);
   const entries = days.map(day => {
     const item = document.createElement("li");
-    const date = document.createElement("time");
-    date.className = "day-date";
-    date.dateTime = day.date;
-    date.textContent = formatDate(day.date);
-    const details = [
-      ["day-condition", day.condition ?? "—"],
-      ["day-temperatures", unitText(day.low, "°C") + " / " + unitText(day.high, "°C")],
-      ["day-precipitation", "最高降水概率 " + unitText(day.precipitationProbability, "%")],
-    ];
-    item.append(date);
-    for (const [className, text] of details) {
-      const element = document.createElement("span");
-      element.className = className;
-      element.textContent = text;
-      item.append(element);
+    appendText(item, "time", "day-date", formatDate(day.date)).dateTime = day.date;
+    const condition = appendText(item, "div", "day-weather", "");
+    weatherSymbol(condition, "day-icon", day);
+    appendText(condition, "span", "day-condition", day.condition ?? "—");
+    const range = appendText(item, "div", "day-temperatures", "");
+    appendText(range, "span", "day-low", unitText(day.low, "°"));
+    const track = appendText(range, "span", "day-track", "");
+    track.setAttribute("aria-hidden", "true");
+    if (day.low !== null && day.high !== null) {
+      const bar = appendText(track, "span", "day-bar", "");
+      bar.style.insetInlineStart = ((day.low - minimum) * 100 / span) + "%";
+      bar.style.insetInlineEnd = ((minimum + span - day.high) * 100 / span) + "%";
     }
+    appendText(range, "span", "day-high", unitText(day.high, "°"));
+    appendText(item, "span", "day-precipitation", "降水 " + unitText(day.precipitationProbability, "%"));
     return item;
   });
   byId("forecast-list").replaceChildren(...entries);
@@ -174,15 +217,18 @@ function renderWeather(place, { current, today, days }) {
   locationName.textContent = place.label;
   const time = byId("weather-time");
   time.dateTime = current.localTime;
-  time.textContent = current.localTime.replace("T", " ");
+  time.textContent = current.localTime.slice(5).replace("-", "/").replace("T", " ");
   byId("current-temperature").textContent = unitText(current.temperature, "°C");
   byId("current-condition").textContent = current.condition ?? "—";
+  const currentIcon = byId("current-icon");
+  currentIcon.closest("article").dataset.sky = current.night ? "night" : current.weatherCode >= 51 ? "rain" : "day";
+  paintWeatherSymbol(currentIcon, current.weatherCode, current.night);
   byId("apparent-temperature").textContent = unitText(current.apparentTemperature, "°C");
   byId("humidity").textContent = unitText(current.humidity, "%");
   byId("wind-speed").textContent = unitText(current.windSpeed, " km/h");
-  renderToday(today);
-  renderForecast(days);
   result.hidden = false;
+  renderToday(today);
+  renderForecast(today, days);
 }
 
 function weatherError(error) {
@@ -209,6 +255,7 @@ async function selectPlace(place, trigger, refresh = false) {
     return;
   }
   currentPlace = place;
+  if (!samePlace || weather.today.date !== response.data.today.date) selectedHour = null;
   weather = response.data;
   renderWeather(place, weather);
   const shouldFocus = document.activeElement === trigger || placesList.contains(document.activeElement);
@@ -286,6 +333,16 @@ choosePlaceButton.addEventListener("click", () => {
 refreshButton.addEventListener("click", () => {
   if (currentPlace && !weatherRequest) void selectPlace(currentPlace, refreshButton, true);
 });
+hourControl.addEventListener("input", () => {
+  selectedHour = Number(hourControl.value);
+  showTimelineHour(selectedHour);
+});
+timeline.addEventListener("click", event => {
+  selectedHour = chartHourAt(timeline, event.clientX);
+  showTimelineHour(selectedHour);
+});
+new ResizeObserver(redrawTimeline).observe(byId("hour-graph"));
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawTimeline);
 hourlyDetails.addEventListener("toggle", () => {
   if (weather) {
     renderHours(weather.today.hours);

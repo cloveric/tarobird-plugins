@@ -3,11 +3,13 @@
 Download the released HTML file and open it in a browser. Search for a city by
 name, such as `长沙`, and choose a match if several places are listed. Add a province
 or country after a comma to narrow the search, for example `长沙，湖南省`.
-The **今天** card uses that city's local calendar. It shows the day's minimum and maximum
-temperatures, overall conditions, highest hourly precipitation probability, and a summary
-for four periods. Open **逐小时天气** for the modelled temperature, conditions and precipitation
-probability from 00:00 to 23:00. Current conditions and the next three days have separate cards.
-Temperatures are in Celsius and wind speed is in km/h. A dash indicates missing data.
+The **今天** card follows the selected city's calendar. Its temperature line and rain
+probability bars share the same 00:00–23:00 timeline. Select a point on the chart or
+move the slider with the arrow keys to see that hour's readings. The four period tiles
+show a representative condition and rounded temperature range. **逐小时天气** lists the
+precise values. The next three days use a shared temperature scale for their range bars.
+Temperatures are in Celsius and wind speed is in km/h. Gaps in the chart and dashes in
+the readings indicate missing data.
 
 Use **刷新** to reload the selected location. When a refresh fails or the service
 returns an older record, the existing forecast and its timestamp stay visible.

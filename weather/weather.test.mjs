@@ -7,7 +7,7 @@ const position = { latitude: 31.22222, longitude: 121.45806 };
 const forecast = {
   timezone: "Asia/Shanghai",
   current_units: { temperature_2m: "°C", apparent_temperature: "°C", relative_humidity_2m: "%", wind_speed_10m: "km/h" },
-  current: { time: "2026-12-31T23:45", temperature_2m: 2.7, apparent_temperature: 0, relative_humidity_2m: 60, wind_speed_10m: 8, weather_code: 0 },
+  current: { time: "2026-12-31T23:45", temperature_2m: 2.7, apparent_temperature: 0, relative_humidity_2m: 60, wind_speed_10m: 8, weather_code: 0, is_day: 0 },
   daily_units: { temperature_2m_min: "°C", temperature_2m_max: "°C", precipitation_probability_max: "%" },
   daily: {
     time: ["2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"],
@@ -18,6 +18,7 @@ const forecast = {
   hourly: {
     time: ["2026-12-30T00:00", "2026-12-31T00:00", "2026-12-31T23:00", "2027-01-01T23:00"],
     temperature_2m: [10, 0, 3, 11], precipitation_probability: [10, null, 0, 4], weather_code: [0, 45, 0, 99],
+    is_day: [0, 0, 0, 0],
   },
 };
 
@@ -80,7 +81,8 @@ test("forecast keeps today and aligns hours to the city's date across the year b
     assert.equal(request.origin, "https://api.open-meteo.com");
     assert.equal(request.searchParams.get("timezone"), "auto");
     assert.equal(request.searchParams.get("forecast_days"), "4");
-    assert.equal(request.searchParams.get("hourly"), "temperature_2m,weather_code,precipitation_probability");
+    assert.equal(request.searchParams.get("hourly"), "temperature_2m,weather_code,precipitation_probability,is_day");
+    assert.match(request.searchParams.get("current"), /\bis_day\b/);
     assert.equal(init.redirect, "error");
     assert.equal(init.headers, undefined);
     return json(forecast);
@@ -89,16 +91,17 @@ test("forecast keeps today and aligns hours to the city's date across the year b
   assert.equal(response.data.timeZone, "Asia/Shanghai");
   assert.equal(response.data.current.apparentTemperature, 0);
   assert.equal(response.data.current.condition, "晴");
+  assert.equal(response.data.current.night, true);
   const { hours, ...summary } = response.data.today;
-  assert.deepEqual(summary, { date: "2026-12-31", low: 0, high: 7, condition: "晴", precipitationProbability: 0 });
+  assert.deepEqual(summary, { date: "2026-12-31", low: 0, high: 7, condition: "晴", weatherCode: 0, night: false, precipitationProbability: 0 });
   assert.equal(hours.length, 24);
-  assert.deepEqual(hours[0], { time: "2026-12-31T00:00", temperature: 0, condition: "雾", precipitationProbability: null });
-  assert.deepEqual(hours[1], { time: "2026-12-31T01:00", temperature: null, condition: null, precipitationProbability: null });
-  assert.deepEqual(hours[23], { time: "2026-12-31T23:00", temperature: 3, condition: "晴", precipitationProbability: 0 });
+  assert.deepEqual(hours[0], { time: "2026-12-31T00:00", temperature: 0, condition: "雾", weatherCode: 45, night: true, precipitationProbability: null });
+  assert.deepEqual(hours[1], { time: "2026-12-31T01:00", temperature: null, condition: null, weatherCode: null, night: false, precipitationProbability: null });
+  assert.deepEqual(hours[23], { time: "2026-12-31T23:00", temperature: 3, condition: "晴", weatherCode: 0, night: true, precipitationProbability: 0 });
   assert.deepEqual(response.data.days, [
-    { date: "2027-01-01", low: -1, high: 5, condition: "局部多云", precipitationProbability: 0 },
-    { date: "2027-01-02", low: 1, high: 6, condition: "小雨", precipitationProbability: 60 },
-    { date: "2027-01-03", low: 2, high: 8, condition: null, precipitationProbability: null },
+    { date: "2027-01-01", low: -1, high: 5, condition: "局部多云", weatherCode: 2, night: false, precipitationProbability: 0 },
+    { date: "2027-01-02", low: 1, high: 6, condition: "小雨", weatherCode: 61, night: false, precipitationProbability: 60 },
+    { date: "2027-01-03", low: 2, high: 8, condition: null, weatherCode: null, night: false, precipitationProbability: null },
   ]);
 });
 

@@ -1,7 +1,7 @@
 export const WEATHER_DOMAINS = ["geocoding-api.open-meteo.com", "api.open-meteo.com"];
 const geocodingEndpoint = "https://geocoding-api.open-meteo.com/v1/search";
 const forecastEndpoint = "https://api.open-meteo.com/v1/forecast";
-const currentFields = ["temperature_2m", "apparent_temperature", "relative_humidity_2m", "wind_speed_10m", "weather_code"];
+const currentFields = ["temperature_2m", "apparent_temperature", "relative_humidity_2m", "wind_speed_10m", "weather_code", "is_day"];
 const dailyFields = ["temperature_2m_min", "temperature_2m_max", "precipitation_probability_max", "weather_code"];
 const hourlyFields = ["temperature_2m", "weather_code", "precipitation_probability"];
 const maxResponseBytes = 48 * 1024;
@@ -34,6 +34,11 @@ function placeName(value) {
 
 function conditionName(code) {
   return Number.isInteger(code) ? conditions[code] ?? null : null;
+}
+
+function weatherCondition(code, day) {
+  const condition = conditionName(code);
+  return { condition, weatherCode: condition === null ? null : code, night: day === 0 };
 }
 
 export function normalizeCity(value) {
@@ -80,13 +85,14 @@ function parseTodayHours(hourly, units, date) {
     return [];
   }
   const indices = new Map(times.map((time, index) => [time, index]));
+  const daylight = Array.isArray(hourly.is_day) && hourly.is_day.length === times.length ? hourly.is_day : [];
   const hours = Array.from({ length: 24 }, (_, hour) => {
     const time = date + "T" + String(hour).padStart(2, "0") + ":00";
     const index = indices.get(time);
     return {
       time,
       temperature: valueOrNull(hourly.temperature_2m[index], -120, 80),
-      condition: conditionName(hourly.weather_code[index]),
+      ...weatherCondition(hourly.weather_code[index], daylight[index]),
       precipitationProbability: valueOrNull(hourly.precipitation_probability[index], 0, 100),
     };
   });
@@ -113,7 +119,7 @@ function parseWeather(data) {
     if (low !== null && high !== null && low > high) return undefined;
     return {
       date, low, high,
-      condition: conditionName(daily.weather_code[index]),
+      ...weatherCondition(daily.weather_code[index]),
       precipitationProbability: valueOrNull(daily.precipitation_probability_max[index], 0, 100),
     };
   });
@@ -126,7 +132,7 @@ function parseWeather(data) {
       apparentTemperature: valueOrNull(current.apparent_temperature, -150, 100),
       humidity: valueOrNull(current.relative_humidity_2m, 0, 100),
       windSpeed: valueOrNull(current.wind_speed_10m, 0, 500),
-      condition: conditionName(current.weather_code),
+      ...weatherCondition(current.weather_code, current.is_day),
     },
     today: { ...days[0], hours: parseTodayHours(hourly, hourlyUnits, days[0].date) },
     days: days.slice(1),
@@ -227,7 +233,7 @@ export function loadWeather(place, options) {
   }
   const params = new URLSearchParams({
     latitude: place.latitude, longitude: place.longitude, timezone: "auto",
-    current: currentFields.join(","), daily: dailyFields.join(","), hourly: hourlyFields.join(","),
+    current: currentFields.join(","), daily: dailyFields.join(","), hourly: [...hourlyFields, "is_day"].join(","),
     forecast_days: String(forecastDays),
     temperature_unit: "celsius", wind_speed_unit: "kmh",
   });
