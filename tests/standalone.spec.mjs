@@ -689,7 +689,7 @@ test("weather uses only Open-Meteo and keeps the forecast when a refresh fails",
   const refresh = page.locator("#refresh-weather");
   weatherResponse = "failure";
   await refresh.click();
-  await expect(page.locator("#search-status")).toContainText("仍显示上次");
+  await expect(page.locator("#detail-status")).toContainText("仍显示上次");
   await expect(time).toHaveAttribute("datetime", forecast.current.time);
   await expect(page.locator("#forecast-list li")).toHaveCount(3);
   weatherResponse = "update";
@@ -767,7 +767,7 @@ test("weather shows the full local day, expands 24 hours, and marks a past forec
   await expect(page.locator("#today-precipitation")).toHaveText("30%");
 });
 
-test("weather lets users switch a same-name location and keeps the last forecast after a failed search", async ({ page }) => {
+test("weather lets users switch a same-name location and return to the last forecast after a failed search", async ({ page }) => {
   const alternative = { name: "上海", admin2: "绍兴市", admin1: "浙江", country: "中国", latitude: 29.33, longitude: 121.05 };
   let searches = 0;
   await page.route("https://geocoding-api.open-meteo.com/**", route => {
@@ -779,21 +779,22 @@ test("weather lets users switch a same-name location and keeps the last forecast
   const city = page.locator("#city-query");
   await city.fill("上海");
   await city.press("Enter");
-  await page.getByRole("button", { name: /上海市/ }).click();
+  await page.locator("#places").getByRole("button", { name: /上海市/ }).click();
   await expect(page.locator("#location-name")).toContainText("上海市");
-  await page.getByRole("button", { name: "换地点" }).click();
-  await expect(page.getByRole("button", { name: "收起候选" })).toHaveAttribute("aria-expanded", "true");
-  await page.getByRole("button", { name: /浙江/ }).click();
+  await page.locator("#choose-place").click();
+  await page.locator("#places").getByRole("button", { name: /浙江/ }).click();
   await expect(page.locator("#location-name")).toContainText("浙江");
   expect(searches).toBe(1);
+  await page.locator("#choose-place").click();
   await city.fill("深圳");
   await city.press("Enter");
-  await expect(page.locator("#search-status")).toContainText("仍显示上次");
-  await expect(page.locator("#weather-result")).toBeVisible();
+  await expect(page.locator("#search-status")).toHaveAttribute("data-state", "error");
+  await expect(page.locator("#city-home")).toBeVisible();
+  await page.locator("#open-recent-place").click();
   await expect(page.locator("#location-name")).toContainText("浙江");
 });
 
-test("weather saves named places and reopens the default without a city search", async ({ page }, info) => {
+test("weather opens on the city page, shows saved places there, and loads a forecast on demand", async ({ page }, info) => {
   const queries = [];
   const latitudes = [];
   const namesake = { name: "上海", admin1: "浙江", latitude: 29.3, longitude: 121.1, feature_code: "PPL" };
@@ -811,60 +812,75 @@ test("weather saves named places and reopens the default without a city search",
   const manage = page.locator("#manage-places summary");
   const feedback = page.locator("#saved-places-feedback");
   const city = page.locator("#city-query");
+  await expect(page.locator("#open-recommended-place")).toHaveAccessibleName(/上海/);
   await expect(page.locator("#saved-places")).toBeHidden();
+  await expect(page.locator("#weather-result")).toBeHidden();
+  expect(queries).toEqual([]);
+  expect(latitudes).toEqual([]);
+  await verifyScreen(page, "04-weather-home", info, { audit: false });
+  await page.locator("#open-recommended-place").click();
+  await expect(page.locator("#location-name")).toContainText("上海市");
+  await expect(page.locator("#city-home")).toBeHidden();
+  await expect(favorite).toBeHidden();
+  expect(queries).toEqual([]);
+  expect(latitudes).toEqual(["31.22222"]);
+  await page.locator("#choose-place").click();
   await city.fill("上海");
   await city.press("Enter");
   await page.locator("#places button").first().click();
+  await expect(page.locator("#location-name")).toBeVisible();
+  await page.locator("#choose-place").click();
   await expect(favorite).toBeVisible();
   await favorite.press("Enter");
-  await expect(favorite).toHaveAttribute("aria-pressed", "true");
+  await expect(favorite).toBeHidden();
   await expect(shortcuts).toHaveCount(1);
-  await expect(shortcuts.first()).toContainText("默认");
 
-  await page.locator("#choose-place").click();
   await page.locator("#places button").last().click();
   await expect(page.locator("#location-name")).toContainText("浙江");
-  await expect(favorite).toHaveAttribute("aria-pressed", "false");
+  await page.locator("#choose-place").click();
   await favorite.click();
   await expect(shortcuts).toHaveCount(2);
   await expect(shortcuts.last()).toContainText("浙江");
-  await manage.press("Enter");
-  await page.getByRole("button", { name: /设为默认.*浙江/ }).press("Enter");
-  await expect(feedback).toContainText("设为默认");
-  await expect(shortcuts.first()).toContainText("浙江");
-  await expect(shortcuts.first()).toHaveAttribute("aria-current", "true");
   await verifyScreen(page, "04-weather-places", info, { audit: false });
 
   expect(queries).toEqual(["上海"]);
-  await page.reload();
-  await expect(page.locator("#location-name")).toContainText("浙江");
-  await expect(shortcuts.first()).toContainText("默认");
-  expect(queries).toEqual(["上海"]);
-  expect(latitudes).toEqual(["31.22", "29.3", "29.3"]);
-
-  await manage.click();
-  await page.getByRole("button", { name: /取消默认.*浙江/ }).click();
-  await expect(shortcuts.first()).not.toContainText("默认");
+  await page.evaluate(() => {
+    const key = "cloveric.weather.saved-places.v1";
+    const legacy = JSON.parse(localStorage.getItem(key));
+    legacy.defaultKey = "29.3,121.1";
+    localStorage.setItem(key, JSON.stringify(legacy));
+  });
   await page.reload();
   await expect(shortcuts).toHaveCount(2);
+  await expect(shortcuts.first()).toContainText("浙江");
+  await expect(city).toHaveValue("");
   await expect(page.locator("#weather-result")).toBeHidden();
-  expect(latitudes).toHaveLength(3);
+  expect(queries).toEqual(["上海"]);
+  expect(latitudes).toEqual(["31.22222", "31.22", "29.3"]);
+
+  await manage.press("Enter");
+  await page.getByRole("button", { name: /移除常用地点.*浙江/ }).click();
+  await expect(feedback).toContainText("已移除");
+  await expect(shortcuts).toHaveCount(1);
   await shortcuts.first().press("Enter");
   await expect(page.locator("#location-name")).toContainText("上海市");
-  await expect(shortcuts.first()).toBeFocused();
-  await favorite.click();
-  await expect(shortcuts).toHaveCount(1);
+  await expect(page.locator("#location-name")).toBeFocused();
+  await expect(page.locator("#city-home")).toBeHidden();
   expect(queries).toEqual(["上海"]);
 });
 
-test("weather saves and restores the default through the TaroBird storage bridge in an opaque iframe", async ({ page }) => {
+test("weather saves and restores city shortcuts through the TaroBird storage bridge in an opaque iframe", async ({ page }) => {
   const cors = { "access-control-allow-origin": "*" };
   let citySearches = 0;
+  let forecasts = 0;
   await page.route("https://geocoding-api.open-meteo.com/**", route => {
     citySearches++;
     return route.fulfill({ json: { results: places }, headers: cors });
   });
-  await page.route("https://api.open-meteo.com/**", route => route.fulfill({ json: forecast, headers: cors }));
+  await page.route("https://api.open-meteo.com/**", route => {
+    forecasts++;
+    return route.fulfill({ json: forecast, headers: cors });
+  });
   const html = readFileSync(new URL(artifact("weather")), "utf8");
   await page.evaluate(html => {
     let saved;
@@ -900,16 +916,25 @@ test("weather saves and restores the default through the TaroBird storage bridge
   const plugin = page.frameLocator('iframe[title="天气插件"]');
   await plugin.locator("#city-query").fill("上海");
   await plugin.locator("#city-query").press("Enter");
-  await expect(plugin.locator("#location-name")).toContainText("上海市");
+  await expect(plugin.locator("#location-name")).toBeVisible();
+  await plugin.locator("#choose-place").click();
   await plugin.locator("#favorite-place").click();
-  await expect(plugin.locator("#saved-place-list")).toContainText("默认");
+  await expect(plugin.locator("#saved-place-list")).toContainText("上海");
   await page.evaluate(() => window.installWeather());
-  await expect(plugin.locator("#location-name")).toContainText("上海市");
+  await expect(plugin.locator("#saved-place-list")).toContainText("上海");
+  await expect(plugin.locator("#weather-result")).toBeHidden();
+  expect(forecasts).toBe(1);
   expect(citySearches).toBe(1);
   expect(await page.evaluate(() => window.weatherStorageCalls)).toEqual([
     ["host.hello", "null"], ["storage.get", "null"], ["storage.get", "null"], ["storage.set", "null"],
     ["host.hello", "null"], ["storage.get", "null"],
   ]);
+  await plugin.locator("#saved-place-list button").click();
+  await expect(plugin.locator("#location-name")).toBeVisible();
+  expect(forecasts).toBe(2);
+  expect(citySearches).toBe(1);
+  await plugin.locator("#choose-place").click();
+  await plugin.locator("#city-query").fill("上海");
   await plugin.locator("#search-button").click();
   await expect.poll(() => citySearches).toBe(2);
 });
@@ -1319,15 +1344,16 @@ test("weather reselecting the same location cannot roll its forecast backwards",
   await page.goto(artifact("weather"));
   await page.locator("#city-query").fill("上海");
   await page.locator("#city-query").press("Enter");
-  await page.getByRole("button", { name: /上海市/ }).click();
+  await page.locator("#places").getByRole("button", { name: /上海市/ }).click();
   await expect(page.locator("#weather-time")).toHaveAttribute("datetime", forecast.current.time);
   older = true;
   await page.locator("#choose-place").click();
-  await page.getByRole("button", { name: /上海市/ }).click();
-  await expect(page.locator("#search-status")).toContainText("保留较新的天气");
+  await page.locator("#places").getByRole("button", { name: /上海市/ }).click();
+  await expect(page.locator("#detail-status")).toContainText("保留较新的天气");
   await expect(page.locator("#weather-time")).toHaveAttribute("datetime", forecast.current.time);
   // Another place can legitimately have an earlier local time (including a different timezone).
-  await page.getByRole("button", { name: /浙江/ }).click();
+  await page.locator("#choose-place").click();
+  await page.locator("#places").getByRole("button", { name: /浙江/ }).click();
   await expect(page.locator("#location-name")).toContainText("浙江");
   await expect(page.locator("#weather-time")).toHaveAttribute("datetime", "2026-12-02T13:00");
 });
@@ -1485,14 +1511,15 @@ test("weather cancels an in-flight location switch and preserves the last foreca
   const city = page.locator("#city-query");
   await city.fill("上海");
   await city.press("Enter");
-  await page.getByRole("button", { name: /上海市/ }).click();
+  await page.locator("#places").getByRole("button", { name: /上海市/ }).click();
   await expect(page.locator("#location-name")).toContainText("上海市");
   await page.locator("#choose-place").click();
-  await page.getByRole("button", { name: /浙江/ }).click();
+  await page.locator("#places").getByRole("button", { name: /浙江/ }).click();
   await held.requested;
   await city.fill("深圳");
   await expect.poll(() => page.evaluate(() => window.abortedRequests.some(url => url.includes("latitude=29&")))).toBe(true);
-  await expect(page.locator("#location-name")).toContainText("上海市");
+  await expect(page.locator("#city-home")).toBeVisible();
+  await expect(page.locator("#open-recent-place")).toContainText("上海");
   await expect(page.locator("#refresh-weather")).not.toHaveAttribute("aria-disabled", "true");
   await city.press("Enter");
   await expect(page.locator("#location-name")).toContainText("深圳");

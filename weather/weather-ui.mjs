@@ -3,16 +3,21 @@ import { chartHourAt, paintWeatherSymbol, paintWeatherTimeline } from "./weather
 import { MAX_WEATHER_PLACES, WEATHER_PLACES_KEY, openWeatherPlaceStorage, parseWeatherPlaces, weatherPlaceKey } from "./weather-places.mjs";
 
 const byId = id => document.getElementById(id);
+const cityHome = byId("city-home");
 const searchForm = byId("search-form");
 const searchButton = byId("search-button");
 const cityInput = byId("city-query");
 const searchStatus = byId("search-status");
+const detailStatus = byId("detail-status");
 const placesList = byId("places");
 const result = byId("weather-result");
 const locationName = byId("location-name");
 const refreshButton = byId("refresh-weather");
 const choosePlaceButton = byId("choose-place");
 const favoriteButton = byId("favorite-place");
+const recommended = byId("recommended-place");
+const recentPlace = byId("recent-place");
+const recentPlaceButton = byId("open-recent-place");
 const savedPlacesSection = byId("saved-places");
 const savedPlacesList = byId("saved-place-list");
 const managePlaces = byId("manage-places");
@@ -35,6 +40,7 @@ const dateFormat = new Intl.DateTimeFormat("zh-CN", {
 const numberFormat = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 1 });
 const unitText = (value, unit) => value === null ? "—" : numberFormat.format(value) + unit;
 const periodNames = ["凌晨", "上午", "下午", "晚间"];
+const shanghai = { label: "上海 · 上海市 · 中国", latitude: 31.22222, longitude: 121.45806 };
 let weather;
 let currentPlace;
 let weatherRequest;
@@ -44,7 +50,6 @@ let savedPlaces = parseWeatherPlaces();
 let placeStorage;
 let placesReady = false;
 let savingPlaces = false;
-let autoOpenDefault = true;
 
 function showStatus(element, state, text) {
   element.dataset.state = state;
@@ -57,14 +62,8 @@ function cancelWeather() {
   refreshButton.removeAttribute("aria-disabled");
 }
 
-function updatePlaceControl() {
-  choosePlaceButton.hidden = placesList.childElementCount < 2;
-  choosePlaceButton.setAttribute("aria-expanded", String(!placesList.hidden));
-  choosePlaceButton.textContent = placesList.hidden ? "换地点" : "收起候选";
-}
-
 function previousWeatherNotice() {
-  return weather ? " 仍显示上次获取的天气。" : "";
+  return result.hidden ? "" : " 仍显示上次获取的天气。";
 }
 
 function appendText(parent, tag, className, text) {
@@ -100,47 +99,43 @@ function placeButton(parent, place, label, className, action, onClick) {
   return button;
 }
 
+function openShortcut(place) {
+  placesList.hidden = true;
+  placesList.replaceChildren();
+  cityInput.value = "";
+  cityInput.removeAttribute("aria-invalid");
+  showStatus(placesFeedback, "", "");
+  void selectPlace(place);
+}
+
 function renderSavedPlaces() {
   const active = document.activeElement;
   const restoreFocus = savedPlacesSection.contains(active) && active.matches("button[data-place-key]");
-  const defaultKey = savedPlaces.defaultKey;
   const currentKey = currentPlace && weatherPlaceKey(currentPlace);
-  const existing = savedPlaces.places.some(place => weatherPlaceKey(place) === currentKey);
-  favoriteButton.setAttribute("aria-pressed", String(existing));
-  favoriteButton.setAttribute("aria-label", existing ? "已存为常用地点" : "加入常用地点");
-  favoriteButton.disabled = !placesReady;
-  favoriteButton.title = existing ? "移出常用地点" : "加入常用地点";
-  byId("favorite-label").textContent = existing ? "已存" : "常用";
+  const recentUnsaved = currentPlace && !savedPlaces.places.some(place => weatherPlaceKey(place) === currentKey);
+  recentPlace.hidden = !recentUnsaved;
+  recommended.hidden = savedPlaces.places.length > 0 || currentKey === weatherPlaceKey(shanghai);
+  if (recentUnsaved) {
+    byId("recent-place-name").textContent = placeTitle(currentPlace);
+    byId("recent-place-region").textContent = placeRegion(currentPlace);
+    recentPlaceButton.setAttribute("aria-label", "查看天气，" + currentPlace.label);
+    recentPlaceButton.title = currentPlace.label;
+    favoriteButton.setAttribute("aria-label", "加入常用地点，" + currentPlace.label);
+  }
+  favoriteButton.disabled = !placesReady || savingPlaces;
 
   const shortcuts = [];
   const management = [];
   for (const place of savedPlaces.places) {
     const key = weatherPlaceKey(place);
-    const isDefault = key === defaultKey;
-    const isCurrent = key === currentKey;
     const namesakes = savedPlaces.places.filter(other => other !== place && placeTitle(other) === placeTitle(place));
     const shortName = shortcutTitle(place, namesakes);
     const item = document.createElement("li");
-    const shortcut = placeButton(item, place, "", "wx-saved-chip", "open", () => {
-      autoOpenDefault = false;
-      placesList.hidden = true;
-      placesList.replaceChildren();
-      updatePlaceControl();
-      cityInput.value = placeTitle(place);
-      cityInput.removeAttribute("aria-invalid");
-      showStatus(placesFeedback, "", "");
-      void selectPlace(place);
-    });
+    const shortcut = placeButton(item, place, "", "wx-saved-chip", "open", () => openShortcut(place));
     shortcut.title = place.label;
-    shortcut.setAttribute("aria-label", place.label + (isDefault ? "，默认地点" : ""));
-    if (isCurrent) shortcut.setAttribute("aria-current", "true");
-    if (isDefault) {
-      shortcut.dataset.default = "true";
-      appendText(shortcut, "span", "wx-saved-star", "★").setAttribute("aria-hidden", "true");
-    }
+    shortcut.setAttribute("aria-label", place.label);
     appendText(shortcut, "span", "wx-saved-chip-name", shortName);
-    if (isDefault) appendText(shortcut, "span", "wx-saved-badge", "默认");
-    if (isDefault) shortcuts.unshift(item);
+    if (key === savedPlaces.defaultKey) shortcuts.unshift(item);
     else shortcuts.push(item);
 
     const row = document.createElement("li");
@@ -148,17 +143,10 @@ function renderSavedPlaces() {
     const region = placeRegion(place);
     if (region) appendText(row, "span", "wx-managed-region", region);
     const actions = appendText(row, "div", "wx-managed-actions", "");
-    const defaultAction = isDefault ? "clear" : "default";
-    const defaultButton = placeButton(actions, place, isDefault ? "取消默认" : "设为默认", "wx-manage-action",
-      "default", () => void updateSavedPlaces(defaultAction, place));
-    defaultButton.setAttribute("aria-label", defaultButton.textContent + "，" + place.label);
     const remove = placeButton(actions, place, "移除", "wx-manage-action", "remove", () => void updateSavedPlaces("remove", place));
     remove.setAttribute("aria-label", "移除常用地点，" + place.label);
     management.push(row);
   }
-  const defaultPlace = savedPlaces.places.find(place => weatherPlaceKey(place) === defaultKey);
-  byId("saved-auto-summary").textContent = defaultPlace ? "打开时自动查看 " + defaultPlace.label : "打开时手动选择地点";
-  byId("saved-places-empty").hidden = !(placesReady && currentPlace && shortcuts.length === 0);
   savedPlacesSection.hidden = shortcuts.length === 0;
   if (!shortcuts.length) managePlaces.open = false;
   savedPlacesList.replaceChildren(...shortcuts);
@@ -166,8 +154,10 @@ function renderSavedPlaces() {
   if (restoreFocus) {
     const replacement = [...savedPlacesSection.querySelectorAll("button[data-place-key]")].find(button =>
       button.dataset.placeKey === active.dataset.placeKey && button.dataset.placeAction === active.dataset.placeAction);
-    const fallback = shortcuts.length ? managePlaces.querySelector("summary") : currentPlace ? favoriteButton : cityInput;
+    const fallback = shortcuts.length ? managePlaces.querySelector("summary") : cityHome;
     (replacement ?? fallback)?.focus();
+  } else if (active === favoriteButton && !recentUnsaved && !cityHome.hidden) {
+    shortcuts.find(item => item.firstElementChild.dataset.placeKey === currentKey)?.firstElementChild.focus();
   }
 }
 
@@ -193,19 +183,11 @@ async function updateSavedPlaces(action, place) {
         return;
       }
       next.places = [...savedPlaces.places, place];
-      const first = !savedPlaces.places.length;
-      if (first) next.defaultKey = key;
-      message = first ? name + "已收藏并设为默认。" : "已收藏" + name + "。";
+      message = "已收藏" + name + "。";
     } else if (action === "remove" && exists) {
       next.places = savedPlaces.places.filter(entry => weatherPlaceKey(entry) !== key);
       if (next.defaultKey === key) next.defaultKey = null;
       message = "已移除" + name + "。";
-    } else if (action === "default" && exists && next.defaultKey !== key) {
-      next.defaultKey = key;
-      message = "已将" + name + "设为默认地点。";
-    } else if (action === "clear" && next.defaultKey === key) {
-      next.defaultKey = null;
-      message = "已取消自动查询默认地点。";
     }
     if (!message) return;
     savedPlaces = next;
@@ -233,11 +215,6 @@ async function restoreSavedPlaces() {
   }
   placesReady = true;
   renderSavedPlaces();
-  const defaultPlace = savedPlaces.places.find(place => weatherPlaceKey(place) === savedPlaces.defaultKey);
-  if (autoOpenDefault && defaultPlace) {
-    cityInput.value = placeTitle(defaultPlace);
-    void selectPlace(defaultPlace);
-  }
 }
 
 function formatDate(date) {
@@ -404,44 +381,54 @@ function renderWeather(place, { current, today, days }) {
   byId("apparent-temperature").textContent = unitText(current.apparentTemperature, "°C");
   byId("humidity").textContent = unitText(current.humidity, "%");
   byId("wind-speed").textContent = unitText(current.windSpeed, " km/h");
-  result.hidden = false;
   renderToday(today);
   renderForecast(today, days);
 }
 
-function weatherError(error) {
-  showStatus(searchStatus, "error", (weatherErrors[error] ?? weatherErrors.service) + previousWeatherNotice());
+function weatherError(error, status = searchStatus) {
+  showStatus(status, "error", (weatherErrors[error] ?? weatherErrors.service) + previousWeatherNotice());
 }
 
-async function selectPlace(place, trigger, refresh = false) {
+function showWeatherDetails() {
+  cityHome.hidden = true;
+  result.hidden = false;
+  locationName.focus();
+}
+
+async function selectPlace(place, refresh = false) {
   cancelWeather();
   const request = new AbortController();
+  const status = refresh ? detailStatus : searchStatus;
   weatherRequest = request;
   refreshButton.setAttribute("aria-disabled", "true");
-  showStatus(searchStatus, "loading", refresh ? "正在刷新天气…" : "正在获取天气…");
+  showStatus(status, "loading", refresh ? "正在刷新天气…" : "正在获取天气…");
   const response = await loadWeather(place, { signal: request.signal });
   if (weatherRequest !== request) return;
   weatherRequest = undefined;
   refreshButton.removeAttribute("aria-disabled");
   if (!response.ok) {
-    weatherError(response.error);
+    weatherError(response.error, status);
     return;
   }
   const samePlace = currentPlace?.latitude === place.latitude && currentPlace?.longitude === place.longitude;
   if (samePlace && response.data.current.localTime < weather.current.localTime) {
-    showStatus(searchStatus, "warning", "天气服务返回了较早的记录，已保留较新的天气。");
+    showStatus(searchStatus, "", "");
+    if (!refresh) showWeatherDetails();
+    showStatus(detailStatus, "warning", "天气服务返回了较早的记录，已保留较新的天气。");
     return;
   }
   currentPlace = place;
   if (!samePlace || weather.today.date !== response.data.today.date) selectedHour = null;
   weather = response.data;
+  if (!refresh) {
+    cityHome.hidden = true;
+    result.hidden = false;
+  }
   renderWeather(place, weather);
-  const shouldFocus = document.activeElement === trigger || placesList.contains(document.activeElement);
   renderSavedPlaces();
-  placesList.hidden = true;
-  updatePlaceControl();
-  showStatus(searchStatus, refresh ? "ok" : "", refresh ? "已刷新天气。" : "");
-  if (!refresh && shouldFocus) locationName.focus();
+  showStatus(searchStatus, "", "");
+  showStatus(detailStatus, refresh ? "ok" : "", refresh ? "已刷新天气。" : "");
+  if (!refresh) locationName.focus();
 }
 
 function renderPlaces(places) {
@@ -450,21 +437,18 @@ function renderPlaces(places) {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = place.label;
-    button.addEventListener("click", () => selectPlace(place, button));
+    button.addEventListener("click", () => selectPlace(place));
     item.append(button);
     return item;
   }));
   placesList.hidden = false;
-  updatePlaceControl();
 }
 
 async function searchWeather(trigger) {
-  autoOpenDefault = false;
   showStatus(placesFeedback, "", "");
   cancelWeather();
   placesList.hidden = true;
   placesList.replaceChildren();
-  updatePlaceControl();
   const city = normalizeCity(cityInput.value);
   if (!city) {
     cityInput.setAttribute("aria-invalid", "true");
@@ -487,11 +471,11 @@ async function searchWeather(trigger) {
     showStatus(searchStatus, "empty", "没有找到这个地点。可试试「城市，省份」。" + previousWeatherNotice());
     return;
   }
-  renderPlaces(places);
   if (places.length === 1) {
-    await selectPlace(places[0], trigger);
+    await selectPlace(places[0]);
     return;
   }
+  renderPlaces(places);
   showStatus(searchStatus, "", "找到 " + places.length + " 个地点，请选择。" + previousWeatherNotice());
   if (document.activeElement === trigger) placesList.querySelector("button")?.focus();
 }
@@ -508,26 +492,32 @@ cityInput.addEventListener("keydown", event => {
 });
 
 cityInput.addEventListener("input", () => {
-  autoOpenDefault = false;
   cancelWeather();
   cityInput.removeAttribute("aria-invalid");
   placesList.replaceChildren();
   placesList.hidden = true;
-  updatePlaceControl();
-  showStatus(searchStatus, "", previousWeatherNotice().trim());
+  showStatus(searchStatus, "", "");
 });
 choosePlaceButton.addEventListener("click", () => {
-  placesList.hidden = !placesList.hidden;
-  updatePlaceControl();
-  if (!placesList.hidden) placesList.querySelector("button")?.focus();
+  cancelWeather();
+  showStatus(searchStatus, "", "");
+  showStatus(detailStatus, "", "");
+  result.hidden = true;
+  cityHome.hidden = false;
+  managePlaces.open = false;
+  cityHome.focus();
 });
 refreshButton.addEventListener("click", () => {
-  if (currentPlace && !weatherRequest) void selectPlace(currentPlace, refreshButton, true);
+  if (currentPlace && !weatherRequest) void selectPlace(currentPlace, true);
+});
+byId("open-recommended-place").addEventListener("click", () => openShortcut(shanghai));
+recentPlaceButton.addEventListener("click", () => {
+  cancelWeather();
+  showStatus(searchStatus, "", "");
+  showWeatherDetails();
 });
 favoriteButton.addEventListener("click", () => {
-  if (!currentPlace) return;
-  const isFavorite = savedPlaces.places.some(place => weatherPlaceKey(place) === weatherPlaceKey(currentPlace));
-  void updateSavedPlaces(isFavorite ? "remove" : "add", currentPlace);
+  if (currentPlace) void updateSavedPlaces("add", currentPlace);
 });
 window.addEventListener("storage", event => {
   if (window.parent === window && event.key === WEATHER_PLACES_KEY && !savingPlaces) {
@@ -558,6 +548,7 @@ window.addEventListener("pagehide", () => {
   if (weatherRequest) {
     cancelWeather();
     showStatus(searchStatus, "", "");
+    showStatus(detailStatus, "", "");
   }
 });
 void restoreSavedPlaces();

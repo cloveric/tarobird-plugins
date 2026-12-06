@@ -29,7 +29,7 @@ const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'no
 const html = template.replace("<head>", "<head>\n  " + csp)
   .replace(marker, () => `<script type="module">${script}</script>`);
 const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: base, encoding: "utf8" }).trim();
-const version = "1.6.0";
+const version = "1.7.0";
 const entry = `weather-${version}.html`;
 const manifest = {
   schemaVersion: 1,
@@ -37,8 +37,8 @@ const manifest = {
   name: "Weather",
   nameZh: "天气",
   version,
-  description: "Open-Meteo forecasts with saved cities, a default location, hourly charts, and a three-day forecast.",
-  descriptionZh: "收藏常用城市，打开自动查看默认地点，并查看逐小时天气图和未来三天预报。",
+  description: "Open-Meteo forecasts with city shortcuts, hourly charts, and a three-day forecast.",
+  descriptionZh: "在搜索页一键打开常用城市，查看逐小时天气图和未来三天预报。",
   icon: "weather",
   source: { repository: "cloveric/tarobird-plugins", commit: revision },
   artifact: { sha256: createHash("sha256").update(html).digest("hex"), sizeBytes: Buffer.byteLength(html) },
