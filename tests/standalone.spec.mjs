@@ -676,6 +676,7 @@ test("weather uses only Open-Meteo and keeps the forecast when a refresh fails",
   await page.route("https://geocoding-api.open-meteo.com/**", route => route.fulfill({ json: { results: places } }));
   await page.route("https://api.open-meteo.com/**", route => {
     if (weatherResponse === "failure") return route.fulfill({ status: 503 });
+    if (weatherResponse === "offline") return route.abort("internetdisconnected");
     const data = structuredClone(forecast);
     if (weatherResponse === "update") data.current.time = "2026-12-02T14:15";
     return route.fulfill({ json: data });
@@ -695,6 +696,19 @@ test("weather uses only Open-Meteo and keeps the forecast when a refresh fails",
   weatherResponse = "update";
   await refresh.click();
   await expect(time).toHaveAttribute("datetime", "2026-12-02T14:15");
+
+  await page.locator("#choose-place").click();
+  await page.locator("#favorite-place").click();
+  const saved = page.locator("#saved-place-list button");
+  await expect(saved).toHaveText("上海");
+  weatherResponse = "offline";
+  await saved.click();
+  await expect(page.locator("#detail-status")).toContainText("仍显示上次");
+  await expect(time).toBeVisible();
+  await expect(time).toHaveAttribute("datetime", "2026-12-02T14:15");
+  weatherResponse = "update";
+  await refresh.click();
+  await expect(page.locator("#detail-status")).toHaveText("已刷新天气。");
   expect(destinations).toEqual(new Set(["geocoding-api.open-meteo.com", "api.open-meteo.com"]));
 });
 
@@ -792,6 +806,26 @@ test("weather lets users switch a same-name location and return to the last fore
   await expect(page.locator("#city-home")).toBeVisible();
   await page.locator("#open-recent-place").click();
   await expect(page.locator("#location-name")).toContainText("浙江");
+});
+
+test("weather distinguishes different locations that have identical provider labels", async ({ page }) => {
+  const first = { ...places[0], name: "朝阳", admin1: "辽宁" };
+  const second = { ...first, latitude: 42.76, longitude: 124.3, feature_code: "PPL" };
+  await page.route("https://geocoding-api.open-meteo.com/**", route => route.fulfill({ json: { results: [first, second] } }));
+  await page.route("https://api.open-meteo.com/**", route => route.fulfill({ json: forecast }));
+  await page.goto(artifact("weather"));
+  const city = page.locator("#city-query");
+  await city.fill("朝阳");
+  await city.press("Enter");
+  const matches = page.locator("#places button");
+  await expect(matches).toHaveCount(2);
+  const labels = await matches.allTextContents();
+  expect(labels[0]).not.toBe(labels[1]);
+  await matches.last().click();
+  await expect(page.locator("#location-name")).toHaveText(labels[1]);
+  await page.locator("#choose-place").click();
+  await page.locator("#favorite-place").click();
+  await expect(page.locator("#saved-place-list button")).toHaveAccessibleName(labels[1]);
 });
 
 test("weather opens on the city page, shows saved places there, and loads a forecast on demand", async ({ page }, info) => {

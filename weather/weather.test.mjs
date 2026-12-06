@@ -75,6 +75,22 @@ test("qualified city search can add 市 without discarding the province", async 
   ] });
 });
 
+test("qualified searches prefer the city without losing same-name towns", async () => {
+  const city = { name: "朝阳市", admin1: "辽宁", latitude: 41.57, longitude: 120.46, feature_code: "PPLA2" };
+  const town = { name: "朝阳", admin1: "辽宁", latitude: 42.76, longitude: 124.3, feature_code: "PPL" };
+  const searches = [];
+  const result = await findPlaces("朝阳，辽宁", { send: async url => {
+    const name = new URL(url).searchParams.get("name");
+    searches.push(name);
+    return json({ results: name === "朝阳市,辽宁" ? [city] : [town] });
+  } });
+  assert.deepEqual(searches, ["朝阳,辽宁", "朝阳市,辽宁"]);
+  assert.deepEqual(result, { ok: true, data: [
+    { label: "朝阳市 · 辽宁", latitude: city.latitude, longitude: city.longitude },
+    { label: "朝阳 · 辽宁", latitude: town.latitude, longitude: town.longitude },
+  ] });
+});
+
 test("unqualified Chinese city names include the city when the source indexes only the other form", async () => {
   const changsha = { name: "长沙市", admin1: "湖南", country: "中国", latitude: 28.19874, longitude: 112.97087, feature_code: "PPLA" };
   const town = { name: "长沙", admin1: "重庆市", country: "中国", latitude: 30.99997, longitude: 108.30463, feature_code: "PPLA4" };

@@ -78,16 +78,22 @@ function placeTitle(place) {
   return place.label.split(" · ", 1)[0];
 }
 
-function placeRegion(place) {
-  return place.label.split(" · ").slice(1).join(" · ");
+function placeRegion(label) {
+  return label.split(" · ").slice(1).join(" · ");
 }
 
-function shortcutTitle(place, namesakes) {
+function placeLabel(place, places) {
+  return places.some(other => other !== place && other.label === place.label)
+    ? place.label + " · " + place.latitude + "°, " + place.longitude + "°"
+    : place.label;
+}
+
+function shortcutTitle(place, namesakes, fullName) {
   const name = placeTitle(place);
   if (!namesakes.length) return name;
-  const distinctRegion = placeRegion(place).split(" · ").find(region =>
-    region && namesakes.every(other => !placeRegion(other).split(" · ").includes(region)));
-  return distinctRegion ? name + " · " + distinctRegion : place.label;
+  const distinctRegion = placeRegion(place.label).split(" · ").find(region =>
+    region && namesakes.every(other => !placeRegion(other.label).split(" · ").includes(region)));
+  return distinctRegion ? name + " · " + distinctRegion : fullName;
 }
 
 function placeButton(parent, place, label, className, action, onClick) {
@@ -117,7 +123,7 @@ function renderSavedPlaces() {
   recommended.hidden = savedPlaces.places.length > 0 || currentKey === weatherPlaceKey(shanghai);
   if (recentUnsaved) {
     byId("recent-place-name").textContent = placeTitle(currentPlace);
-    byId("recent-place-region").textContent = placeRegion(currentPlace);
+    byId("recent-place-region").textContent = placeRegion(currentPlace.label);
     recentPlaceButton.setAttribute("aria-label", "查看天气，" + currentPlace.label);
     recentPlaceButton.title = currentPlace.label;
     favoriteButton.setAttribute("aria-label", "加入常用地点，" + currentPlace.label);
@@ -129,22 +135,23 @@ function renderSavedPlaces() {
   for (const place of savedPlaces.places) {
     const key = weatherPlaceKey(place);
     const namesakes = savedPlaces.places.filter(other => other !== place && placeTitle(other) === placeTitle(place));
-    const shortName = shortcutTitle(place, namesakes);
+    const fullName = placeLabel(place, namesakes);
+    const shortName = shortcutTitle(place, namesakes, fullName);
     const item = document.createElement("li");
     const shortcut = placeButton(item, place, "", "wx-saved-chip", "open", () => openShortcut(place));
-    shortcut.title = place.label;
-    shortcut.setAttribute("aria-label", place.label);
+    shortcut.title = fullName;
+    shortcut.setAttribute("aria-label", fullName);
     appendText(shortcut, "span", "wx-saved-chip-name", shortName);
     if (key === savedPlaces.defaultKey) shortcuts.unshift(item);
     else shortcuts.push(item);
 
     const row = document.createElement("li");
     appendText(row, "span", "wx-managed-name", placeTitle(place));
-    const region = placeRegion(place);
+    const region = placeRegion(fullName);
     if (region) appendText(row, "span", "wx-managed-region", region);
     const actions = appendText(row, "div", "wx-managed-actions", "");
     const remove = placeButton(actions, place, "移除", "wx-manage-action", "remove", () => void updateSavedPlaces("remove", place));
-    remove.setAttribute("aria-label", "移除常用地点，" + place.label);
+    remove.setAttribute("aria-label", "移除常用地点，" + fullName);
     management.push(row);
   }
   savedPlacesSection.hidden = shortcuts.length === 0;
@@ -406,11 +413,15 @@ async function selectPlace(place, refresh = false) {
   if (weatherRequest !== request) return;
   weatherRequest = undefined;
   refreshButton.removeAttribute("aria-disabled");
+  const samePlace = currentPlace?.latitude === place.latitude && currentPlace?.longitude === place.longitude;
   if (!response.ok) {
-    weatherError(response.error, status);
+    if (samePlace && !refresh) {
+      showStatus(searchStatus, "", "");
+      showWeatherDetails();
+    }
+    weatherError(response.error, samePlace ? detailStatus : status);
     return;
   }
-  const samePlace = currentPlace?.latitude === place.latitude && currentPlace?.longitude === place.longitude;
   if (samePlace && response.data.current.localTime < weather.current.localTime) {
     showStatus(searchStatus, "", "");
     if (!refresh) showWeatherDetails();
@@ -435,9 +446,10 @@ function renderPlaces(places) {
   placesList.replaceChildren(...places.map(place => {
     const item = document.createElement("li");
     const button = document.createElement("button");
+    const label = placeLabel(place, places);
     button.type = "button";
-    button.textContent = place.label;
-    button.addEventListener("click", () => selectPlace(place));
+    button.textContent = label;
+    button.addEventListener("click", () => selectPlace({ ...place, label }));
     item.append(button);
     return item;
   }));

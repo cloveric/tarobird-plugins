@@ -203,32 +203,41 @@ export async function findPlaces(city, options) {
   const parts = query.split(",");
   const cityName = parts[0].trim();
   const shortName = cityName.replace(/^(\p{Script=Han}{2,})[市县縣]$/u, "$1");
-  if (parts.length === 1 && /^\p{Script=Han}{2,}$/u.test(cityName) && !/[县縣区區镇鎮乡鄉]$/u.test(cityName)) {
-    const cityForms = [shortName, shortName + "市"];
-    const isExactCity = match => cityForms.includes(match.majorCity);
+  const cityForms = [shortName, shortName + "市"];
+  const isExactCity = match => cityForms.includes(match.majorCity);
+  const canTryCityVariant = /^\p{Script=Han}{2,}$/u.test(cityName) && !/[县縣区區镇鎮乡鄉]$/u.test(cityName);
+  const alternateCity = cityName === shortName ? cityForms[1] : cityForms[0];
+  if (parts.length === 1 && canTryCityVariant) {
     if (result.data.some(isExactCity)) return placeResults(result.data);
-    const alternative = await search(cityName === shortName ? cityForms[1] : cityForms[0]);
+    const alternative = await search(alternateCity);
     if (options?.signal?.aborted) return fail("cancelled");
     if (!alternative.ok) return result.data.length ? placeResults(result.data) : alternative;
     if (!result.data.length) return placeResults(alternative.data);
     return placeResults([...alternative.data.filter(isExactCity), ...result.data]);
   }
-  if (result.data.length) return placeResults(result.data);
   const shortRegion = parts[1]?.trim().replace(/^(\p{Script=Han}{2,}?)(?:省|(?:维吾尔|壮族|回族)?自治区)$/u, "$1");
+  const qualifiedCity = parts.length === 2 && canTryCityVariant && /^\p{Script=Han}{2,}$/u.test(shortRegion);
+  if (!qualifiedCity && result.data.length) return placeResults(result.data);
+  const exactCities = result.data.filter(isExactCity);
+  if (qualifiedCity && exactCities.length) return placeResults([...exactCities, ...result.data]);
   const shortened = [shortName, shortRegion, ...parts.slice(2)].filter(part => part !== undefined).join(",");
   const alternatives = new Set([shortened]);
-  if (parts.length === 2 && /^\p{Script=Han}{2,}$/u.test(shortRegion)
-    && /^\p{Script=Han}{2,}$/u.test(cityName) && !/[县縣区區镇鎮乡鄉]$/u.test(cityName)) {
+  if (qualifiedCity) {
     alternatives.add(shortName + "市," + shortRegion);
   }
   alternatives.delete(query);
+  let matches = result.data;
   for (const name of alternatives) {
     if (options?.signal?.aborted) return fail("cancelled");
     const reply = await search(name);
-    if (!reply.ok) return reply;
-    if (reply.data.length) return placeResults(reply.data);
+    if (options?.signal?.aborted) return fail("cancelled");
+    if (!reply.ok) return matches.length ? placeResults(matches) : reply;
+    if (!qualifiedCity && reply.data.length) return placeResults(reply.data);
+    matches = [...matches, ...reply.data];
+    const cities = reply.data.filter(isExactCity);
+    if (cities.length) return placeResults([...cities, ...matches]);
   }
-  return placeResults(result.data);
+  return placeResults(matches);
 }
 
 export function loadWeather(place, options) {
