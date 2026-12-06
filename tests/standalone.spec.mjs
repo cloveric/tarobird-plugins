@@ -651,14 +651,22 @@ test("dictionary drops an old contextual reply after editing and allows another 
 
 const places = [{ name: "上海", admin1: "上海市", country: "中国", latitude: 31.22, longitude: 121.45, feature_code: "PPLA" }];
 const forecast = {
+  timezone: "Asia/Shanghai",
   current_units: { temperature_2m: "°C", apparent_temperature: "°C", relative_humidity_2m: "%", wind_speed_10m: "km/h" },
   current: { time: "2026-12-02T14:00", temperature_2m: 20.3, apparent_temperature: 19.8, relative_humidity_2m: 75, wind_speed_10m: 9, weather_code: 2 },
   daily_units: { temperature_2m_min: "°C", temperature_2m_max: "°C", precipitation_probability_max: "%" },
   daily: { time: ["2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"], temperature_2m_min: [14, 13, 12, 14],
     temperature_2m_max: [23, 19, 22, 24], precipitation_probability_max: [30, 60, 10, 5], weather_code: [2, 61, 1, 0] },
+  hourly_units: { temperature_2m: "°C", precipitation_probability: "%" },
+  hourly: {
+    time: Array.from({ length: 24 }, (_, hour) => "2026-12-02T" + String(hour).padStart(2, "0") + ":00"),
+    temperature_2m: [16, 15, 14, 14, 14, 15, 16, 17, 19, 21, 22, 23, 23, 22, 20.3, 20, 20, 19, 18, 17, 16, 15, 15, 14],
+    precipitation_probability: Array.from({ length: 24 }, (_, hour) => hour < 18 ? 0 : 30),
+    weather_code: Array.from({ length: 24 }, (_, hour) => hour < 18 ? 2 : 61),
+  },
 };
 
-test("weather uses only Open-Meteo and keeps the forecast when a refresh fails", async ({ page }, info) => {
+test("weather uses only Open-Meteo and keeps the forecast when a refresh fails", async ({ page }) => {
   const destinations = new Set();
   page.on("request", request => {
     if (request.url().startsWith("https://")) destinations.add(new URL(request.url()).hostname);
@@ -678,7 +686,6 @@ test("weather uses only Open-Meteo and keeps the forecast when a refresh fails",
   await expect(page.locator("#weather-result")).toBeVisible();
   await expect(page.locator("#forecast-list li")).toHaveCount(3);
   await expect(page.getByLabel("API Key")).toHaveCount(0);
-  await verifyScreen(page, "04-weather", info);
   const refresh = page.locator("#refresh-weather");
   weatherResponse = "failure";
   await refresh.click();
@@ -689,6 +696,56 @@ test("weather uses only Open-Meteo and keeps the forecast when a refresh fails",
   await refresh.click();
   await expect(time).toHaveAttribute("datetime", "2026-12-02T14:15");
   expect(destinations).toEqual(new Set(["geocoding-api.open-meteo.com", "api.open-meteo.com"]));
+});
+
+test("weather shows the full local day, expands 24 hours, and marks a past forecast after midnight", async ({ page }, info) => {
+  await page.clock.setFixedTime(new Date("2026-12-02T15:59:00Z"));
+  let currentForecast = forecast;
+  await page.route("https://geocoding-api.open-meteo.com/**", route => route.fulfill({ json: { results: places } }));
+  await page.route("https://api.open-meteo.com/**", route => route.fulfill({ json: currentForecast }));
+  await page.goto(artifact("weather"));
+  await page.locator("#city-query").fill("上海");
+  await page.locator("#city-query").press("Enter");
+  await expect(page.locator("#today-title")).toHaveText("今天");
+  await expect(page.locator("#today-date")).toHaveAttribute("datetime", "2026-12-02");
+  await expect(page.locator("#today-low")).toHaveText("14°C");
+  await expect(page.locator("#today-high")).toHaveText("23°C");
+  await expect(page.locator("#today-condition")).toHaveText("局部多云");
+  await expect(page.locator("#today-periods li")).toHaveCount(4);
+  await expect(page.locator("#today-periods li").first()).toContainText("14–16°C");
+  await expect(page.locator("#today-periods li").last()).toContainText("小雨");
+  await expect(page.locator("#current-label")).toHaveText("现在");
+  await expect(page.locator("#today-periods li").last()).toHaveAttribute("aria-current", "time");
+  await verifyScreen(page, "04-weather", info, { audit: false });
+  const summary = page.locator("#today-hourly summary");
+  await summary.press("Enter");
+  const hours = page.locator("#today-hours li");
+  await expect(hours).toHaveCount(24);
+  await expect(hours.first()).toBeVisible();
+  await expect(hours.first()).toContainText("00:00");
+  await expect(hours.first()).toContainText("降水 0%");
+  await expect(hours.last()).toContainText("23:00");
+  await expect(hours.last()).toContainText("小雨");
+  await expect(hours.last()).toHaveAttribute("aria-current", "time");
+  await expect(page.locator("#forecast-list li time").first()).toHaveAttribute("datetime", "2026-12-03");
+  await verifyScreen(page, "04-weather-hourly", info);
+
+  await page.clock.setFixedTime(new Date("2026-12-02T16:00:00Z"));
+  await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
+  await expect(page.locator("#today-title")).toHaveText("上次预报");
+  await expect(page.locator("#current-label")).toHaveText("上次实况");
+  await expect(page.locator('#today-section [aria-current="time"]')).toHaveCount(0);
+  await expect(page.locator("#today-is-stale")).toBeVisible();
+  await expect(page.locator("#today-date")).toHaveAttribute("datetime", "2026-12-02");
+  currentForecast = structuredClone(forecast);
+  currentForecast.current.time = "2026-12-03T00:00";
+  currentForecast.daily.time = ["2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"];
+  delete currentForecast.hourly;
+  await page.locator("#refresh-weather").click();
+  await expect(page.locator("#today-title")).toHaveText("今天");
+  await expect(page.locator("#today-date")).toHaveAttribute("datetime", "2026-12-03");
+  await expect(page.locator("#today-no-hours")).toBeVisible();
+  await expect(page.locator("#today-hourly")).toBeHidden();
 });
 
 test("weather lets users switch a same-name location and keeps the last forecast after a failed search", async ({ page }) => {

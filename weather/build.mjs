@@ -23,7 +23,7 @@ const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'no
 const html = template.replace("<head>", "<head>\n  " + csp)
   .replace(marker, () => `<script type="module">${script}</script>`);
 const revision = execFileSync("git", ["rev-parse", "HEAD"], { cwd: base, encoding: "utf8" }).trim();
-const version = "1.3.3";
+const version = "1.4.0";
 const entry = `weather-${version}.html`;
 const manifest = {
   schemaVersion: 1,
@@ -31,8 +31,8 @@ const manifest = {
   name: "Weather",
   nameZh: "天气",
   version,
-  description: "Look up current conditions and a three-day forecast from Open-Meteo, without an API key.",
-  descriptionZh: "直接查询 Open-Meteo 当前天气和未来三天的预报，无需 API Key。",
+  description: "Look up current conditions, today's hourly weather, and the next three days from Open-Meteo.",
+  descriptionZh: "查询 Open-Meteo 实况、今天的全天概况与逐小时天气，以及未来三天预报。",
   icon: "weather",
   source: { repository: "cloveric/tarobird-plugins", commit: revision },
   artifact: { sha256: createHash("sha256").update(html).digest("hex"), sizeBytes: Buffer.byteLength(html) },

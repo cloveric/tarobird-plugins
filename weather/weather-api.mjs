@@ -3,6 +3,7 @@ const geocodingEndpoint = "https://geocoding-api.open-meteo.com/v1/search";
 const forecastEndpoint = "https://api.open-meteo.com/v1/forecast";
 const currentFields = ["temperature_2m", "apparent_temperature", "relative_humidity_2m", "wind_speed_10m", "weather_code"];
 const dailyFields = ["temperature_2m_min", "temperature_2m_max", "precipitation_probability_max", "weather_code"];
+const hourlyFields = ["temperature_2m", "weather_code", "precipitation_probability"];
 const maxResponseBytes = 48 * 1024;
 const placeCount = 5;
 const forecastDays = 4;
@@ -72,8 +73,29 @@ function dateStamp(date) {
   return Number.isFinite(stamp) && new Date(stamp).toISOString().slice(0, 10) === date ? stamp : NaN;
 }
 
+function parseTodayHours(hourly, units, date) {
+  const times = hourly?.time;
+  if (!Array.isArray(times) || units?.temperature_2m !== "°C" || units.precipitation_probability !== "%"
+    || !hourlyFields.every(field => Array.isArray(hourly[field]) && hourly[field].length === times.length)) {
+    return [];
+  }
+  const indices = new Map(times.map((time, index) => [time, index]));
+  const hours = Array.from({ length: 24 }, (_, hour) => {
+    const time = date + "T" + String(hour).padStart(2, "0") + ":00";
+    const index = indices.get(time);
+    return {
+      time,
+      temperature: valueOrNull(hourly.temperature_2m[index], -120, 80),
+      condition: conditionName(hourly.weather_code[index]),
+      precipitationProbability: valueOrNull(hourly.precipitation_probability[index], 0, 100),
+    };
+  });
+  return hours.some(({ temperature, condition, precipitationProbability }) =>
+    temperature !== null || condition !== null || precipitationProbability !== null) ? hours : [];
+}
+
 function parseWeather(data) {
-  const { current, daily, current_units: currentUnits, daily_units: dailyUnits } = data ?? {};
+  const { current, daily, hourly, current_units: currentUnits, daily_units: dailyUnits, hourly_units: hourlyUnits } = data ?? {};
   if (typeof current?.time !== "string" || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d$/.test(current.time)
     || !Number.isFinite(dateStamp(current.time.slice(0, 10)))
     || currentUnits?.temperature_2m !== "°C" || currentUnits.apparent_temperature !== "°C"
@@ -97,6 +119,7 @@ function parseWeather(data) {
   });
   if (days.some(day => !day)) return undefined;
   return {
+    timeZone: typeof data.timezone === "string" ? data.timezone : null,
     current: {
       localTime: current.time,
       temperature: valueOrNull(current.temperature_2m, -120, 80),
@@ -105,6 +128,7 @@ function parseWeather(data) {
       windSpeed: valueOrNull(current.wind_speed_10m, 0, 500),
       condition: conditionName(current.weather_code),
     },
+    today: { ...days[0], hours: parseTodayHours(hourly, hourlyUnits, days[0].date) },
     days: days.slice(1),
   };
 }
@@ -203,7 +227,8 @@ export function loadWeather(place, options) {
   }
   const params = new URLSearchParams({
     latitude: place.latitude, longitude: place.longitude, timezone: "auto",
-    current: currentFields.join(","), daily: dailyFields.join(","), forecast_days: String(forecastDays),
+    current: currentFields.join(","), daily: dailyFields.join(","), hourly: hourlyFields.join(","),
+    forecast_days: String(forecastDays),
     temperature_unit: "celsius", wind_speed_unit: "kmh",
   });
   return request(forecastEndpoint + "?" + params, parseWeather, options);

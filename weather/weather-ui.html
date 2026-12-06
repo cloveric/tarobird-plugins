@@ -753,6 +753,7 @@
     .wx-app:has(#search-status[data-state="loading"]) .wx-current-card,
     .wx-app:has(#search-status[aria-busy="true"]) .wx-current-card,
     .wx-app:has(#search-status.is-loading) .wx-current-card,
+    .wx-app:has(#search-status[data-state="loading"]) .wx-today-card,
     .wx-app:has(#search-status[data-state="loading"]) .wx-forecast-section,
     .wx-app:has(#search-status[aria-busy="true"]) .wx-forecast-section,
     .wx-app:has(#search-status.is-loading) .wx-forecast-section {
@@ -938,6 +939,198 @@
       letter-spacing: 0.01em;
       color: var(--wx-text-secondary);
       min-width: 0;
+    }
+
+    .wx-today-card {
+      display: grid;
+      gap: 9px;
+      min-width: 0;
+      padding: 11px;
+      background: var(--wx-bg-panel);
+      border: 1px solid var(--wx-border-subtle);
+      border-radius: var(--wx-radius-panel);
+    }
+
+    .wx-today-card .wx-section-title {
+      color: var(--wx-text-primary);
+      font-size: 0.9375rem;
+    }
+
+    .wx-now-badge {
+      padding: 2px 7px;
+      border-radius: var(--wx-radius-pill);
+      background: var(--wx-accent-soft-bg);
+      color: var(--wx-accent-soft-text);
+      font-size: 0.71875rem;
+      font-weight: 700;
+    }
+
+    .wx-today-date,
+    .wx-period-time,
+    .wx-hour-precipitation {
+      color: var(--wx-text-muted);
+      font-size: 0.71875rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wx-today-range {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin: 0;
+      color: var(--wx-text-secondary);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wx-today-range > div {
+      padding: 5px 7px;
+      border: 1px solid var(--wx-border-subtle);
+      border-inline-start: 3px solid var(--wx-rain-text);
+      border-radius: var(--wx-radius-pill);
+      background: var(--wx-bg-surface);
+    }
+
+    .wx-today-range > div:last-child {
+      border-inline-start-color: var(--wx-warning-dot);
+    }
+
+    .wx-today-range dd {
+      margin: 0;
+      color: var(--wx-text-primary);
+      font-size: 1.0625rem;
+      font-weight: 680;
+    }
+
+    .wx-today-weather {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      color: var(--wx-text-secondary);
+      font-size: 0.75rem;
+    }
+
+    .wx-today-weather strong {
+      color: var(--wx-text-primary);
+      font-weight: 620;
+    }
+
+    .wx-today-periods,
+    .wx-today-hours {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+    }
+
+    .wx-today-periods {
+      display: grid;
+      gap: 5px;
+    }
+
+    .wx-today-periods > li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "name time temps" "condition condition current";
+      align-items: baseline;
+      gap: 1px 7px;
+      padding: 5px 7px;
+      border: 1px solid var(--wx-border-subtle);
+      border-radius: var(--wx-radius-pill);
+      background: var(--wx-bg-surface);
+      overflow-wrap: anywhere;
+    }
+
+    .wx-period-name { grid-area: name; }
+    .wx-period-time { grid-area: time; }
+    .wx-period-temperature { grid-area: temps; }
+    .wx-period-condition { grid-area: condition; }
+
+    .wx-period-current {
+      display: none;
+      grid-area: current;
+      color: var(--wx-accent-soft-text);
+      font-size: 0.71875rem;
+      text-align: end;
+    }
+
+    .wx-today-periods > .wx-time-past { border-style: dashed; }
+
+    .wx-today-periods > [aria-current="time"],
+    .wx-today-hours > [aria-current="time"] {
+      background: var(--wx-accent-soft-bg);
+      border-inline-start: 3px solid var(--wx-focus-ring);
+    }
+
+    [aria-current="time"] > .wx-period-current { display: inline; }
+
+    .wx-period-name,
+    .wx-period-temperature,
+    .wx-hour-time,
+    .wx-hour-temperature {
+      color: var(--wx-text-primary);
+      font-size: 0.78125rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wx-period-condition,
+    .wx-hour-condition {
+      color: var(--wx-text-secondary);
+      font-size: 0.75rem;
+      overflow-wrap: anywhere;
+    }
+
+    .wx-today-hourly > summary {
+      min-height: 36px;
+      padding: 7px 8px;
+      border: 1px solid var(--wx-border-default);
+      border-radius: var(--wx-radius-pill);
+      color: var(--wx-accent-soft-text);
+      background: var(--wx-accent-soft-bg);
+      font-size: 0.78125rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .wx-today-hourly > summary:focus-visible {
+      outline: 2px solid var(--wx-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .wx-today-hourly[open] > summary {
+      position: sticky;
+      z-index: 2;
+      top: 0;
+      background: var(--wx-bg-surface);
+    }
+
+    .wx-today-hours > li {
+      display: grid;
+      grid-template-columns: 2.7rem 2.9rem minmax(0, 1fr) 3.55rem;
+      gap: 6px;
+      align-items: baseline;
+      padding: 6px 2px;
+      border-bottom: 1px solid var(--wx-border-subtle);
+      overflow-wrap: anywhere;
+    }
+
+    .wx-hour-precipitation { text-align: end; }
+
+    .wx-today-hours > li:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .wx-today-note {
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--wx-text-muted);
+    }
+
+    .wx-today-stale {
+      color: var(--wx-warning);
     }
 
     /* 3-day forecast section (#forecast-list) */
@@ -1239,6 +1432,12 @@
     .wx-time-row {
       display: flex;
       flex-wrap: wrap;
+      gap: 3px 7px;
+      align-items: center;
+    }
+    .wx-location-top {
+      display: flex;
+      flex-wrap: wrap;
       gap: 6px 10px;
       align-items: center;
       justify-content: space-between;
@@ -1261,7 +1460,8 @@
     .wx-refresh-btn[aria-disabled="true"] { cursor: progress; }
     .wx-location-actions { display: flex; flex-wrap: wrap; gap: 5px; }
     @media (pointer: coarse) {
-      .wx-refresh-btn { min-height: 44px; }
+      .wx-refresh-btn,
+      .wx-today-hourly > summary { min-height: 44px; }
     }
   </style>
 </head>
@@ -1309,13 +1509,16 @@
     <section id="weather-result" class="wx-result" aria-label="天气查询结果" hidden>
       <article class="wx-current-card" aria-label="当前天气">
         <header class="wx-location-header">
-          <h2 id="location-name" class="wx-location-name" tabindex="-1"></h2>
-          <div class="wx-time-row">
-            <div class="wx-time">当地时间 <time id="weather-time"></time></div>
+          <div class="wx-location-top">
+            <h2 id="location-name" class="wx-location-name" tabindex="-1"></h2>
             <div class="wx-location-actions">
               <button type="button" id="refresh-weather" class="wx-refresh-btn" aria-label="刷新当前地点天气">刷新</button>
               <button type="button" id="choose-place" class="wx-refresh-btn" aria-controls="places" aria-expanded="false" hidden>换地点</button>
             </div>
+          </div>
+          <div class="wx-time-row">
+            <span id="current-label" class="wx-now-badge">现在</span>
+            <div class="wx-time">当地时间 <time id="weather-time"></time></div>
           </div>
         </header>
 
@@ -1339,6 +1542,28 @@
           </div>
         </dl>
       </article>
+
+      <section id="today-section" class="wx-today-card" aria-labelledby="today-title">
+        <header class="wx-section-header">
+          <h3 id="today-title" class="wx-section-title">今天</h3>
+          <time id="today-date" class="wx-today-date"></time>
+        </header>
+        <p id="today-is-stale" class="wx-today-note wx-today-stale" hidden>点击「刷新」查看当地最新预报。</p>
+        <dl class="wx-today-range">
+          <div><dt>最低</dt><dd id="today-low"></dd></div>
+          <div><dt>最高</dt><dd id="today-high"></dd></div>
+        </dl>
+        <div class="wx-today-weather">
+          <span>全天概况 <strong id="today-condition"></strong></span>
+          <span>最高降水概率 <strong id="today-precipitation"></strong></span>
+        </div>
+        <p id="today-no-hours" class="wx-today-note" hidden>暂无逐小时数据。</p>
+        <ul id="today-periods" class="wx-today-periods" role="list" aria-label="全天分时段天气"></ul>
+        <details id="today-hourly" class="wx-today-hourly">
+          <summary>逐小时天气（00:00–23:00）</summary>
+          <ul id="today-hours" class="wx-today-hours" role="list" aria-label="全天逐小时天气"></ul>
+        </details>
+      </section>
 
       <section class="wx-forecast-section" aria-label="未来三天预报">
         <div class="wx-section-header">

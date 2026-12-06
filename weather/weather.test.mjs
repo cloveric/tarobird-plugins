@@ -5,6 +5,7 @@ import { findPlaces, loadWeather } from "./weather-api.mjs";
 const json = data => Response.json(data);
 const position = { latitude: 31.22222, longitude: 121.45806 };
 const forecast = {
+  timezone: "Asia/Shanghai",
   current_units: { temperature_2m: "°C", apparent_temperature: "°C", relative_humidity_2m: "%", wind_speed_10m: "km/h" },
   current: { time: "2026-12-31T23:45", temperature_2m: 2.7, apparent_temperature: 0, relative_humidity_2m: 60, wind_speed_10m: 8, weather_code: 0 },
   daily_units: { temperature_2m_min: "°C", temperature_2m_max: "°C", precipitation_probability_max: "%" },
@@ -12,6 +13,11 @@ const forecast = {
     time: ["2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"],
     temperature_2m_min: [0, -1, 1, 2], temperature_2m_max: [7, 5, 6, 8],
     precipitation_probability_max: [0, 0, 60, null], weather_code: [0, 2, 61, null],
+  },
+  hourly_units: { temperature_2m: "°C", precipitation_probability: "%" },
+  hourly: {
+    time: ["2026-12-30T00:00", "2026-12-31T00:00", "2026-12-31T23:00", "2027-01-01T23:00"],
+    temperature_2m: [10, 0, 3, 11], precipitation_probability: [10, null, 0, 4], weather_code: [0, 45, 0, 99],
   },
 };
 
@@ -68,24 +74,42 @@ test("unqualified Chinese city names include the city when the source indexes on
   ]);
 });
 
-test("forecast uses the city's calendar, excludes today, and preserves zero and missing values", async () => {
+test("forecast keeps today and aligns hours to the city's date across the year boundary", async () => {
   const response = await loadWeather(position, { send: async (url, init) => {
     const request = new URL(url);
     assert.equal(request.origin, "https://api.open-meteo.com");
     assert.equal(request.searchParams.get("timezone"), "auto");
     assert.equal(request.searchParams.get("forecast_days"), "4");
+    assert.equal(request.searchParams.get("hourly"), "temperature_2m,weather_code,precipitation_probability");
     assert.equal(init.redirect, "error");
     assert.equal(init.headers, undefined);
     return json(forecast);
   } });
   assert.equal(response.ok, true);
+  assert.equal(response.data.timeZone, "Asia/Shanghai");
   assert.equal(response.data.current.apparentTemperature, 0);
   assert.equal(response.data.current.condition, "晴");
+  const { hours, ...summary } = response.data.today;
+  assert.deepEqual(summary, { date: "2026-12-31", low: 0, high: 7, condition: "晴", precipitationProbability: 0 });
+  assert.equal(hours.length, 24);
+  assert.deepEqual(hours[0], { time: "2026-12-31T00:00", temperature: 0, condition: "雾", precipitationProbability: null });
+  assert.deepEqual(hours[1], { time: "2026-12-31T01:00", temperature: null, condition: null, precipitationProbability: null });
+  assert.deepEqual(hours[23], { time: "2026-12-31T23:00", temperature: 3, condition: "晴", precipitationProbability: 0 });
   assert.deepEqual(response.data.days, [
     { date: "2027-01-01", low: -1, high: 5, condition: "局部多云", precipitationProbability: 0 },
     { date: "2027-01-02", low: 1, high: 6, condition: "小雨", precipitationProbability: 60 },
     { date: "2027-01-03", low: 2, high: 8, condition: null, precipitationProbability: null },
   ]);
+});
+
+test("unusable hourly data does not discard today's summary or the following days", async () => {
+  const reply = structuredClone(forecast);
+  reply.hourly.temperature_2m.pop();
+  const response = await loadWeather(position, { send: async () => json(reply) });
+  assert.equal(response.ok, true);
+  assert.deepEqual(response.data.today.hours, []);
+  assert.equal(response.data.today.high, 7);
+  assert.equal(response.data.days.length, 3);
 });
 
 test("malformed forecast and oversized responses are rejected", async () => {
