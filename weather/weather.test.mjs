@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { findPlaces, loadWeather } from "./weather-api.mjs";
+import { parseWeatherPlaces, weatherPlaceKey } from "./weather-places.mjs";
 
 const json = data => Response.json(data);
 const position = { latitude: 31.22222, longitude: 121.45806 };
@@ -21,6 +22,19 @@ const forecast = {
     is_day: [0, 0, 0, 0],
   },
 };
+
+test("saved places deduplicate coordinates, keep namesakes, and discard invalid defaults", () => {
+  const shanghai = { label: "上海 · 上海市", ...position };
+  const namesake = { label: "上海 · 浙江", latitude: 29.3, longitude: 121.1 };
+  const duplicates = [shanghai, { ...shanghai, label: "重复地点" }, namesake,
+    { ...shanghai, longitude: 200 }, { ...shanghai, longitude: 123, label: "不能保存\n" }];
+  const data = parseWeatherPlaces(JSON.stringify({ places: duplicates, defaultKey: weatherPlaceKey(namesake) }));
+  assert.deepEqual(data, { places: [shanghai, namesake], defaultKey: weatherPlaceKey(namesake) });
+  assert.deepEqual(parseWeatherPlaces(JSON.stringify({ places: [shanghai], defaultKey: "missing" })), {
+    places: [shanghai], defaultKey: null,
+  });
+  assert.deepEqual(parseWeatherPlaces("{broken"), { places: [], defaultKey: null });
+});
 
 test("search validates and encodes Chinese names, keeps distinct matches, and omits unusable rows", async () => {
   const response = await findPlaces("  上海  ", { send: async (url, init) => {

@@ -793,6 +793,127 @@ test("weather lets users switch a same-name location and keeps the last forecast
   await expect(page.locator("#location-name")).toContainText("浙江");
 });
 
+test("weather saves named places and reopens the default without a city search", async ({ page }, info) => {
+  const queries = [];
+  const latitudes = [];
+  const namesake = { name: "上海", admin1: "浙江", latitude: 29.3, longitude: 121.1, feature_code: "PPL" };
+  await page.route("https://geocoding-api.open-meteo.com/**", route => {
+    queries.push(new URL(route.request().url()).searchParams.get("name"));
+    return route.fulfill({ json: { results: [...places, namesake] } });
+  });
+  await page.route("https://api.open-meteo.com/**", route => {
+    latitudes.push(new URL(route.request().url()).searchParams.get("latitude"));
+    return route.fulfill({ json: forecast });
+  });
+  await page.goto(artifact("weather"));
+  const shortcuts = page.locator("#saved-place-list button");
+  const favorite = page.locator("#favorite-place");
+  const manage = page.locator("#manage-places summary");
+  const feedback = page.locator("#saved-places-feedback");
+  const city = page.locator("#city-query");
+  await expect(page.locator("#saved-places")).toBeHidden();
+  await city.fill("上海");
+  await city.press("Enter");
+  await page.locator("#places button").first().click();
+  await expect(favorite).toBeVisible();
+  await favorite.press("Enter");
+  await expect(favorite).toHaveAttribute("aria-pressed", "true");
+  await expect(shortcuts).toHaveCount(1);
+  await expect(shortcuts.first()).toContainText("默认");
+
+  await page.locator("#choose-place").click();
+  await page.locator("#places button").last().click();
+  await expect(page.locator("#location-name")).toContainText("浙江");
+  await expect(favorite).toHaveAttribute("aria-pressed", "false");
+  await favorite.click();
+  await expect(shortcuts).toHaveCount(2);
+  await expect(shortcuts.last()).toContainText("浙江");
+  await manage.press("Enter");
+  await page.getByRole("button", { name: /设为默认.*浙江/ }).press("Enter");
+  await expect(feedback).toContainText("设为默认");
+  await expect(shortcuts.first()).toContainText("浙江");
+  await expect(shortcuts.first()).toHaveAttribute("aria-current", "true");
+  await verifyScreen(page, "04-weather-places", info, { audit: false });
+
+  expect(queries).toEqual(["上海"]);
+  await page.reload();
+  await expect(page.locator("#location-name")).toContainText("浙江");
+  await expect(shortcuts.first()).toContainText("默认");
+  expect(queries).toEqual(["上海"]);
+  expect(latitudes).toEqual(["31.22", "29.3", "29.3"]);
+
+  await manage.click();
+  await page.getByRole("button", { name: /取消默认.*浙江/ }).click();
+  await expect(shortcuts.first()).not.toContainText("默认");
+  await page.reload();
+  await expect(shortcuts).toHaveCount(2);
+  await expect(page.locator("#weather-result")).toBeHidden();
+  expect(latitudes).toHaveLength(3);
+  await shortcuts.first().press("Enter");
+  await expect(page.locator("#location-name")).toContainText("上海市");
+  await expect(shortcuts.first()).toBeFocused();
+  await favorite.click();
+  await expect(shortcuts).toHaveCount(1);
+  expect(queries).toEqual(["上海"]);
+});
+
+test("weather saves and restores the default through the TaroBird storage bridge in an opaque iframe", async ({ page }) => {
+  const cors = { "access-control-allow-origin": "*" };
+  let citySearches = 0;
+  await page.route("https://geocoding-api.open-meteo.com/**", route => {
+    citySearches++;
+    return route.fulfill({ json: { results: places }, headers: cors });
+  });
+  await page.route("https://api.open-meteo.com/**", route => route.fulfill({ json: forecast, headers: cors }));
+  const html = readFileSync(new URL(artifact("weather")), "utf8");
+  await page.evaluate(html => {
+    let saved;
+    let frame;
+    window.installWeather = () => {
+      const next = document.createElement("iframe");
+      next.title = "天气插件";
+      next.setAttribute("sandbox", "allow-scripts");
+      next.srcdoc = html;
+      if (frame) frame.replaceWith(next);
+      else document.body.append(next);
+      frame = next;
+    };
+    window.weatherStorageCalls = [];
+    window.addEventListener("message", event => {
+      const request = event.data;
+      if (event.source !== frame?.contentWindow || request?.protocol !== "tarobird.plugin.v1") return;
+      window.weatherStorageCalls.push([request.method, event.origin]);
+      let result;
+      if (request.method === "host.hello") {
+        result = { pluginId: "cloveric.weather", grantedCapabilities: ["network.domains", "storage.device"] };
+      } else if (request.key === "cloveric.weather.saved-places.v1") {
+        if (request.method === "storage.get") result = saved ?? null;
+        if (request.method === "storage.set") {
+          saved = request.value;
+          result = true;
+        }
+      }
+      frame.contentWindow.postMessage({ protocol: request.protocol, id: request.id, ok: result !== undefined, result }, "*");
+    });
+    window.installWeather();
+  }, html);
+  const plugin = page.frameLocator('iframe[title="天气插件"]');
+  await plugin.locator("#city-query").fill("上海");
+  await plugin.locator("#city-query").press("Enter");
+  await expect(plugin.locator("#location-name")).toContainText("上海市");
+  await plugin.locator("#favorite-place").click();
+  await expect(plugin.locator("#saved-place-list")).toContainText("默认");
+  await page.evaluate(() => window.installWeather());
+  await expect(plugin.locator("#location-name")).toContainText("上海市");
+  expect(citySearches).toBe(1);
+  expect(await page.evaluate(() => window.weatherStorageCalls)).toEqual([
+    ["host.hello", "null"], ["storage.get", "null"], ["storage.get", "null"], ["storage.set", "null"],
+    ["host.hello", "null"], ["storage.get", "null"],
+  ]);
+  await plugin.locator("#search-button").click();
+  await expect.poll(() => citySearches).toBe(2);
+});
+
 test("weather accepts the full Chinese city and province names when only shorter names are indexed", async ({ page }) => {
   const queries = [];
   await page.route("https://geocoding-api.open-meteo.com/**", async route => {

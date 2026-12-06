@@ -22,6 +22,10 @@ function validNumber(value, minimum, maximum) {
   return Number.isFinite(value) && value >= minimum && value <= maximum;
 }
 
+export function hasWeatherCoordinates(place) {
+  return validNumber(place?.latitude, -90, 90) && validNumber(place?.longitude, -180, 180);
+}
+
 function valueOrNull(value, minimum, maximum) {
   return validNumber(value, minimum, maximum) ? value : null;
 }
@@ -53,7 +57,7 @@ function parsePlaces(data) {
   const places = [];
   for (const row of data.results.slice(0, placeCount)) {
     const name = placeName(row?.name);
-    if (!name || !validNumber(row.latitude, -90, 90) || !validNumber(row.longitude, -180, 180)) continue;
+    if (!name || !hasWeatherCoordinates(row)) continue;
     const coordinateKey = row.latitude + "," + row.longitude;
     const label = [...new Set([name, placeName(row.admin2), placeName(row.admin1), placeName(row.country) || placeName(row.country_code)])]
       .filter(Boolean).join(" · ");
@@ -228,7 +232,7 @@ export async function findPlaces(city, options) {
 }
 
 export function loadWeather(place, options) {
-  if (!validNumber(place?.latitude, -90, 90) || !validNumber(place?.longitude, -180, 180)) {
+  if (!hasWeatherCoordinates(place)) {
     return Promise.resolve(fail("invalidCity"));
   }
   const params = new URLSearchParams({

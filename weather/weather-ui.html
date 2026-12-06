@@ -1556,8 +1556,172 @@
     }
     .wx-refresh-btn[aria-disabled="true"] { cursor: progress; }
     .wx-location-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .wx-saved-places {
+      position: relative;
+      display: grid;
+      min-width: 0;
+      padding-block: 1px 2px;
+    }
+
+    .wx-saved-empty {
+      margin: 0;
+      color: var(--wx-text-secondary);
+      font-size: 0.75rem;
+    }
+
+    .wx-saved-empty > span { color: var(--wx-warning); }
+
+    .wx-saved-list,
+    .wx-managed-list {
+      display: flex;
+      min-width: 0;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .wx-saved-list {
+      gap: 6px;
+      padding: 3px;
+      margin-inline-end: 44px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .wx-saved-list > li { flex: 0 0 auto; min-width: 0; max-width: 85%; }
+
+    .wx-saved-chip,
+    .wx-manage-action,
+    .wx-manage-places > summary {
+      min-height: 28px;
+      padding: 3px 8px;
+      font: inherit;
+      font-size: 0.75rem;
+      color: var(--wx-text-primary);
+      background: var(--wx-bg-panel);
+      border: 1px solid var(--wx-border-default);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .wx-saved-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 100%;
+      border-radius: 999px;
+      scroll-margin-inline: 9px;
+    }
+
+    .wx-saved-chip-name {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .wx-saved-chip[data-default="true"] {
+      color: var(--wx-accent-soft-text);
+      background: var(--wx-accent-soft-bg);
+      border-color: var(--wx-accent-soft-border);
+    }
+
+    .wx-saved-chip[aria-current="true"] {
+      color: var(--wx-on-accent);
+      background: var(--wx-accent);
+      border-color: var(--wx-accent);
+      font-weight: 650;
+    }
+
+    .wx-saved-star { color: inherit; }
+    .wx-saved-chip[aria-current="true"] > .wx-saved-star { color: #ffdf80; }
+
+    .wx-saved-badge {
+      flex: 0 0 auto;
+      color: var(--wx-accent-soft-text);
+      font-size: 0.6875rem;
+      padding-inline: 4px;
+      border-radius: 4px;
+      background: var(--wx-accent-soft-bg);
+    }
+
+    .wx-saved-chip[aria-current="true"] > .wx-saved-badge {
+      color: inherit;
+      background: #ffffff20;
+    }
+
+    .wx-manage-places > summary {
+      position: absolute;
+      top: 4px;
+      inset-inline-end: 0;
+      display: block;
+      border-radius: 999px;
+    }
+
+    .wx-manage-places > summary::-webkit-details-marker { display: none; }
+
+    .wx-saved-chip:focus-visible,
+    .wx-manage-action:focus-visible,
+    .wx-manage-places > summary:focus-visible {
+      outline: 2px solid var(--wx-focus-ring);
+      outline-offset: 2px;
+    }
+
+    .wx-managed-panel {
+      padding: 7px;
+      border-radius: var(--wx-radius-input);
+      border: 1px solid var(--wx-border-subtle);
+      background: var(--wx-bg-panel);
+    }
+
+    .wx-auto-place {
+      margin: 0 0 6px;
+      padding: 5px 6px;
+      border-radius: 6px;
+      color: var(--wx-accent-soft-text);
+      background: var(--wx-accent-soft-bg);
+      font-size: 0.75rem;
+      overflow-wrap: anywhere;
+    }
+
+    .wx-managed-list {
+      flex-direction: column;
+      gap: 6px;
+      max-height: 15rem;
+      overflow: auto;
+    }
+
+    .wx-managed-list > li {
+      display: grid;
+      gap: 3px;
+      padding: 3px 2px;
+      border-block-end: 1px solid var(--wx-border-subtle);
+    }
+
+    .wx-managed-list > li:last-child { border: 0; }
+    .wx-managed-name { font-size: 0.8125rem; font-weight: 650; overflow-wrap: anywhere; }
+    .wx-managed-region { font-size: 0.75rem; color: var(--wx-text-secondary); overflow-wrap: anywhere; }
+    .wx-managed-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .wx-favorite-place {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .wx-favorite-icon::before { content: "☆"; }
+    .wx-favorite-place[aria-pressed="true"] {
+      background: #feeaa31e;
+      border-color: #ffe2949c;
+    }
+    .wx-favorite-place[aria-pressed="true"] .wx-favorite-icon::before { content: "★"; color: #ffdd88; }
+
     @media (pointer: coarse) {
       .wx-refresh-btn,
+      .wx-saved-chip,
+      .wx-manage-action,
+      .wx-manage-places > summary,
       .wx-today-hourly > summary { min-height: 44px; }
     }
   </style>
@@ -1581,9 +1745,22 @@
           placeholder="搜索城市"
           aria-describedby="search-status"
         >
-        <button type="submit" id="search-button" class="wx-submit-btn">查询</button>
+        <button type="button" id="search-button" class="wx-submit-btn">查询</button>
       </div>
     </form>
+
+    <p id="saved-places-empty" class="wx-saved-empty" hidden><span aria-hidden="true">☆</span> 点「常用」收藏，下次打开直接查看。</p>
+    <section id="saved-places" class="wx-saved-places" aria-label="常用地点" hidden>
+      <ul id="saved-place-list" class="wx-saved-list" role="list" aria-label="快捷切换常用地点"></ul>
+      <details id="manage-places" class="wx-manage-places">
+        <summary>管理</summary>
+        <div class="wx-managed-panel">
+          <p id="saved-auto-summary" class="wx-auto-place"></p>
+          <ul id="manage-place-list" class="wx-managed-list" role="list" aria-label="管理常用地点"></ul>
+        </div>
+      </details>
+    </section>
+    <p id="saved-places-feedback" class="wx-status" role="status" aria-atomic="true"></p>
 
     <p
       id="search-status"
@@ -1601,6 +1778,10 @@
           <div class="wx-location-top">
             <h2 id="location-name" class="wx-location-name" tabindex="-1"></h2>
             <div class="wx-location-actions">
+              <button type="button" id="favorite-place" class="wx-refresh-btn wx-favorite-place" aria-label="加入常用地点" aria-pressed="false" disabled>
+                <span class="wx-favorite-icon" aria-hidden="true"></span>
+                <span id="favorite-label">常用</span>
+              </button>
               <button type="button" id="refresh-weather" class="wx-refresh-btn" aria-label="刷新当前地点天气">刷新</button>
               <button type="button" id="choose-place" class="wx-refresh-btn" aria-controls="places" aria-expanded="false" hidden>换地点</button>
             </div>

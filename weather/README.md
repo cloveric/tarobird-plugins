@@ -11,6 +11,12 @@ precise values. The next three days use a shared temperature scale for their ran
 Temperatures are in Celsius and wind speed is in km/h. Gaps in the chart and dashes in
 the readings indicate missing data.
 
+Tap **常用** on a city's weather card to save it. The first saved city becomes the default
+and is checked when you reopen Weather. Use the shortcuts below search to switch cities
+without searching again. Open **管理** to change the default, turn off the automatic check,
+or remove a city. Preferences use TaroBird's device storage in the installed plugin and
+browser storage when opened as a standalone page.
+
 Use **刷新** to reload the selected location. When a refresh fails or the service
 returns an older record, the existing forecast and its timestamp stay visible.
 After local midnight, the previous day's card prompts you to refresh.

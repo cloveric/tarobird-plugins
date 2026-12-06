@@ -20,7 +20,7 @@ For marketplace extensions, the App carries the exact size and SHA-256 it accept
 | Calculator | [`calculator-v1.2.1`](https://github.com/cloveric/tarobird-plugins/releases/tag/calculator-v1.2.1) | Standalone HTML. Works offline in a browser. |
 | Currency Converter | [`currency-converter-v1.2.4`](https://github.com/cloveric/tarobird-plugins/releases/tag/currency-converter-v1.2.4) | Standalone HTML. Supports online refresh and offline conversion. |
 | Dictionary | [`dictionary-v1.5.1`](https://github.com/cloveric/tarobird-plugins/releases/tag/dictionary-v1.5.1) | Online lookup in a public English dictionary, Microsoft Azure Translator, DeepSeek, or Google Gemini. |
-| Weather | [`weather-v1.5.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/weather-v1.5.0) | Open-Meteo current conditions, interactive hourly temperature and precipitation charts, and the next three days. |
+| Weather | [`weather-v1.6.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/weather-v1.6.0) | Open-Meteo forecasts with hourly charts, saved cities, and a default location. |
 | Stock Quotes | [`a-share-v2.0.2`](https://github.com/cloveric/tarobird-plugins/releases/tag/a-share-v2.0.2) | Standalone HTML. Tencent quotes for five markets, a local watchlist, and two selectable benchmarks. |
 | Image Compressor | [`image-compressor-v2.0.2`](https://github.com/cloveric/tarobird-plugins/releases/tag/image-compressor-v2.0.2) | Standalone HTML. Resize by percentage, width and height, or longest edge. Export as JPEG, PNG, WebP, or BMP. |
 | Drawing Board | [`drawing-board-v2.1.2`](https://github.com/cloveric/tarobird-plugins/releases/tag/drawing-board-v2.1.2) | Standalone HTML. Textured brushes, layers, shapes, editable projects, and PNG export. |
