@@ -1323,6 +1323,82 @@ test("A-share keeps a session watchlist and explains browser storage failures", 
   await expect(page.locator("#watchlist-heading")).toContainText("0 只");
 });
 
+test("A-share saves watchlist and benchmarks in TaroBird device storage without browser storage", async ({ page }) => {
+  await page.route("https://qt.gtimg.cn/**", route => {
+    const [symbol, ...others] = route.request().url().split("=").at(-1).split(",");
+    const body = others.length ? indexRows(indexTime).join("\n")
+      : quote(indexTime, "10.20", "+0.20", { symbol, name: nameBySymbol[symbol] });
+    return route.fulfill({ contentType: "text/plain; charset=utf-8", body, headers: { "access-control-allow-origin": "*" } });
+  });
+  const html = readFileSync(new URL(artifact("a-share")), "utf8");
+  await page.evaluate(html => {
+    const watchKey = "tarobird.a-share.watchlist.v1";
+    const indicesKey = "tarobird.a-share.indices.v1";
+    const published = new Map([
+      [watchKey, JSON.stringify([{ symbol: "sz000001", name: "平安银行" }])],
+      [indicesKey, JSON.stringify(["gzN225", "gzKS11"])],
+    ]);
+    let frame;
+    window.reopenStockPlugin = () => {
+      const next = document.createElement("iframe");
+      next.title = "股票插件";
+      next.setAttribute("sandbox", "allow-scripts");
+      next.srcdoc = html;
+      if (frame) frame.replaceWith(next);
+      else document.body.append(next);
+      frame = next;
+    };
+    window.readPersistedStocks = () => Array.from(published.entries()).map(([key, value]) => [key, JSON.parse(value)]);
+    window.addEventListener("message", event => {
+      const request = event.data;
+      if (event.source !== frame?.contentWindow || request?.protocol !== "tarobird.plugin.v1") return;
+      let result;
+      if (request.method === "host.hello") {
+        result = { pluginId: "cloveric.a-share", locale: "zh", grantedCapabilities: ["storage.device", "network.domains"] };
+      } else if (request.key === watchKey || request.key === indicesKey) {
+        if (request.method === "storage.get") result = published.get(request.key) ?? null;
+        if (request.method === "storage.set") {
+          published.set(request.key, request.value);
+          result = true;
+        }
+      }
+      frame.contentWindow.postMessage({ protocol: request.protocol, id: request.id, ok: result !== undefined, result }, "*");
+    });
+    window.reopenStockPlugin();
+  }, html);
+  const plugin = page.frameLocator('iframe[title="股票插件"]');
+  const summary = plugin.locator("#watchlist-heading");
+  const first = plugin.locator("#index-first");
+  const second = plugin.locator("#index-second");
+  const persisted = () => page.evaluate(() => window.readPersistedStocks());
+  await expect(summary).toContainText("1 只");
+  await expect(first).toHaveValue("gzN225");
+  await expect(second).toHaveValue("gzKS11");
+  await plugin.locator("#stock-query").fill("600519");
+  await plugin.locator("#query-button").click();
+  await plugin.locator("#watch-button").click();
+  await expect(plugin.locator("#watchlist-status")).toContainText("已将贵州茅台");
+
+  await plugin.locator("#index-picker summary").click();
+  await first.selectOption("hkHSI");
+  await second.selectOption("gzN225");
+  await expect.poll(persisted).toEqual([
+    ["tarobird.a-share.watchlist.v1", [{ symbol: "sh600519", name: "贵州茅台" }, { symbol: "sz000001", name: "平安银行" }]],
+    ["tarobird.a-share.indices.v1", ["hkHSI", "gzN225"]],
+  ]);
+  await page.evaluate(() => window.reopenStockPlugin());
+  await expect(summary).toContainText("2 只");
+  await expect(first).toHaveValue("hkHSI");
+  await expect(second).toHaveValue("gzN225");
+  await summary.click();
+  await plugin.getByRole("button", { name: "移除 贵州茅台 600519" }).press("Enter");
+  await expect(plugin.locator("#watchlist-status")).toContainText("移出自选");
+  await page.evaluate(() => window.reopenStockPlugin());
+  await expect(summary).toContainText("1 只");
+  await summary.click();
+  await expect(plugin.locator("#watchlist")).toContainText("平安银行");
+});
+
 test("A-share shows both indices on open and updates saved quotes on a timer without replacing newer data", async ({ page }) => {
   await page.clock.install();
   const url = "https://qt.gtimg.cn/q=";

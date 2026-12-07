@@ -25,8 +25,9 @@ Shanghai Composite, Shenzhen Component, Hang Seng, S&P 500, Nikkei 225,
 TOPIX, KOSPI and KOSDAQ. It starts with Shanghai and Shenzhen. While the
 page is visible, the selected indices and expanded watchlist refresh about
 every 30 seconds. Manual refresh also updates a collapsed watchlist.
-The browser keeps the watchlist and index choices for the same local file
-path and profile.
+In TaroBird, the watchlist and index choices are saved in the plugin's
+device storage and restored when you reopen it. The standalone HTML keeps
+these settings in browser storage for the same local file path and profile.
 
 The market summary batches symbols on the same
 [Tencent Quotes](https://stockapp.finance.qq.com/mstats/?id=indices) endpoint.

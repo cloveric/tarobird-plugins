@@ -1,6 +1,7 @@
 import { DEFAULT_INDICES, STOCK_MARKETS, MARKET_INDICES, marketForSymbol, normalizeSymbol, fetchMarketQuotes, fetchQuote } from "./a-share-api.mjs";
 import { createPluginCopy, observePluginLanguage } from "../scripts/plugin-locale.mjs";
 import { stockCopy } from "./messages.mjs";
+import { openStockStorage } from "./stock-storage.mjs";
 
 const stockLanguage = createPluginCopy(stockCopy);
 const stockText = stockLanguage.text;
@@ -29,7 +30,7 @@ const marketRefresh = byId("market-refresh");
 const marketStatus = byId("market-status");
 const watchlistKey = "tarobird.a-share.watchlist.v1";
 const indicesKey = "tarobird.a-share.indices.v1";
-const sessionOnly = "浏览器无法保存自选股，列表仅保留在当前页面。";
+const sessionOnly = "本机存储不可用，自选列表仅保留在当前页面。";
 const pollMs = 30_000;
 const exchanges = { sh: "上交所", sz: "深交所", bj: "北交所", hk: "港股", us: "美股", jp: "日股", kr: "韩股" };
 const marketLinks = {
@@ -54,17 +55,22 @@ const moneyFormat = new Intl.NumberFormat("zh-CN", { minimumFractionDigits: 2, m
 let quote;
 let pending;
 let savedStocks = [];
-let canSave = true;
+let stockStorage;
+const unsavedWatchChanges = new Map();
+let watchlistUpdates = Promise.resolve();
+let indexWrites = Promise.resolve();
+let indexWriteVersion = 0;
 const marketQuotes = new Map();
 const marketMisses = new Set();
 let marketRequest;
 let marketTimer;
-let selectedIndices = readIndices();
+let marketQuoteMisses = false;
+let selectedIndices = [...DEFAULT_INDICES];
 let indexStorageNotice = "";
 
-function readIndices() {
+function readIndices(raw) {
   try {
-    const stored = JSON.parse(localStorage.getItem(indicesKey));
+    const stored = JSON.parse(raw);
     if (Array.isArray(stored) && stored.length === 2 && stored[0] !== stored[1]
       && stored.every(symbol => typeof symbol === "string" && Object.hasOwn(MARKET_INDICES, symbol))) return stored;
   } catch {
@@ -80,17 +86,7 @@ function setSearchMarket(market) {
   marketLink.textContent = stockText(market === "cn" ? "去腾讯查代码" : "查股票代码");
 }
 
-function readWatchlist() {
-  if (!canSave) return;
-  let raw;
-  try {
-    raw = localStorage.getItem(watchlistKey);
-  } catch {
-    canSave = false;
-    watchlistStatus.dataset.state = "warning";
-    stockLanguage.bind(watchlistStatus, sessionOnly);
-    return;
-  }
+function readWatchlist(raw) {
   let entries;
   try {
     entries = raw ? JSON.parse(raw) : [];
@@ -106,7 +102,7 @@ function readWatchlist() {
       unique.set(symbol, { symbol, name });
     }
   }
-  savedStocks = [...unique.values()];
+  return [...unique.values()];
 }
 
 function renderWatchButton() {
@@ -148,9 +144,10 @@ function renderWatchlist() {
     remove.textContent = stockText("移除");
     remove.setAttribute("aria-label", stockText("移除 {0} {1}", name, ticker));
     remove.addEventListener("click", () => {
-      changeWatchlist(symbol, name, false);
-      const nextRow = watchlist.children[Math.min(index, watchlist.children.length - 1)];
-      (nextRow?.querySelector(".as-watch-remove") ?? byId("watchlist-heading")).focus();
+      changeWatchlist(symbol, name, false, () => {
+        const nextRow = watchlist.children[Math.min(index, watchlist.children.length - 1)];
+        (nextRow?.querySelector(".as-watch-remove") ?? byId("watchlist-heading")).focus();
+      });
     });
     row.append(open, remove);
     return row;
@@ -158,31 +155,56 @@ function renderWatchlist() {
   renderWatchButton();
 }
 
-function changeWatchlist(symbol, name, add) {
-  readWatchlist();
-  savedStocks = savedStocks.filter(stock => stock.symbol !== symbol);
+function changeWatchlist(symbol, name, add, afterRender) {
+  watchlistUpdates = watchlistUpdates.then(() => updateWatchlist(symbol, name, add, afterRender));
+}
+
+async function updateWatchlist(symbol, name, add, afterRender) {
+  await preferencesReady;
+  const label = name + "（" + symbol.slice(2) + "）";
+  watchlistStatus.dataset.state = "";
+  stockLanguage.bind(watchlistStatus, "正在保存自选…");
+
+  let previous = savedStocks;
+  let loaded = false;
+  if (stockStorage) {
+    try {
+      previous = readWatchlist(await stockStorage.read(watchlistKey));
+      loaded = true;
+    } catch {
+      // Apply the edit in memory and retry with the saved records on the next edit.
+    }
+  }
+  unsavedWatchChanges.delete(symbol);
+  unsavedWatchChanges.set(symbol, add ? { symbol, name } : null);
+  savedStocks = [
+    ...[...unsavedWatchChanges.values()].filter(Boolean).reverse(),
+    ...previous.filter(stock => !unsavedWatchChanges.has(stock.symbol)),
+  ];
   if (add) {
-    savedStocks.unshift({ symbol, name });
     if (quote?.symbol === symbol && canUpdateQuote(marketQuotes.get(symbol), quote)) marketQuotes.set(symbol, quote);
   } else {
     marketQuotes.delete(symbol);
     marketMisses.delete(symbol);
   }
-  if (canSave) {
+  renderWatchlist();
+  afterRender?.();
+  if (watchlistPanel.open) refreshMarket({ immediate: true });
+  let saved = false;
+  if (loaded) {
     try {
-      localStorage.setItem(watchlistKey, JSON.stringify(savedStocks));
+      await stockStorage.write(watchlistKey, JSON.stringify(savedStocks));
+      unsavedWatchChanges.clear();
+      saved = true;
     } catch {
-      canSave = false;
+      // Keep the pending edits in memory instead of claiming they were saved.
     }
   }
-  renderWatchlist();
-  const label = name + "（" + symbol.slice(2) + "）";
-  watchlistStatus.dataset.state = canSave ? "" : "warning";
-  const message = canSave ? add ? "已将{0}加入自选。" : "已将{0}移出自选。" : add
+  watchlistStatus.dataset.state = saved ? "" : "warning";
+  const message = saved ? add ? "已将{0}加入自选。" : "已将{0}移出自选。" : add
     ? "已临时加入自选。" : "已从当前列表移出，但更改未能保存，重新打开后可能恢复。";
-  const suffix = !canSave && add ? sessionOnly : "";
+  const suffix = !saved && add ? sessionOnly : "";
   stockLanguage.bind(watchlistStatus, () => [stockText(message, label), stockText(suffix)].filter(Boolean).join(" "));
-  if (watchlistPanel.open) refreshMarket({ immediate: true });
 }
 
 function setStatus(state, text) {
@@ -243,6 +265,13 @@ function canUpdateQuote(previous, incoming) {
     && (incoming.price !== null || previous.price === null));
 }
 
+function renderMarketStatus() {
+  stockLanguage.bind(marketStatus, () => [
+    stockText(marketQuoteMisses ? "有行情未更新，可稍后重试。" : ""),
+    stockText(indexStorageNotice),
+  ].filter(Boolean).join(" "));
+}
+
 async function refreshMarket({ allSaved = false, immediate = false } = {}) {
   if (document.hidden && !immediate) return;
   const symbols = [...selectedIndices, ...savedStocks
@@ -276,7 +305,8 @@ async function refreshMarket({ allSaved = false, immediate = false } = {}) {
     }
   }
   for (const brief of document.querySelectorAll(".as-brief")) renderBrief(brief);
-  stockLanguage.bind(marketStatus, () => [stockText(missed ? "有行情未更新，可稍后重试。" : ""), stockText(indexStorageNotice)].filter(Boolean).join(" "));
+  marketQuoteMisses = missed > 0;
+  renderMarketStatus();
   if (!document.hidden) marketTimer = setTimeout(refreshMarket, pollMs);
 }
 
@@ -408,13 +438,14 @@ watchButton.addEventListener("click", () => {
 });
 
 window.addEventListener("storage", event => {
-  if (event.key === indicesKey || event.key === null) {
-    selectedIndices = readIndices();
+  if (window.parent !== window || !stockStorage) return;
+  if ((event.key === indicesKey || event.key === null) && !indexStorageNotice) {
+    selectedIndices = readIndices(event.newValue);
     renderIndices();
     refreshMarket();
   }
-  if (!canSave || (event.key !== watchlistKey && event.key !== null)) return;
-  readWatchlist();
+  if (unsavedWatchChanges.size || (event.key !== watchlistKey && event.key !== null)) return;
+  savedStocks = readWatchlist(event.newValue);
   renderWatchlist();
   if (watchlistPanel.open) refreshMarket();
 });
@@ -440,6 +471,49 @@ function renderIndices() {
   }));
 }
 
+async function selectIndex(slot, symbol) {
+  if (!Object.hasOwn(MARKET_INDICES, symbol)) return;
+  await preferencesReady;
+  const otherSlot = 1 - slot;
+  if (selectedIndices[otherSlot] === symbol) selectedIndices[otherSlot] = selectedIndices[slot];
+  selectedIndices[slot] = symbol;
+  renderIndices();
+  refreshMarket({ immediate: true });
+
+  const version = ++indexWriteVersion;
+  const snapshot = JSON.stringify(selectedIndices);
+  indexWrites = indexWrites.then(async () => {
+    if (!stockStorage) return false;
+    try {
+      await stockStorage.write(indicesKey, snapshot);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  const saved = await indexWrites;
+  if (version === indexWriteVersion) {
+    indexStorageNotice = saved ? "" : "指数选择仅保留在当前页面。";
+    renderMarketStatus();
+  }
+}
+
+async function restorePreferences() {
+  try {
+    stockStorage = await openStockStorage();
+    const [stocks, benchmarks] = await Promise.allSettled([
+      stockStorage.read(watchlistKey), stockStorage.read(indicesKey),
+    ]);
+    if (stocks.status === "fulfilled") savedStocks = readWatchlist(stocks.value);
+    if (benchmarks.status === "fulfilled") selectedIndices = readIndices(benchmarks.value);
+  } catch {
+    // Quotes and current-page settings still work without persistent storage.
+  }
+  renderWatchlist();
+  renderIndices();
+  refreshMarket({ immediate: true });
+}
+
 for (const [slot, select] of indexSelectors.entries()) {
   for (const [market, { label }] of Object.entries(STOCK_MARKETS)) {
     const group = document.createElement("optgroup");
@@ -449,21 +523,7 @@ for (const [slot, select] of indexSelectors.entries()) {
     }
     select.append(group);
   }
-  select.addEventListener("change", () => {
-    const symbol = select.value;
-    if (!Object.hasOwn(MARKET_INDICES, symbol)) return;
-    const otherSlot = 1 - slot;
-    if (selectedIndices[otherSlot] === symbol) selectedIndices[otherSlot] = selectedIndices[slot];
-    selectedIndices[slot] = symbol;
-    try {
-      localStorage.setItem(indicesKey, JSON.stringify(selectedIndices));
-    } catch {
-      indexStorageNotice = "指数选择仅保留在当前页面。";
-    }
-    stockLanguage.bind(marketStatus, indexStorageNotice);
-    renderIndices();
-    refreshMarket({ immediate: true });
-  });
+  select.addEventListener("change", () => void selectIndex(slot, select.value));
 }
 observePluginLanguage("cloveric.a-share", language => {
   stockLocale = language;
@@ -477,6 +537,4 @@ observePluginLanguage("cloveric.a-share", language => {
   renderWatchlist();
   if (quote) renderQuote(quote);
 });
-readWatchlist();
-renderWatchlist();
-refreshMarket({ immediate: true });
+const preferencesReady = restorePreferences();
