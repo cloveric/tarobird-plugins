@@ -7,12 +7,12 @@ import { fileURLToPath } from "node:url";
 export async function buildStandalone({
   directory, slug, version, title, titleZh, description, descriptionZh, icon = "puzzle",
   modules, domains = [], capabilities, extras = [], inlineData = "", blobImages = false,
+  id = "tarobird." + slug, templateFile = "template.html", marker = "<!-- standalone-script -->",
 }) {
   const base = new URL(".", directory);
   const output = resolve(process.argv[2] ?? fileURLToPath(new URL("dist", base)));
-  const marker = "<!-- standalone-script -->";
-  const template = await readFile(new URL("template.html", base), "utf8");
-  const scripts = await Promise.all(modules.map(file => readFile(new URL(file, base), "utf8")));
+  const template = await readFile(new URL(templateFile, base), "utf8");
+  const scripts = await Promise.all(["../scripts/plugin-locale.mjs", ...modules].map(file => readFile(new URL(file, base), "utf8")));
   // Modules are ordered by dependency and use local, single-line imports.
   const source = scripts.map(script => script.replace(/^import \{[^\r\n]+\} from "\.\.?\/[^"\r\n]+";\r?\n|^import snapshot from "\.\/reference-snapshot\.json";\r?\n/gm, "").trim());
   if (!template.includes("<head>") || template.split(marker).length !== 2
@@ -32,7 +32,7 @@ export async function buildStandalone({
   const entry = `${slug}-${version}.html`;
   const manifest = {
     schemaVersion: 1,
-    id: "tarobird." + slug,
+    id,
     name: title,
     nameZh: titleZh,
     version,

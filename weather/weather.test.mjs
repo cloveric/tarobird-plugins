@@ -105,6 +105,25 @@ test("unqualified Chinese city names include the city when the source indexes on
   ]);
 });
 
+test("localized searches resolve Japanese city names and can retry Han queries in the original index", async () => {
+  const tokyo = { name: "東京都", latitude: 35.69, longitude: 139.69, feature_code: "PPLC" };
+  const calls = [];
+  const reply = await findPlaces("東京", { language: "ja", send: async url => {
+    const params = new URL(url).searchParams;
+    calls.push([params.get("name"), params.get("language")]);
+    return json({ results: params.get("name") === "東京都" ? [tokyo] : [] });
+  } });
+  assert.deepEqual(calls, [["東京", "ja"], ["東京都", "ja"]]);
+  assert.equal(reply.data[0].label, "東京都");
+
+  const shanghai = { name: "上海", admin1: "上海市", ...position, feature_code: "PPLA" };
+  const fallback = await findPlaces("上海，上海市", { language: "en", send: async url => {
+    const params = new URL(url).searchParams;
+    return json({ results: params.get("language") === "zh" ? [shanghai] : [] });
+  } });
+  assert.equal(fallback.data[0].label, "上海 · 上海市");
+});
+
 test("forecast keeps today and aligns hours to the city's date across the year boundary", async () => {
   const response = await loadWeather(position, { send: async (url, init) => {
     const request = new URL(url);

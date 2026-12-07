@@ -1,3 +1,5 @@
+import { observePluginLanguage, pluginLanguage, pluginLanguageTag } from "../scripts/plugin-locale.mjs";
+
 export const DICTIONARY_DOMAINS = [
   "api.dictionaryapi.dev", "api.cognitive.microsofttranslator.com",
   "api.deepseek.com", "generativelanguage.googleapis.com",
@@ -12,7 +14,7 @@ const MICROSOFT_ENDPOINT = "https://api.cognitive.microsofttranslator.com/dictio
 const MAX_RESPONSE_BYTES = 48 * 1024;
 const LOOKUP_TIMEOUT = 30_000;
 const SESSION_CACHE_LIMIT = 64;
-const languageNames = { zh: "Simplified Chinese", en: "English" };
+const languageNames = { zh: "Simplified Chinese", en: "English", ja: "Japanese" };
 const providerNames = {
   public: "Free Dictionary API", microsoft: "Microsoft Azure Translator",
   deepseek: "DeepSeek", gemini: "Gemini",
@@ -295,7 +297,7 @@ export async function lookupDictionary(input, { send = fetch, signal } = {}) {
   const provider = input.provider ?? "deepseek";
   const mode = input.mode ?? "quick";
   const sentence = typeof input.sentence === "string" ? text(input.sentence.trim(), CONTEXT_MAX) : "";
-  if (!term || (language !== "zh" && language !== "en")
+  if (!term || typeof language !== "string" || !Object.hasOwn(languageNames, language)
     || typeof provider !== "string" || !Object.hasOwn(providerNames, provider)
     || typeof mode !== "string" || !Object.hasOwn(schemas, mode)
     || (mode === "context" ? !sentence : Object.hasOwn(input, "sentence"))) return fail("invalidInput");
@@ -376,12 +378,12 @@ const labels = {
     keySaveAndLookup: "Use key and look up", keySaveAndExplain: "Use key and explain", keyHelp: "Get a {provider} API key", keyPlaceholder: "Paste your API key",
     keyPrivacy: "Keys and recent results stay in this page until you reload or close it.",
     providerNotice: "Submitting a lookup sends the input to {provider}.",
-    publicProvider: "Free English dictionary", microsoftProvider: "Microsoft English–Chinese",
+    publicProvider: "Free English", microsoftProvider: "Microsoft EN–ZH",
     referenceExample: "Dictionary example", region: "Azure region (leave blank for a global resource)",
     invalidRegion: "Enter the region shown for your Azure Translator resource, such as eastasia.",
     microsoftLength: "Microsoft Dictionary Lookup accepts up to 100 characters.",
     englishRequired: "Enter an English word or phrase for the public dictionary.",
-    copy: "Copy", entry: "Dictionary entry", chinese: "Chinese", english: "English",
+    copy: "Copy", entry: "Dictionary entry", chinese: "Chinese", english: "English", japanese: "Japanese",
     keyMissing: "{provider} key required", keyActive: "{provider} key set for this session", keyInvalid: "Enter a valid API Key.",
     keyCleared: "Key cleared", keyRejected: "{provider} rejected this key.",
     missingTerm: "Enter a word or short phrase.", missingKey: "Enter your {provider} API Key to look up a word.",
@@ -413,7 +415,7 @@ const labels = {
     invalidRegion: "请输入 Azure Translator 资源显示的区域，例如 eastasia。",
     microsoftLength: "微软词典查询最多支持 100 字符。",
     englishRequired: "公共英英词典接受英文单词或短语。",
-    copy: "复制", entry: "词条", chinese: "中文", english: "英文",
+    copy: "复制", entry: "词条", chinese: "中文", english: "英文", japanese: "日语",
     keyMissing: "待设置 {provider} 密钥", keyActive: "已为本次会话设置 {provider} 密钥", keyInvalid: "请输入有效的 API Key。",
     keyCleared: "密钥已清除", keyRejected: "{provider} 拒绝了这个密钥。",
     missingTerm: "请输入单词或短语。", missingKey: "填入 {provider} API Key 后即可查词。",
@@ -427,6 +429,40 @@ const labels = {
     invalidResponse: "{provider} 返回的词条不完整，请重试。",
     copied: "已复制。", copyFailed: "复制不可用，请选中词条后手动复制。",
   },
+  ja: {
+    title: "辞書", term: "単語やフレーズ", lookup: "調べる", language: "語義の言語",
+    usage: "例文とよく使う表現", usageLoading: "例文と表現を取得中…", usageLoaded: "例文と表現を取得しました。",
+    collocations: "よく使う表現", usageNote: "使い方のヒント",
+    context: "文脈での意味", sentence: "元の文", sentencePlaceholder: "上の単語やフレーズを含む文を貼り付けてください",
+    explain: "文脈から意味を調べる", meaning: "この文での意味", contextClue: "文脈の手がかり",
+    contextLoading: "元の文を確認中…", contextLoaded: "文脈での意味を取得しました。",
+    contextNotFound: "意味を特定できませんでした。単語やフレーズが元の文に含まれているか確認してください。",
+    missingSentence: "その単語やフレーズを含む文を貼り付けてください。", invalidSentence: "600 文字以内で元の文を入力してください。",
+    keyTitle: "辞書サービスと API キー", provider: "辞書サービス", keyInput: "API キー", keySave: "このセッションで使用", keyClear: "クリア",
+    keySaveAndLookup: "キーを使用して調べる", keySaveAndExplain: "キーを使用して意味を調べる",
+    keyHelp: "{provider} の API キーを取得", keyPlaceholder: "API キーを貼り付け",
+    keyPrivacy: "キーと最近の結果は、更新またはページを閉じるまでこのページ内だけに保持されます。",
+    providerNotice: "検索すると、入力内容が {provider} に送信されます。",
+    publicProvider: "無料英英辞典", microsoftProvider: "Microsoft 英中",
+    referenceExample: "辞書の例文", region: "Azure リージョン（グローバルリソースは空欄）",
+    invalidRegion: "Azure Translator に表示されるリージョン（例：eastasia）を入力してください。",
+    microsoftLength: "Microsoft の辞書検索は 100 文字までです。",
+    englishRequired: "無料の英英辞典では英語の単語やフレーズを入力してください。",
+    copy: "コピー", entry: "辞書の項目", chinese: "中国語", english: "英語", japanese: "日本語",
+    keyMissing: "{provider} のキーが必要です", keyActive: "このセッションで {provider} のキーを使用中",
+    keyInvalid: "有効な API キーを入力してください。", keyCleared: "キーを消去しました", keyRejected: "{provider} がキーを拒否しました。",
+    missingTerm: "単語や短いフレーズを入力してください。", missingKey: "{provider} の API キーを入力してください。",
+    invalidInput: "120 文字以内で単語やフレーズを入力してください。",
+    loading: "検索中…", notFound: "見つかりませんでした。つづりを確認するか、短い表現をお試しください。",
+    auth: "{provider} がキーを拒否しました。有効なキーを入力してください。",
+    balance: "{provider} アカウントの残高が不足しています。",
+    permission: "Gemini がアクセスを拒否しました。キーのプロジェクトと API 権限を確認してください。",
+    rateLimit: "{provider} のリクエスト上限に達しました。しばらくしてからお試しください。",
+    service: "{provider} を一時的に利用できません。", timeout: "検索がタイムアウトしました。再試行してください。",
+    network: "{provider} に接続できません。通信環境を確認してください。",
+    unavailable: "{provider} で検索を完了できませんでした。", invalidResponse: "{provider} からの辞書データが不完全です。再試行してください。",
+    copied: "コピーしました。", copyFailed: "コピーできません。結果を選択してコピーしてください。",
+  },
 };
 const statusStates = {
   "": "normal", loading: "loading", usageLoading: "loading", contextLoading: "loading",
@@ -439,7 +475,7 @@ export function mountDictionary(root, {
   lookup = lookupDictionary,
   writeClipboard = value => navigator.clipboard.writeText(value),
 } = {}) {
-  const messages = locale.toLowerCase().startsWith("zh") ? labels.zh : labels.en;
+  let messages = labels[pluginLanguage(locale)];
   const part = (name) => root.querySelector('[data-dictionary-part="' + name + '"]');
   const [form, term, language, submit, settings, provider, notice, keyInput, keySave, keyClear, keyStatus, status, entry, headword, pronunciation, senses, copy] = [
     "lookup-form", "term", "language", "lookup", "settings", "provider", "provider-notice", "api-key",
@@ -467,6 +503,7 @@ export function mountDictionary(root, {
   let feedback = "";
   let keyFeedback = "keyMissing";
   let copying = false;
+  let definitionLanguageChosen = false;
 
   function localized(key) {
     return (messages[key] ?? "").replace("{provider}", providerNames[provider.value]);
@@ -519,6 +556,7 @@ export function mountDictionary(root, {
     node.className = className;
     node.textContent = value;
     parent.append(node);
+    return node;
   }
 
   function display(value) {
@@ -559,14 +597,14 @@ export function mountDictionary(root, {
       usageContent.append(example);
     }
     if (value.collocations.length) {
-      appendText(usageContent, "h3", "dict-usage-heading", messages.collocations);
+      appendText(usageContent, "h3", "dict-usage-heading", messages.collocations).dataset.i18n = "collocations";
       const phrases = document.createElement("ul");
       phrases.className = "dict-phrases";
       for (const phrase of value.collocations) appendText(phrases, "li", "", phrase);
       usageContent.append(phrases);
     }
     if (value.note) {
-      appendText(usageContent, "h3", "dict-usage-heading", messages.usageNote);
+      appendText(usageContent, "h3", "dict-usage-heading", messages.usageNote).dataset.i18n = "usageNote";
       appendText(usageContent, "p", "dict-example-text", value.note);
     }
   }
@@ -716,10 +754,10 @@ export function mountDictionary(root, {
         contextContent.replaceChildren();
         contextFeedback = "contextNotFound";
         if (reply.context.found) {
-          appendText(contextContent, "h2", "dict-usage-heading", messages.meaning);
+          appendText(contextContent, "h2", "dict-usage-heading", messages.meaning).dataset.i18n = "meaning";
           appendText(contextContent, "p", "dict-definition", reply.context.meaning);
           if (reply.context.clue) {
-            appendText(contextContent, "h3", "dict-usage-heading", messages.contextClue);
+            appendText(contextContent, "h3", "dict-usage-heading", messages.contextClue).dataset.i18n = "contextClue";
             appendText(contextContent, "p", "dict-example-text", reply.context.clue);
           }
           contextFeedback = "contextLoaded";
@@ -757,6 +795,13 @@ export function mountDictionary(root, {
   contextForm.addEventListener("submit", event => {
     event.preventDefault();
     void runLookup("context");
+  });
+  submit.addEventListener("click", () => void runLookup("quick"));
+  explain.addEventListener("click", () => void runLookup("context"));
+  term.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    void runLookup("quick");
   });
   sentence.addEventListener("input", () => {
     if (activeRequest?.mode === "context") cancelLookup();
@@ -796,7 +841,10 @@ export function mountDictionary(root, {
     saveKey();
   });
   term.addEventListener("input", onEdit);
-  language.addEventListener("change", onEdit);
+  language.addEventListener("change", () => {
+    definitionLanguageChosen = true;
+    onEdit();
+  });
   provider.addEventListener("change", () => {
     display(undefined);
     resetContext();
@@ -836,24 +884,32 @@ export function mountDictionary(root, {
   });
   term.maxLength = DICTIONARY_TERM_MAX;
   keyInput.maxLength = DICTIONARY_KEY_MAX;
-  root.lang = messages === labels.zh ? "zh-CN" : "en";
-  document.documentElement.lang = root.lang;
-  document.title = messages.title;
-  for (const child of root.querySelectorAll("[data-i18n]")) {
-    if (Object.hasOwn(messages, child.dataset.i18n)) child.textContent = messages[child.dataset.i18n];
-  }
-  for (const child of root.querySelectorAll("[data-i18n-label]")) {
-    if (Object.hasOwn(messages, child.dataset.i18nLabel)) child.setAttribute("aria-label", messages[child.dataset.i18nLabel]);
-  }
-  term.placeholder = messages.term;
-  sentence.placeholder = messages.sentencePlaceholder;
-  keyInput.placeholder = messages.keyPlaceholder;
   provider.value = "public";
-  language.value = messages === labels.zh ? "zh" : "en";
-  render();
+  function setLocale(next) {
+    const code = pluginLanguage(next);
+    messages = labels[code];
+    root.lang = document.documentElement.lang = pluginLanguageTag(code);
+    document.title = messages.title;
+    for (const child of root.querySelectorAll("[data-i18n]")) {
+      if (Object.hasOwn(messages, child.dataset.i18n)) child.textContent = messages[child.dataset.i18n];
+    }
+    for (const child of root.querySelectorAll("[data-i18n-label]")) {
+      if (Object.hasOwn(messages, child.dataset.i18nLabel)) child.setAttribute("aria-label", messages[child.dataset.i18nLabel]);
+    }
+    term.placeholder = messages.term;
+    sentence.placeholder = messages.sentencePlaceholder;
+    keyInput.placeholder = messages.keyPlaceholder;
+    if (!definitionLanguageChosen && !activeRequest && !shownEntry) language.value = code;
+    render();
+  }
+  setLocale(locale);
+  return { setLocale };
 }
 
 if (typeof document !== "undefined") {
   const dictionary = document.querySelector("[data-dictionary]");
-  if (dictionary) mountDictionary(dictionary);
+  if (dictionary) {
+    const widget = mountDictionary(dictionary);
+    observePluginLanguage("cloveric.dictionary", widget.setLocale);
+  }
 }

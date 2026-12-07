@@ -1,5 +1,10 @@
 import { DEFAULT_INDICES, STOCK_MARKETS, MARKET_INDICES, marketForSymbol, normalizeSymbol, fetchMarketQuotes, fetchQuote } from "./a-share-api.mjs";
+import { createPluginCopy, observePluginLanguage } from "../scripts/plugin-locale.mjs";
+import { stockCopy } from "./messages.mjs";
 
+const stockLanguage = createPluginCopy(stockCopy);
+const stockText = stockLanguage.text;
+let stockLocale = "zh";
 const byId = id => document.getElementById(id);
 const form = byId("quote-form");
 const marketSelect = byId("stock-market");
@@ -70,9 +75,9 @@ function readIndices() {
 
 function setSearchMarket(market) {
   marketSelect.value = market;
-  queryInput.placeholder = "如 " + STOCK_MARKETS[market].examples[0];
+  queryInput.placeholder = stockText("如 {0}", STOCK_MARKETS[market].examples[0]);
   marketLink.href = marketLinks[market];
-  marketLink.textContent = market === "cn" ? "去腾讯查代码" : "查股票代码";
+  marketLink.textContent = stockText(market === "cn" ? "去腾讯查代码" : "查股票代码");
 }
 
 function readWatchlist() {
@@ -83,7 +88,7 @@ function readWatchlist() {
   } catch {
     canSave = false;
     watchlistStatus.dataset.state = "warning";
-    watchlistStatus.textContent = sessionOnly;
+    stockLanguage.bind(watchlistStatus, sessionOnly);
     return;
   }
   let entries;
@@ -107,7 +112,8 @@ function readWatchlist() {
 function renderWatchButton() {
   const saved = savedStocks.some(stock => stock.symbol === quote?.symbol);
   watchButton.dataset.saved = String(saved);
-  watchButton.textContent = saved ? "移出自选" : "加入自选";
+  watchButton.textContent = stockText(saved ? "移出自选" : "加入自选");
+  watchButton.title = stockText(saved ? "移出自选股" : "加入自选股");
   for (const button of watchlist.querySelectorAll(".as-watch-link")) {
     if (button.dataset.symbol === quote?.symbol) button.setAttribute("aria-current", "true");
     else button.removeAttribute("aria-current");
@@ -115,7 +121,7 @@ function renderWatchButton() {
 }
 
 function renderWatchlist() {
-  byId("watchlist-count").textContent = savedStocks.length + " 只";
+  byId("watchlist-count").textContent = stockText("{0} 只", savedStocks.length);
   byId("watchlist-empty").hidden = savedStocks.length > 0;
   watchlist.hidden = savedStocks.length === 0;
   watchlist.replaceChildren(...savedStocks.map(({ name, symbol }, index) => {
@@ -129,7 +135,7 @@ function renderWatchlist() {
     open.dataset.symbol = symbol;
     open.textContent = name + " ";
     code.className = "as-watch-code";
-    code.textContent = exchanges[symbol.slice(0, 2)] + " " + ticker;
+    code.textContent = stockText(exchanges[symbol.slice(0, 2)]) + " " + ticker;
     open.append(code, makeBrief(symbol));
     open.addEventListener("click", () => {
       open.focus({ preventScroll: true });
@@ -139,8 +145,8 @@ function renderWatchlist() {
       loadQuote(symbol, open);
     });
     remove.className = "as-refresh-btn as-watch-remove";
-    remove.textContent = "移除";
-    remove.setAttribute("aria-label", "移除 " + name + " " + ticker);
+    remove.textContent = stockText("移除");
+    remove.setAttribute("aria-label", stockText("移除 {0} {1}", name, ticker));
     remove.addEventListener("click", () => {
       changeWatchlist(symbol, name, false);
       const nextRow = watchlist.children[Math.min(index, watchlist.children.length - 1)];
@@ -171,21 +177,21 @@ function changeWatchlist(symbol, name, add) {
   }
   renderWatchlist();
   const label = name + "（" + symbol.slice(2) + "）";
-  const action = add ? "加入" : "移出";
   watchlistStatus.dataset.state = canSave ? "" : "warning";
-  watchlistStatus.textContent = canSave ? "已将" + label + action + "自选。" : add
-    ? "已临时加入自选。" + sessionOnly
-    : "已从当前列表移出，但更改未能保存，重新打开后可能恢复。";
+  const message = canSave ? add ? "已将{0}加入自选。" : "已将{0}移出自选。" : add
+    ? "已临时加入自选。" : "已从当前列表移出，但更改未能保存，重新打开后可能恢复。";
+  const suffix = !canSave && add ? sessionOnly : "";
+  stockLanguage.bind(watchlistStatus, () => [stockText(message, label), stockText(suffix)].filter(Boolean).join(" "));
   if (watchlistPanel.open) refreshMarket({ immediate: true });
 }
 
 function setStatus(state, text) {
   status.dataset.state = state;
-  status.textContent = text;
+  stockLanguage.bind(status, text);
 }
 
 function previousQuoteNotice() {
-  return quote ? " 仍显示 " + quote.code + " 的上次行情。" : "";
+  return quote ? " " + stockText("仍显示 {0} 的上次行情。", quote.code) : "";
 }
 
 function display(value, format, unit = "") {
@@ -219,9 +225,9 @@ function renderBrief(brief) {
   time.hidden = !data;
   time.dateTime = data?.time ?? "";
   time.textContent = data ? data.time.slice(5, 19).replace("T", " ") : "";
-  time.title = STOCK_MARKETS[market].zone + (market === "jp" || market === "kr" ? " · 行情可能延迟" : "");
+  time.title = stockText(STOCK_MARKETS[market].zone) + (market === "jp" || market === "kr" ? " · " + stockText("行情可能延迟") : "");
   note.dataset.stale = String(missed);
-  note.textContent = missed ? (data ? "未更新" : "暂不可用") : (data ? "" : "等待行情");
+  note.textContent = stockText(missed ? (data ? "未更新" : "暂不可用") : (data ? "" : "等待行情"));
   note.hidden = !note.textContent;
 }
 
@@ -270,14 +276,14 @@ async function refreshMarket({ allSaved = false, immediate = false } = {}) {
     }
   }
   for (const brief of document.querySelectorAll(".as-brief")) renderBrief(brief);
-  marketStatus.textContent = (missed ? "有行情未更新，可稍后重试。" : "") + indexStorageNotice;
+  stockLanguage.bind(marketStatus, () => [stockText(missed ? "有行情未更新，可稍后重试。" : ""), stockText(indexStorageNotice)].filter(Boolean).join(" "));
   if (!document.hidden) marketTimer = setTimeout(refreshMarket, pollMs);
 }
 
 function renderQuote(data) {
   const market = marketForSymbol(data.symbol);
   stockName.textContent = data.name;
-  byId("stock-code").textContent = exchanges[data.market] + " " + data.code;
+  byId("stock-code").textContent = stockText(exchanges[data.market]) + " " + data.code;
   byId("quote-price").textContent = display(data.price, priceFormat);
   byId("change-value").textContent = display(data.change, signedFormat);
   byId("change-percent").textContent = display(data.changePercent, signedFormat, "%");
@@ -285,21 +291,23 @@ function renderQuote(data) {
   priceMove.dataset.trend = direction > 0 ? "up" : direction < 0 ? "down" : "flat";
   quoteTime.dateTime = data.time;
   quoteTime.textContent = data.time.slice(0, 19).replace("T", " ");
-  quoteTime.title = STOCK_MARKETS[market].zone;
-  quoteSource.textContent = ["腾讯", STOCK_MARKETS[market].zone, data.currency,
-    market === "jp" || market === "kr" ? "行情可能延迟" : ""].filter(Boolean).join(" · ");
+  quoteTime.title = stockText(STOCK_MARKETS[market].zone);
+  quoteSource.textContent = [stockText("腾讯"), quoteTime.title, data.currency,
+    market === "jp" || market === "kr" ? stockText("行情可能延迟") : ""].filter(Boolean).join(" · ");
   byId("previous-close").textContent = display(data.previousClose, priceFormat);
   byId("open-price").textContent = display(data.open, priceFormat);
   byId("high-price").textContent = display(data.high, priceFormat);
   byId("low-price").textContent = display(data.low, priceFormat);
-  byId("volume").textContent = display(data.volume, quantityFormat, " " + data.volumeUnit);
+  byId("volume").textContent = display(data.volume, quantityFormat, " " + stockText(data.volumeUnit));
 
   const amount = byId("turnover");
-  const divisor = data.turnover >= 1e8 ? 1e8 : data.turnover >= 1e4 ? 1e4 : 1;
-  const scale = divisor === 1e8 ? " 亿" : divisor === 1e4 ? " 万" : "";
-  const unit = data.currency === "CNY" ? (scale || " ") + "元" : scale + (data.currency ? " " + data.currency : "");
+  const scales = stockLocale === "en" ? [[1e9, "B"], [1e6, "M"], [1e3, "K"]]
+    : [[1e8, stockLocale === "ja" ? " 億" : " 亿"], [1e4, " 万"]];
+  const [divisor, scale] = scales.find(([threshold]) => data.turnover >= threshold) ?? [1, ""];
+  const currency = data.currency === "CNY" && stockLocale !== "en" ? "元" : data.currency;
+  const unit = currency === "元" ? (scale || " ") + currency : scale + (currency ? " " + currency : "");
   amount.textContent = display(data.turnover === null ? null : data.turnover / divisor, moneyFormat, unit);
-  amount.title = display(data.turnover, moneyFormat, data.currency === "CNY" ? " 元" : data.currency ? " " + data.currency : "");
+  amount.title = display(data.turnover, moneyFormat, currency ? " " + currency : "");
   renderWatchButton();
   result.hidden = false;
 }
@@ -310,7 +318,7 @@ async function loadQuote(symbol, trigger) {
   const request = new AbortController();
   pending = request;
   refreshButton.setAttribute("aria-disabled", "true");
-  setStatus("loading", preservePrevious ? "正在刷新行情…" : "正在查询腾讯行情…" + previousQuoteNotice());
+  setStatus("loading", preservePrevious ? "正在刷新行情…" : () => stockText("正在查询腾讯行情…") + previousQuoteNotice());
   const response = await fetchQuote(symbol, { signal: request.signal });
   if (pending !== request) return;
   pending = undefined;
@@ -327,7 +335,7 @@ async function loadQuote(symbol, trigger) {
       ? response.data.price === null && previous.price !== null
         ? "腾讯未返回最新价，已保留上次行情。"
         : "腾讯返回的行情时间早于上一次，已保留较新的行情。"
-      : (errors[response.error] ?? errors.service) + previousQuoteNotice();
+      : () => stockText(errors[response.error] ?? errors.service) + previousQuoteNotice();
     setStatus("error", message);
     return;
   }
@@ -342,8 +350,7 @@ async function loadQuote(symbol, trigger) {
   if (trigger !== refreshButton && document.activeElement === trigger) stockName.focus();
 }
 
-form.addEventListener("submit", event => {
-  event.preventDefault();
+function searchQuote() {
   const market = marketSelect.value;
   const symbol = normalizeSymbol(queryInput.value, market);
   if (!symbol) {
@@ -352,13 +359,24 @@ form.addEventListener("submit", event => {
     refreshButton.removeAttribute("aria-disabled");
     queryInput.setAttribute("aria-invalid", "true");
     const { label, examples } = STOCK_MARKETS[market];
-    setStatus("error", "请输入 " + label + "代码，如 " + examples.join(" 或 ") + "。" + previousQuoteNotice());
+    setStatus("error", () => stockText("请输入 {0}代码，如 {1}。", stockText(label), examples.join(" " + stockText("或") + " ")) + previousQuoteNotice());
     queryInput.focus();
     return;
   }
   queryInput.removeAttribute("aria-invalid");
   setSearchMarket(marketForSymbol(symbol));
   loadQuote(symbol, document.activeElement);
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  searchQuote();
+});
+byId("query-button").addEventListener("click", searchQuote);
+queryInput.addEventListener("keydown", event => {
+  if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  searchQuote();
 });
 
 function resetLookup() {
@@ -366,7 +384,7 @@ function resetLookup() {
   pending = undefined;
   refreshButton.removeAttribute("aria-disabled");
   queryInput.removeAttribute("aria-invalid");
-  setStatus("", previousQuoteNotice().trim());
+  setStatus("", () => previousQuoteNotice().trim());
 }
 queryInput.addEventListener("input", resetLookup);
 marketSelect.addEventListener("change", () => {
@@ -416,7 +434,7 @@ function renderIndices() {
     const card = document.createElement("div");
     card.className = "as-index-card";
     card.dataset.symbol = symbol;
-    card.textContent = MARKET_INDICES[symbol].name;
+    card.textContent = stockText(MARKET_INDICES[symbol].name);
     card.append(makeBrief(symbol));
     return card;
   }));
@@ -425,7 +443,7 @@ function renderIndices() {
 for (const [slot, select] of indexSelectors.entries()) {
   for (const [market, { label }] of Object.entries(STOCK_MARKETS)) {
     const group = document.createElement("optgroup");
-    group.label = label;
+    group.dataset.marketLabel = label;
     for (const [symbol, index] of Object.entries(MARKET_INDICES)) {
       if (index.market === market) group.append(new Option(index.name, symbol));
     }
@@ -442,13 +460,23 @@ for (const [slot, select] of indexSelectors.entries()) {
     } catch {
       indexStorageNotice = "指数选择仅保留在当前页面。";
     }
-    marketStatus.textContent = indexStorageNotice;
+    stockLanguage.bind(marketStatus, indexStorageNotice);
     renderIndices();
     refreshMarket({ immediate: true });
   });
 }
-setSearchMarket(marketSelect.value);
-renderIndices();
+observePluginLanguage("cloveric.a-share", language => {
+  stockLocale = language;
+  stockLanguage.setLanguage(language);
+  for (const select of indexSelectors) {
+    for (const group of select.querySelectorAll("optgroup")) group.label = stockText(group.dataset.marketLabel);
+    for (const option of select.options) option.textContent = stockText(MARKET_INDICES[option.value].name);
+  }
+  setSearchMarket(marketSelect.value);
+  renderIndices();
+  renderWatchlist();
+  if (quote) renderQuote(quote);
+});
 readWatchlist();
 renderWatchlist();
 refreshMarket({ immediate: true });

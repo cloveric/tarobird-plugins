@@ -1,7 +1,11 @@
 import { findPlaces, loadWeather, normalizeCity } from "./weather-api.mjs";
 import { chartHourAt, paintWeatherSymbol, paintWeatherTimeline } from "./weather-graphics.mjs";
 import { MAX_WEATHER_PLACES, WEATHER_PLACES_KEY, openWeatherPlaceStorage, parseWeatherPlaces, weatherPlaceKey } from "./weather-places.mjs";
+import { createPluginCopy, observePluginLanguage } from "../scripts/plugin-locale.mjs";
+import { weatherCopy } from "./messages.mjs";
 
+const weatherLanguage = createPluginCopy(weatherCopy);
+const weatherText = weatherLanguage.text;
 const byId = id => document.getElementById(id);
 const cityHome = byId("city-home");
 const searchForm = byId("search-form");
@@ -34,9 +38,8 @@ const weatherErrors = {
   invalidResponse: "天气服务返回的数据不完整，请稍后重试。",
   service: "天气服务暂时不可用，请稍后重试。",
 };
-const dateFormat = new Intl.DateTimeFormat("zh-CN", {
-  timeZone: "UTC", month: "numeric", day: "numeric", weekday: "short",
-});
+let weatherLocale = "zh";
+let dateFormat;
 const numberFormat = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 1 });
 const unitText = (value, unit) => value === null ? "—" : numberFormat.format(value) + unit;
 const periodNames = ["凌晨", "上午", "下午", "晚间"];
@@ -51,9 +54,9 @@ let placeStorage;
 let placesReady = false;
 let savingPlaces = false;
 
-function showStatus(element, state, text) {
+function showStatus(element, state, message, values = [], suffix = "") {
   element.dataset.state = state;
-  element.textContent = text;
+  weatherLanguage.bind(element, () => [weatherText(message, ...values), weatherText(suffix)].filter(Boolean).join(" "));
 }
 
 function cancelWeather() {
@@ -63,7 +66,7 @@ function cancelWeather() {
 }
 
 function previousWeatherNotice() {
-  return result.hidden ? "" : " 仍显示上次获取的天气。";
+  return result.hidden ? "" : "仍显示上次获取的天气。";
 }
 
 function appendText(parent, tag, className, text) {
@@ -75,7 +78,11 @@ function appendText(parent, tag, className, text) {
 }
 
 function placeTitle(place) {
-  return place.label.split(" · ", 1)[0];
+  return localizedPlace(place).split(" · ", 1)[0];
+}
+
+function localizedPlace(place) {
+  return weatherPlaceKey(place) === weatherPlaceKey(shanghai) ? weatherText(shanghai.label) : place.label;
 }
 
 function placeRegion(label) {
@@ -83,16 +90,17 @@ function placeRegion(label) {
 }
 
 function placeLabel(place, places) {
-  return places.some(other => other !== place && other.label === place.label)
-    ? place.label + " · " + place.latitude + "°, " + place.longitude + "°"
-    : place.label;
+  const label = localizedPlace(place);
+  return places.some(other => other !== place && localizedPlace(other) === label)
+    ? label + " · " + place.latitude + "°, " + place.longitude + "°"
+    : label;
 }
 
 function shortcutTitle(place, namesakes, fullName) {
   const name = placeTitle(place);
   if (!namesakes.length) return name;
-  const distinctRegion = placeRegion(place.label).split(" · ").find(region =>
-    region && namesakes.every(other => !placeRegion(other.label).split(" · ").includes(region)));
+  const distinctRegion = placeRegion(localizedPlace(place)).split(" · ").find(region =>
+    region && namesakes.every(other => !placeRegion(localizedPlace(other)).split(" · ").includes(region)));
   return distinctRegion ? name + " · " + distinctRegion : fullName;
 }
 
@@ -123,10 +131,11 @@ function renderSavedPlaces() {
   recommended.hidden = savedPlaces.places.length > 0 || currentKey === weatherPlaceKey(shanghai);
   if (recentUnsaved) {
     byId("recent-place-name").textContent = placeTitle(currentPlace);
-    byId("recent-place-region").textContent = placeRegion(currentPlace.label);
-    recentPlaceButton.setAttribute("aria-label", "查看天气，" + currentPlace.label);
-    recentPlaceButton.title = currentPlace.label;
-    favoriteButton.setAttribute("aria-label", "加入常用地点，" + currentPlace.label);
+    const label = localizedPlace(currentPlace);
+    byId("recent-place-region").textContent = placeRegion(label);
+    recentPlaceButton.setAttribute("aria-label", weatherText("查看天气，{0}", label));
+    recentPlaceButton.title = label;
+    favoriteButton.setAttribute("aria-label", weatherText("加入常用地点，{0}", label));
   }
   favoriteButton.disabled = !placesReady || savingPlaces;
 
@@ -150,8 +159,8 @@ function renderSavedPlaces() {
     const region = placeRegion(fullName);
     if (region) appendText(row, "span", "wx-managed-region", region);
     const actions = appendText(row, "div", "wx-managed-actions", "");
-    const remove = placeButton(actions, place, "移除", "wx-manage-action", "remove", () => void updateSavedPlaces("remove", place));
-    remove.setAttribute("aria-label", "移除常用地点，" + fullName);
+    const remove = placeButton(actions, place, weatherText("移除"), "wx-manage-action", "remove", () => void updateSavedPlaces("remove", place));
+    remove.setAttribute("aria-label", weatherText("移除常用地点，{0}", fullName));
     management.push(row);
   }
   savedPlacesSection.hidden = shortcuts.length === 0;
@@ -190,11 +199,11 @@ async function updateSavedPlaces(action, place) {
         return;
       }
       next.places = [...savedPlaces.places, place];
-      message = "已收藏" + name + "。";
+      message = "已收藏{0}。";
     } else if (action === "remove" && exists) {
       next.places = savedPlaces.places.filter(entry => weatherPlaceKey(entry) !== key);
       if (next.defaultKey === key) next.defaultKey = null;
-      message = "已移除" + name + "。";
+      message = "已移除{0}。";
     }
     if (!message) return;
     savedPlaces = next;
@@ -205,8 +214,8 @@ async function updateSavedPlaces(action, place) {
         placeStorage = undefined;
       }
     }
-    const feedback = placeStorage ? message : message + " 本机存储不可用，改动仅在当前窗口有效。";
-    showStatus(placesFeedback, placeStorage ? "ok" : "warning", feedback);
+    showStatus(placesFeedback, placeStorage ? "ok" : "warning", message, [name],
+      placeStorage ? "" : "本机存储不可用，改动仅在当前窗口有效。");
   } finally {
     savingPlaces = false;
     renderSavedPlaces();
@@ -237,7 +246,7 @@ function weatherSymbol(parent, name, { weatherCode, night }) {
 
 function redrawTimeline() {
   if (weather?.today.hours.length) {
-    paintWeatherTimeline(timeline, weather.today.hours, Number(hourControl.value), currentChartHour);
+    paintWeatherTimeline(timeline, weather.today.hours, Number(hourControl.value), currentChartHour, weatherText);
   }
 }
 
@@ -246,8 +255,8 @@ function showTimelineHour(index) {
   if (!hour) return;
   const label = hour.time.slice(11);
   const temperature = unitText(hour.temperature, "°C");
-  const condition = hour.condition ?? "天气暂无";
-  const rain = hour.precipitationProbability === null ? "降水概率暂无" : "降水 " + unitText(hour.precipitationProbability, "%");
+  const condition = weatherText(hour.condition ?? "天气暂无");
+  const rain = hour.precipitationProbability === null ? weatherText("降水概率暂无") : weatherText("降水 {0}", unitText(hour.precipitationProbability, "%"));
   const time = byId("chart-time");
   time.textContent = label;
   time.dateTime = hour.time;
@@ -256,8 +265,8 @@ function showTimelineHour(index) {
   byId("chart-precipitation").textContent = rain;
   paintWeatherSymbol(byId("chart-icon"), hour.weatherCode, hour.night);
   hourControl.value = index;
-  const spokenTemperature = hour.temperature === null ? "气温暂无" : temperature;
-  hourControl.setAttribute("aria-valuetext", [label, spokenTemperature, condition, rain].join("，"));
+  const spokenTemperature = hour.temperature === null ? weatherText("气温暂无") : temperature;
+  hourControl.setAttribute("aria-valuetext", [label, spokenTemperature, condition, rain].join(weatherLocale === "en" ? ", " : "，"));
   redrawTimeline();
 }
 
@@ -279,11 +288,11 @@ function syncTodayLabel() {
     }
   }
   const title = byId("today-title");
-  const label = isToday ? "今天" : "上次预报";
+  const label = weatherText(isToday ? "今天" : "上次预报");
   if (title.textContent !== label) title.textContent = label;
   byId("today-is-stale").hidden = isToday;
   const now = byId("current-label");
-  const currentLabel = isToday ? "现在" : "上次实况";
+  const currentLabel = weatherText(isToday ? "现在" : "上次实况");
   if (now.textContent !== currentLabel) now.textContent = currentLabel;
   currentChartHour = isToday ? hour : -1;
   markCurrentTime(byId("today-periods"), Math.floor(currentChartHour / 6));
@@ -307,13 +316,13 @@ function renderPeriod(hours, index) {
   const sample = hours[3].condition ? hours[3] : hours.find(hour => hour.condition);
   const low = complete ? Math.min(...temperatures) : null;
   const high = complete ? Math.max(...temperatures) : null;
-  appendText(item, "span", "wx-period-name", periodNames[index]);
+  appendText(item, "span", "wx-period-name", weatherText(periodNames[index]));
   if (sample) weatherSymbol(item, "wx-period-icon", sample);
-  appendText(item, "span", "wx-period-condition", sample?.condition ?? "—");
+  appendText(item, "span", "wx-period-condition", weatherText(sample?.condition ?? "—"));
   const compactRange = !complete ? "—" : Math.round(low) === Math.round(high)
-    ? Math.round(high) + "°" : Math.round(low) + "–" + Math.round(high) + "°";
+    ? Math.round(high) + "°" : Math.round(low) + (high < 0 ? "° ~ " : "–") + Math.round(high) + "°";
   const reading = appendText(item, "span", "wx-period-temperature", compactRange);
-  if (complete) reading.title = unitText(low, "°C") + " 至 " + unitText(high, "°C");
+  if (complete) reading.title = weatherText("{0} 至 {1}", unitText(low, "°C"), unitText(high, "°C"));
   return item;
 }
 
@@ -321,8 +330,8 @@ function renderHour(hour) {
   const item = document.createElement("li");
   appendText(item, "time", "wx-hour-time", hour.time.slice(11)).dateTime = hour.time;
   appendText(item, "span", "wx-hour-temperature", unitText(hour.temperature, "°C"));
-  appendText(item, "span", "wx-hour-condition", hour.condition ?? "—");
-  appendText(item, "span", "wx-hour-precipitation", "降水 " + unitText(hour.precipitationProbability, "%"));
+  appendText(item, "span", "wx-hour-condition", weatherText(hour.condition ?? "—"));
+  appendText(item, "span", "wx-hour-precipitation", weatherText("降水 {0}", unitText(hour.precipitationProbability, "%")));
   return item;
 }
 
@@ -336,7 +345,7 @@ function renderToday(today) {
   date.textContent = formatDate(today.date);
   byId("today-low").textContent = unitText(today.low, "°C");
   byId("today-high").textContent = unitText(today.high, "°C");
-  byId("today-condition").textContent = today.condition ?? "—";
+  byId("today-condition").textContent = weatherText(today.condition ?? "—");
   byId("today-precipitation").textContent = unitText(today.precipitationProbability, "%");
   const hasHours = today.hours.length > 0;
   byId("today-no-hours").hidden = hasHours;
@@ -358,7 +367,7 @@ function renderForecast(today, days) {
     appendText(item, "time", "day-date", formatDate(day.date)).dateTime = day.date;
     const condition = appendText(item, "div", "day-weather", "");
     weatherSymbol(condition, "day-icon", day);
-    appendText(condition, "span", "day-condition", day.condition ?? "—");
+    appendText(condition, "span", "day-condition", weatherText(day.condition ?? "—"));
     const range = appendText(item, "div", "day-temperatures", "");
     appendText(range, "span", "day-low", unitText(day.low, "°"));
     const track = appendText(range, "span", "day-track", "");
@@ -369,19 +378,19 @@ function renderForecast(today, days) {
       bar.style.insetInlineEnd = ((minimum + span - day.high) * 100 / span) + "%";
     }
     appendText(range, "span", "day-high", unitText(day.high, "°"));
-    appendText(item, "span", "day-precipitation", "降水 " + unitText(day.precipitationProbability, "%"));
+    appendText(item, "span", "day-precipitation", weatherText("降水 {0}", unitText(day.precipitationProbability, "%")));
     return item;
   });
   byId("forecast-list").replaceChildren(...entries);
 }
 
 function renderWeather(place, { current, today, days }) {
-  locationName.textContent = place.label;
+  locationName.textContent = localizedPlace(place);
   const time = byId("weather-time");
   time.dateTime = current.localTime;
   time.textContent = current.localTime.slice(5).replace("-", "/").replace("T", " ");
   byId("current-temperature").textContent = unitText(current.temperature, "°C");
-  byId("current-condition").textContent = current.condition ?? "—";
+  byId("current-condition").textContent = weatherText(current.condition ?? "—");
   const currentIcon = byId("current-icon");
   currentIcon.closest("article").dataset.sky = current.night ? "night" : current.weatherCode >= 51 ? "rain" : "day";
   paintWeatherSymbol(currentIcon, current.weatherCode, current.night);
@@ -393,7 +402,7 @@ function renderWeather(place, { current, today, days }) {
 }
 
 function weatherError(error, status = searchStatus) {
-  showStatus(status, "error", (weatherErrors[error] ?? weatherErrors.service) + previousWeatherNotice());
+  showStatus(status, "error", weatherErrors[error] ?? weatherErrors.service, [], previousWeatherNotice());
 }
 
 function showWeatherDetails() {
@@ -470,8 +479,8 @@ async function searchWeather(trigger) {
   }
   const request = new AbortController();
   weatherRequest = request;
-  showStatus(searchStatus, "loading", "正在查找城市…" + previousWeatherNotice());
-  const response = await findPlaces(city, { signal: request.signal });
+  showStatus(searchStatus, "loading", "正在查找城市…", [], previousWeatherNotice());
+  const response = await findPlaces(city, { signal: request.signal, language: weatherLocale });
   if (weatherRequest !== request) return;
   weatherRequest = undefined;
   if (!response.ok) {
@@ -480,7 +489,7 @@ async function searchWeather(trigger) {
   }
   const places = response.data;
   if (!places.length) {
-    showStatus(searchStatus, "empty", "没有找到这个地点。可试试「城市，省份」。" + previousWeatherNotice());
+    showStatus(searchStatus, "empty", "没有找到这个地点。可试试「城市，省份」。", [], previousWeatherNotice());
     return;
   }
   if (places.length === 1) {
@@ -488,7 +497,7 @@ async function searchWeather(trigger) {
     return;
   }
   renderPlaces(places);
-  showStatus(searchStatus, "", "找到 " + places.length + " 个地点，请选择。" + previousWeatherNotice());
+  showStatus(searchStatus, "", "找到 {0} 个地点，请选择。", [places.length], previousWeatherNotice());
   if (document.activeElement === trigger) placesList.querySelector("button")?.focus();
 }
 
@@ -562,5 +571,12 @@ window.addEventListener("pagehide", () => {
     showStatus(searchStatus, "", "");
     showStatus(detailStatus, "", "");
   }
+});
+observePluginLanguage("cloveric.weather", language => {
+  weatherLocale = language;
+  weatherLanguage.setLanguage(language);
+  dateFormat = new Intl.DateTimeFormat(language, { timeZone: "UTC", month: "numeric", day: "numeric", weekday: "short" });
+  renderSavedPlaces();
+  if (weather) renderWeather(currentPlace, weather);
 });
 void restoreSavedPlaces();

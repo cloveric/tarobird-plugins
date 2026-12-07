@@ -666,6 +666,87 @@ const forecast = {
   },
 };
 
+test("all seven tools adopt the host language and keep their open inputs", async ({ page }) => {
+  const tools = [
+    ["calculator", "[data-calculator-part=expression]", "12+3", "Calculator", "電卓", "计算器"],
+    ["currency-converter", "#currency-amount", "75", "Currency Converter", "通貨換算", "汇率换算"],
+    ["dictionary", "#term", "weather", "Dictionary", "辞書", "词典"],
+    ["weather", "#city-query", "Kyoto", "Weather", "天気", "天气查询"],
+    ["a-share", "#stock-query", "7203", "Stock Quotes", "株価情報", "股票行情"],
+    ["image-compressor", "#target-width", "", "Image Converter", "画像変換・圧縮", "图片压缩与转换"],
+    ["drawing-board", "#layer-name", "Custom ink layer", "Drawing Board", "お絵描きボード", "绘画板"],
+  ];
+  const ids = {
+    calculator: "tarobird.calculator", "currency-converter": "tarobird.currency-converter",
+    dictionary: "cloveric.dictionary", weather: "cloveric.weather", "a-share": "cloveric.a-share",
+    "image-compressor": "tarobird.image-compressor", "drawing-board": "tarobird.drawing-board",
+  };
+  await page.route("https://**/*", route => route.fulfill({ status: 503, headers: { "access-control-allow-origin": "*" } }));
+  await page.evaluate(() => {
+    const protocol = "tarobird.plugin.v1";
+    let guest;
+    let pluginId;
+    let hello;
+    window.mountLocaleTool = (html, id) => {
+      guest?.remove();
+      guest = document.createElement("iframe");
+      guest.title = "Tool";
+      guest.setAttribute("sandbox", "allow-scripts");
+      guest.style.cssText = "width:280px;height:720px;border:0";
+      pluginId = id;
+      hello = undefined;
+      guest.srcdoc = html;
+      document.body.append(guest);
+    };
+    window.pushPluginLocale = locale => {
+      guest.contentWindow.postMessage({ protocol, type: "host.context", locale }, "*");
+      guest.contentWindow.postMessage({ protocol, id: hello, ok: true, result: { pluginId, locale: "en" } }, "*");
+    };
+    window.addEventListener("message", event => {
+      const request = event.data;
+      if (event.source !== guest?.contentWindow || request?.protocol !== protocol || request.method !== "host.hello") return;
+      if (request.id === "standalone-plugin-locale") hello = request.id;
+      guest.contentWindow.postMessage({
+        protocol, id: request.id, ok: true, result: { pluginId, locale: "en", grantedCapabilities: [] },
+      }, "*");
+    });
+  });
+  const plugin = page.frameLocator('iframe[title="Tool"]');
+  const title = () => plugin.locator("html").evaluate(el => el.ownerDocument.title);
+  for (const [slug, selector, value, english, japanese, chinese] of tools) {
+    await test.step(slug, async () => {
+      const html = readFileSync(new URL(artifact(slug)), "utf8");
+      await page.evaluate(([html, id]) => window.mountLocaleTool(html, id), [html, ids[slug]]);
+      await expect.poll(title).toBe(english);
+      await expect(plugin.locator("html")).toHaveAttribute("lang", "en");
+      if (value) {
+        if (slug === "a-share") await plugin.locator("#stock-market").selectOption("jp");
+        await plugin.locator(selector).fill(value);
+      }
+      const errors = {
+        dictionary: ["#lookup", "#status", /temporarily unavailable/i, /一時的/],
+        "a-share": ["#query-button", "#quote-status", /temporarily unavailable/i, /一時的/],
+        weather: ["#search-button", "#search-status", /temporarily unavailable/i, /一時的/],
+      };
+      const error = errors[slug];
+      if (error) {
+        await plugin.locator(error[0]).click();
+        await expect(plugin.locator(error[1])).toContainText(error[2]);
+      }
+      await page.evaluate(() => window.pushPluginLocale("ja-JP"));
+      await expect.poll(title).toBe(japanese);
+      await expect(plugin.locator("html")).toHaveAttribute("lang", "ja");
+      if (error) await expect(plugin.locator(error[1])).toContainText(error[3]);
+      if (value) await expect(plugin.locator(selector)).toHaveValue(value);
+      expect(await plugin.locator("html").evaluate(el => el.scrollWidth === el.clientWidth)).toBe(true);
+      await page.evaluate(() => window.pushPluginLocale("zh-CN"));
+      await expect.poll(title).toBe(chinese);
+      await expect(plugin.locator("html")).toHaveAttribute("lang", "zh-CN");
+      if (value) await expect(plugin.locator(selector)).toHaveValue(value);
+    });
+  }
+});
+
 test("weather uses only Open-Meteo and keeps the forecast when a refresh fails", async ({ page }) => {
   const destinations = new Set();
   page.on("request", request => {
@@ -932,7 +1013,7 @@ test("weather saves and restores city shortcuts through the TaroBird storage bri
     window.addEventListener("message", event => {
       const request = event.data;
       if (event.source !== frame?.contentWindow || request?.protocol !== "tarobird.plugin.v1") return;
-      window.weatherStorageCalls.push([request.method, event.origin]);
+      if (request.id !== "standalone-plugin-locale") window.weatherStorageCalls.push([request.method, event.origin]);
       let result;
       if (request.method === "host.hello") {
         result = { pluginId: "cloveric.weather", grantedCapabilities: ["network.domains", "storage.device"] };

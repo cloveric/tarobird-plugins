@@ -1,6 +1,10 @@
 import { Drawing, boardWidth, boardHeight, layerLimit, brushes, shapes } from "./drawing.mjs";
 import { packProject, unpackProject, normalizeImage, migrateDraft, projectBytes } from "./project.mjs";
+import { createPluginCopy, observePluginLanguage } from "../scripts/plugin-locale.mjs";
+import { drawingCopy } from "./messages.mjs";
 
+const drawingLanguage = createPluginCopy(drawingCopy);
+const drawingText = drawingLanguage.text;
 const element = id => document.getElementById(id);
 const board = element("board");
 const color = element("color");
@@ -54,7 +58,13 @@ let nextLayer = 1;
 
 function say(message, state = "notice") {
   status.dataset.state = state;
-  status.textContent = message;
+  drawingLanguage.bind(status, message);
+}
+
+function displayedLayerName(name) {
+  const number = /^图层 (\d+)$/.exec(name)?.[1];
+  if (number) return drawingText("图层 {0}", number);
+  return name === "原草稿" ? drawingText(name) : name;
 }
 
 function refreshControls() {
@@ -72,7 +82,8 @@ function refreshControls() {
   removeLayer.disabled = busy || all.length === 1;
   raiseLayer.disabled = busy || index === all.length - 1;
   lowerLayer.disabled = busy || index === 0;
-  layerName.value = layer.name;
+  layerName.value = displayedLayerName(layer.name);
+  layerName.dataset.displayName = layerName.value;
   layerName.disabled = busy;
   transparent.checked = drawing.state.transparent;
   transparent.disabled = busy;
@@ -88,12 +99,13 @@ function syncLayers() {
     row.dataset.layerId = layer.id;
     const select = row.querySelector("[data-action=select]");
     const toggle = row.querySelector("[data-action=visibility]");
-    select.querySelector("[data-layer-name]").textContent = layer.name;
+    const name = displayedLayerName(layer.name);
+    select.querySelector("[data-layer-name]").textContent = name;
     select.setAttribute("aria-pressed", String(layer.id === drawing.state.active));
     select.disabled = busy;
     toggle.setAttribute("aria-pressed", String(layer.visible));
-    toggle.setAttribute("aria-label", (layer.visible ? "隐藏 " : "显示 ") + layer.name);
-    toggle.querySelector("[data-layer-visibility]").textContent = layer.visible ? "隐藏" : "显示";
+    toggle.setAttribute("aria-label", drawingText(layer.visible ? "隐藏 {0}" : "显示 {0}", name));
+    toggle.querySelector("[data-layer-visibility]").textContent = drawingText(layer.visible ? "隐藏" : "显示");
     toggle.disabled = busy;
     return row;
   });
@@ -118,7 +130,7 @@ function updatePaintControls() {
 
 function updateSize() {
   element("size-value").textContent = size.value + " px";
-  size.setAttribute("aria-valuetext", size.value + " 像素");
+  size.setAttribute("aria-valuetext", drawingText("{0} 像素", size.value));
 }
 
 function updateOpacity() {
@@ -153,7 +165,7 @@ function renderRecent() {
     button.style.setProperty("--swatch", hex);
     button.style.setProperty("--ink-swatch", hex);
     button.style.backgroundColor = hex;
-    button.setAttribute("aria-label", "最近用色 " + hex);
+    button.setAttribute("aria-label", drawingText("最近用色 {0}", hex));
     button.title = hex;
     return button;
   });
@@ -406,9 +418,9 @@ function saveDraft() {
     const data = packProject(drawing.state);
     if (data.length > projectBytes) throw new Error("Draft is too large");
     localStorage.setItem(draftKey, data);
-    draftStatus.textContent = "";
+    drawingLanguage.bind(draftStatus, "");
   } catch {
-    draftStatus.textContent = "本机草稿未更新，请保存工程。";
+    drawingLanguage.bind(draftStatus, "本机草稿未更新，请保存工程。");
   }
 }
 
@@ -428,7 +440,7 @@ function savePNG() {
   try {
     const data = drawing.png(drawing.state.transparent).toDataURL("image/png");
     if (!data.startsWith("data:image/png;base64,")) throw new Error("PNG encode failed");
-    downloadURL(data, "绘画板.png");
+    downloadURL(data, drawingText("绘画板") + ".png");
     say("已生成 PNG", "success");
   } catch {
     say("无法导出 PNG，请重试。", "error");
@@ -442,7 +454,7 @@ function saveDrawingFile() {
     const blob = new Blob([packProject(drawing.state)], { type: "application/octet-stream" });
     if (blob.size > projectBytes) throw new Error("Project is too large");
     const url = URL.createObjectURL(blob);
-    downloadURL(url, "绘画板.tarodraw");
+    downloadURL(url, drawingText("绘画板") + ".tarodraw");
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
     say("已生成可编辑工程", "success");
   } catch {
@@ -476,7 +488,7 @@ async function loadFile(input, isProject) {
     } else {
       const image = await normalizeImage(file);
       const name = Array.from(file.name.replace(/\.[^.]+$/, "")).slice(0, 12).join("").slice(0, 24);
-      appendLayer(image, name.trim() || "导入图片");
+      appendLayer(image, name.trim() || drawingText("导入图片"));
       say("已导入图片图层", "success");
     }
   } catch {
@@ -550,8 +562,8 @@ async function setup() {
   });
   layerName.addEventListener("change", () => {
     const name = layerName.value.trim();
-    if (!busy && activePointer === null && name && name !== drawing.layer.name) changeLayer(drawing.layer.id, { name });
-    else layerName.value = drawing.layer.name;
+    if (!busy && activePointer === null && name && name !== displayedLayerName(drawing.layer.name)) changeLayer(drawing.layer.id, { name });
+    else layerName.value = displayedLayerName(drawing.layer.name);
   });
   layerName.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.isComposing) layerName.blur();
@@ -629,4 +641,14 @@ async function setup() {
   syncLayers();
 }
 
+observePluginLanguage("tarobird.drawing-board", language => {
+  drawingLanguage.setLanguage(language);
+  updateSize();
+  if (!drawing) return;
+  const editingName = document.activeElement === layerName && layerName.value !== layerName.dataset.displayName;
+  const draftName = editingName ? layerName.value : undefined;
+  syncLayers();
+  if (draftName !== undefined) layerName.value = draftName;
+  renderRecent();
+});
 await setup();

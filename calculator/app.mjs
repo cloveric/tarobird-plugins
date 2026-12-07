@@ -1,4 +1,5 @@
 import { bindCalculator } from "./controller.mjs";
+import { observePluginLanguage } from "../scripts/plugin-locale.mjs";
 
 const root = document.querySelector("[data-calculator]");
 const calculator = bindCalculator(root, {
@@ -9,8 +10,9 @@ const calculator = bindCalculator(root, {
     return true;
   },
 });
-document.title = calculator.setLocale(navigator.language);
-document.documentElement.lang = root.lang;
+observePluginLanguage("tarobird.calculator", locale => {
+  document.title = calculator.setLocale(locale);
+});
 
 const dark = matchMedia("(prefers-color-scheme: dark)");
 function updateTheme() {

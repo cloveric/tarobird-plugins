@@ -3,7 +3,7 @@ import { buildStandalone } from "../scripts/build-standalone.mjs";
 await buildStandalone({
   directory: import.meta.url,
   slug: "calculator",
-  version: "1.2.1",
+  version: "1.3.0",
   icon: "calculator",
   title: "Calculator",
   titleZh: "计算器",

@@ -191,8 +191,9 @@ async function request(url, parse, { send = fetch, signal } = {}) {
 export async function findPlaces(city, options) {
   const query = normalizeCity(city);
   if (!query) return fail("invalidCity");
+  const language = ["en", "ja"].includes(options?.language) ? options.language : "zh";
   const search = name => {
-    const params = new URLSearchParams({ name, count: String(placeCount), language: "zh" });
+    const params = new URLSearchParams({ name, count: String(placeCount), language });
     return request(geocodingEndpoint + "?" + params, parsePlaces, options);
   };
   const result = await search(query);
@@ -202,17 +203,22 @@ export async function findPlaces(city, options) {
   // GeoNames may index a Chinese city with or without 市. Keep the region on every retry.
   const parts = query.split(",");
   const cityName = parts[0].trim();
-  const shortName = cityName.replace(/^(\p{Script=Han}{2,})[市县縣]$/u, "$1");
-  const cityForms = [shortName, shortName + "市"];
+  const tokyo = cityName === "東京" || cityName === "東京都";
+  const shortName = tokyo ? "東京" : cityName.replace(/^(\p{Script=Han}{2,})[市县縣]$/u, "$1");
+  const fullName = shortName + (tokyo ? "都" : "市");
+  const cityForms = [shortName, fullName];
   const isExactCity = match => cityForms.includes(match.majorCity);
   const canTryCityVariant = /^\p{Script=Han}{2,}$/u.test(cityName) && !/[县縣区區镇鎮乡鄉]$/u.test(cityName);
   const alternateCity = cityName === shortName ? cityForms[1] : cityForms[0];
+  const finishSearch = matches => !matches.length && language !== "zh" && /\p{Script=Han}/u.test(cityName)
+    ? findPlaces(city, { ...options, language: "zh" })
+    : placeResults(matches);
   if (parts.length === 1 && canTryCityVariant) {
     if (result.data.some(isExactCity)) return placeResults(result.data);
     const alternative = await search(alternateCity);
     if (options?.signal?.aborted) return fail("cancelled");
     if (!alternative.ok) return result.data.length ? placeResults(result.data) : alternative;
-    if (!result.data.length) return placeResults(alternative.data);
+    if (!result.data.length) return finishSearch(alternative.data);
     return placeResults([...alternative.data.filter(isExactCity), ...result.data]);
   }
   const shortRegion = parts[1]?.trim().replace(/^(\p{Script=Han}{2,}?)(?:省|(?:维吾尔|壮族|回族)?自治区)$/u, "$1");
@@ -223,7 +229,7 @@ export async function findPlaces(city, options) {
   const shortened = [shortName, shortRegion, ...parts.slice(2)].filter(part => part !== undefined).join(",");
   const alternatives = new Set([shortened]);
   if (qualifiedCity) {
-    alternatives.add(shortName + "市," + shortRegion);
+    alternatives.add(fullName + "," + shortRegion);
   }
   alternatives.delete(query);
   let matches = result.data;
@@ -237,7 +243,7 @@ export async function findPlaces(city, options) {
     const cities = reply.data.filter(isExactCity);
     if (cities.length) return placeResults([...cities, ...matches]);
   }
-  return placeResults(matches);
+  return finishSearch(matches);
 }
 
 export function loadWeather(place, options) {

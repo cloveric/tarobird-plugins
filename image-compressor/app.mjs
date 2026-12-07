@@ -1,6 +1,10 @@
 import { MAX_IMAGE_BYTES, MAX_IMAGE_EDGE, IMAGE_FORMATS, supportedDimensions, outputFilename } from "./image-compression.mjs";
 import { bmpFileSize, encodeConversion, inspectConversionImage, resizeImage } from "./conversion.mjs";
+import { createPluginCopy, observePluginLanguage } from "../scripts/plugin-locale.mjs";
+import { imageCopy } from "./messages.mjs";
 
+const imageLanguage = createPluginCopy(imageCopy);
+const imageText = imageLanguage.text;
 const element = id => document.getElementById(id);
 const input = element("image-file");
 const picker = element("choose-image");
@@ -50,8 +54,8 @@ function imageDescription(width, height, bytes) {
   return width + " × " + height + " · " + byteLabel(bytes);
 }
 
-function showStatus(node, message, state = "") {
-  if (node.textContent !== message) node.textContent = message;
+function showStatus(node, message, state = "", ...values) {
+  imageLanguage.bind(node, message, ...values);
   node.dataset.state = state;
 }
 
@@ -66,9 +70,9 @@ function renderPreview() {
   const isOutput = selected === output;
   if (preview.getAttribute("src") !== selected.url) preview.src = selected.url;
   previewBox.style.setProperty("--ratio", String(selected.width / selected.height));
-  preview.alt = isOutput ? "转换后图片预览" : "原图预览";
-  previewTitle.textContent = isOutput && output.revision !== revision ? "上次输出预览"
-    : isOutput ? "输出预览" : "原图预览";
+  preview.alt = imageText(isOutput ? "转换后图片预览" : "原图预览");
+  imageLanguage.bind(previewTitle, isOutput && output.revision !== revision ? "上次输出预览"
+    : isOutput ? "输出预览" : "原图预览");
   viewSource.setAttribute("aria-pressed", String(!isOutput));
   viewOutput.setAttribute("aria-pressed", String(isOutput));
   viewOutput.disabled = !output;
@@ -81,7 +85,7 @@ function invalidateOutput() {
   download.removeAttribute("href");
   download.removeAttribute("download");
   download.setAttribute("aria-disabled", "true");
-  element("result-label").textContent = "输出";
+  imageLanguage.bind(element("result-label"), "输出");
   resultMeta.textContent = "—";
   renderPreview();
 }
@@ -115,7 +119,7 @@ function renderSettings(mode, type) {
     "image/webp": "支持透明，适合缩小文件体积。",
     "image/bmp": "无压缩位图，透明区域会填白。",
   };
-  formatNote.textContent = notes[type];
+  imageLanguage.bind(formatNote, notes[type]);
   formatNote.hidden = false;
 }
 
@@ -181,7 +185,7 @@ async function processOutput() {
     output = { url: URL.createObjectURL(blob), width: task.width, height: task.height, revision: task.revision };
     renderPreview();
     if (oldUrl) URL.revokeObjectURL(oldUrl);
-    element("result-label").textContent = "输出 · " + IMAGE_FORMATS[task.type].label;
+    imageLanguage.bind(element("result-label"), "输出 · {0}", IMAGE_FORMATS[task.type].label);
     resultMeta.textContent = imageDescription(task.width, task.height, blob.size);
     download.href = output.url;
     download.download = outputFilename(source.file.name, task.type);
@@ -189,7 +193,7 @@ async function processOutput() {
     const difference = 100 * (source.file.size - blob.size) / source.file.size;
     const change = formatNumber.format(Math.abs(difference));
     showStatus(status, Number(change) === 0 ? "输出体积与原图接近。"
-      : "体积" + (difference > 0 ? "减少 " : "增加 ") + change + "%。", difference >= 0 ? "success" : "notice");
+      : difference > 0 ? "体积减少 {0}%。" : "体积增加 {0}%。", difference >= 0 ? "success" : "notice", change);
   } catch {
     if (task.revision === revision) showStatus(status, "生成失败。可试试缩小尺寸或换一种格式。", "error");
   } finally {
@@ -258,12 +262,12 @@ async function chooseFile(files) {
   lock.checked = true;
   const label = IMAGE_FORMATS[info.type]?.label ?? "GIF";
   element("file-kind").textContent = label;
-  element("source-label").textContent = "原图 · " + label;
+  imageLanguage.bind(element("source-label"), "原图 · {0}", label);
   element("source-meta").textContent = imageDescription(source.width, source.height, file.size);
   filename.textContent = file.name;
   filename.title = file.name;
   dropZone.dataset.loaded = "true";
-  picker.textContent = "换一张";
+  imageLanguage.bind(picker, "换一张");
   picker.className = "secondary";
   workspace.hidden = false;
   showStatus(fileStatus, "");
@@ -326,6 +330,10 @@ probe.width = probe.height = 1;
 for (const format of formats) {
   if (format.value === "image/bmp") continue;
   format.disabled = !probe.toDataURL(format.value).startsWith("data:" + format.value + ";");
-  if (format.disabled) format.nextElementSibling.querySelector("small").textContent = "当前不支持";
+  if (format.disabled) imageLanguage.bind(format.nextElementSibling.querySelector("small"), "当前不支持");
 }
 if (formats.some(format => format.checked && format.disabled)) formats.find(format => !format.disabled).checked = true;
+observePluginLanguage("tarobird.image-compressor", language => {
+  imageLanguage.setLanguage(language);
+  renderPreview();
+});

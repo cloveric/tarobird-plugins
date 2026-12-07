@@ -1619,6 +1619,10 @@
         gap: 5px;
       }
 
+      html:is([lang="en"], [lang="ja"]) .as-query-grid {
+        grid-template-columns: 96px minmax(0, 1fr);
+      }
+
       .as-field {
         gap: 4px;
       }
@@ -1895,7 +1899,7 @@
               placeholder="600519 / AAPL"
               aria-describedby="quote-status"
             >
-            <button type="submit" id="query-button" class="as-submit-btn">查询</button>
+            <button type="button" id="query-button" class="as-submit-btn">查询</button>
           </div>
         </div>
       </div>
@@ -1986,7 +1990,7 @@
     <section id="market-overview" class="as-market-overview" aria-labelledby="market-heading">
       <div class="as-market-heading">
         <h2 id="market-heading">大盘指数</h2>
-        <button type="button" id="market-refresh" class="as-refresh-btn">刷新指数与自选</button>
+        <button type="button" id="market-refresh" class="as-refresh-btn" title="刷新全部指数和自选股">刷新指数与自选</button>
       </div>
       <div id="market-indices" class="as-index-grid"></div>
       <details id="index-picker" class="as-index-picker">

@@ -116,6 +116,7 @@
 
     .board-header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 12px;
       min-height: 55px;
@@ -140,6 +141,10 @@
       gap: 3px;
       min-width: 0;
     }
+
+    .header-actions { flex: 0 0 auto; flex-wrap: wrap; max-width: 100%; }
+    .header-actions > div { flex: 0 0 auto; }
+    .export-short { display: none; }
 
     .btn,.file-actions .btn {
       display: inline-flex;
@@ -228,6 +233,8 @@
       font-size: 10px;
       line-height: 1.15;
     }
+
+    .brush-head { display: grid; justify-items: center; gap: 2px; }
 
     .btn-tool[aria-pressed=true] {
       background: var(--active);
@@ -476,6 +483,7 @@
     }
 
     .layer-toolbar {
+      flex-wrap: wrap;
       margin-top: 5px;
       justify-content: start;
     }
@@ -571,6 +579,7 @@
     .board-footer {
       position: relative;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       gap: 10px;
       align-items: flex-start;
@@ -680,7 +689,7 @@
         padding: 2px 4px;
         min-width: 26px;
       }
-      .file-actions .btn span,.history-group .btn span,.export-prefix {
+      .file-actions .btn span,.history-group .btn span {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -689,6 +698,8 @@
         clip-path: inset(50%);
         white-space: nowrap;
       }
+      .export-full { display: none; }
+      .export-short { display: inline; }
       .history-group {
         margin: 0 2px;
         padding: 0 2px;
@@ -754,6 +765,12 @@
       .context-options {
         margin-bottom: 5px;
       }
+    }
+    @media (min-width: 761px) {
+      html[lang="en"] .studio { grid-template-columns: 66px minmax(0, 1fr) 245px; }
+    }
+    @media (max-width: 400px) {
+      html[lang="en"] .tool-rail { grid-template-columns: minmax(0, 1fr); }
     }
 
     @media (pointer:coarse) {
@@ -963,13 +980,13 @@
       </div>
 
         <div class="export-group">
-          <button id="export" class="btn btn-primary" type="button" disabled>
+          <button id="export" class="btn btn-primary" type="button" aria-label="导出 PNG" disabled>
             <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
               <path d="M8 2.25v7.5"/>
               <path d="m4.75 6.75 3.25 3.25 3.25-3.25"/>
               <path d="M2.5 11.75v1a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1"/>
             </svg>
-            <span><span class="export-prefix">导出 </span>PNG</span>
+            <span class="export-full">导出 PNG</span><span class="export-short" aria-hidden="true">PNG</span>
           </button>
         </div>
       </div>

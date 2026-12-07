@@ -1244,7 +1244,7 @@
 
     .wx-today-hours > li {
       display: grid;
-      grid-template-columns: 2.7rem 2.9rem minmax(0, 1fr) 3.55rem;
+      grid-template-columns: auto minmax(3.4rem, auto) minmax(0, 1fr) auto;
       gap: 6px;
       align-items: baseline;
       padding: 6px 2px;
@@ -1253,6 +1253,15 @@
     }
 
     .wx-hour-precipitation { text-align: end; }
+    .wx-hour-temperature, .wx-hour-precipitation { white-space: nowrap; }
+
+    @container wx-shell (max-width: 296px) {
+      .wx-today-hours > li {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        row-gap: 3px;
+      }
+      .wx-hour-condition { grid-row: 2; grid-column: 1 / -1; }
+    }
 
     .wx-today-hours > li:last-child {
       border-bottom: 0;
@@ -1555,6 +1564,7 @@
 
     .wx-city-home { gap: 12px; }
     .wx-saved-places { position: relative; }
+    .wx-saved-places > .wx-city-group-title { padding-inline-end: 74px; }
 
     .wx-city-group-title {
       margin: 0;

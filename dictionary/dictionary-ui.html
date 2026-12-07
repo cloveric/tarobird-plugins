@@ -497,6 +497,8 @@
       cursor: not-allowed;
     }
 
+    [data-dictionary-part="usage-button"], .dict-key-actions .dict-btn { white-space: normal; }
+
     .dict-copy-btn[data-state="copied"] {
       color: var(--dict-success);
       background-color: var(--dict-success-bg);
@@ -1191,15 +1193,15 @@
             <select id="provider" class="dict-select" data-dictionary-part="provider">
               <option value="public" data-i18n="publicProvider" selected>Free English dictionary</option>
               <option value="microsoft" data-i18n="microsoftProvider">Microsoft English–Chinese</option>
-              <option value="deepseek">DeepSeek · API</option>
-              <option value="gemini">Google Gemini · API</option>
+              <option value="deepseek">DeepSeek</option>
+              <option value="gemini">Google Gemini</option>
             </select>
             <svg class="dict-select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4.5 6.25 8 9.75l3.5-3.5"></path>
             </svg>
           </div>
         </div>
-        <button type="submit" id="lookup" data-dictionary-part="lookup" class="dict-submit-btn">
+        <button type="button" id="lookup" data-dictionary-part="lookup" class="dict-submit-btn">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="7.25" cy="7.25" r="4.75"></circle>
             <path d="M13.5 13.5 10.65 10.65"></path>
@@ -1214,6 +1216,7 @@
             <select id="language" data-dictionary-part="language" class="dict-select">
               <option value="en" selected data-i18n="english">English</option>
               <option value="zh" data-i18n="chinese">Chinese</option>
+              <option value="ja" data-i18n="japanese">Japanese</option>
             </select>
             <svg class="dict-select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4.5 6.25 8 9.75l3.5-3.5"></path>
@@ -1298,7 +1301,7 @@
           <textarea id="sentence" class="dict-input dict-sentence" data-dictionary-part="sentence"
             rows="2" autocomplete="off" spellcheck="false" aria-describedby="context-status"></textarea>
         </div>
-        <button type="submit" class="dict-action-btn dict-context-submit" data-dictionary-part="explain" data-i18n="explain">Explain in context</button>
+        <button type="button" class="dict-action-btn dict-context-submit" data-dictionary-part="explain" data-i18n="explain">Explain in context</button>
         <div class="dict-usage-content dict-context-result" data-dictionary-part="context-content"></div>
         <p id="context-status" class="dict-status" data-dictionary-part="context-status" role="status" aria-atomic="true"></p>
       </form>

@@ -116,7 +116,7 @@ export function chartHourAt(canvas, clientX) {
   return Math.max(0, Math.min(23, Math.round(23 * (clientX - pageX - left) / span)));
 }
 
-export function paintWeatherTimeline(canvas, hours, selectedHour, currentHour) {
+export function paintWeatherTimeline(canvas, hours, selectedHour, currentHour, weatherText) {
   const { width, height } = canvas.getBoundingClientRect();
   if (!width || !height) return;
   const context = canvas.getContext("2d");
@@ -128,7 +128,7 @@ export function paintWeatherTimeline(canvas, hours, selectedHour, currentHour) {
   const colors = getComputedStyle(canvas);
   const color = name => colors.getPropertyValue("--wx-" + name).trim();
   const { left, span } = chartBounds(width);
-  const top = 22;
+  const top = 31;
   const bottom = height - 56;
   const rainBase = height - 25;
   const x = index => left + index * span / 23;
@@ -138,6 +138,10 @@ export function paintWeatherTimeline(canvas, hours, selectedHour, currentHour) {
   const lo = Math.floor(minimum) - 1;
   const hi = Math.ceil(maximum) + 1;
   const y = value => bottom - (value - lo) * (bottom - top) / (hi - lo);
+  function drawCentered(text, desiredX, baseline) {
+    const half = context.measureText(text).width / 2 + 1;
+    context.fillText(text, Math.max(half, Math.min(desiredX, width - half)), baseline);
+  }
 
   context.font = "11px system-ui, sans-serif";
   context.fillStyle = color("text-muted");
@@ -160,7 +164,7 @@ export function paintWeatherTimeline(canvas, hours, selectedHour, currentHour) {
     }
   } else {
     context.textAlign = "center";
-    context.fillText("暂无逐小时气温", left + span / 2, (top + bottom) / 2);
+    context.fillText(weatherText("暂无逐小时气温"), left + span / 2, (top + bottom) / 2, Math.max(1, span - 6));
   }
   context.textAlign = "center";
   for (const index of [0, 6, 12, 18, 23]) {
@@ -226,7 +230,7 @@ export function paintWeatherTimeline(canvas, hours, selectedHour, currentHour) {
       context.stroke();
       if (y(minimum) - y(maximum) < 28) continue;
       const displayTemperature = Math.round(temperature * 10) / 10;
-      const text = (temperature === minimum ? "低 " : "高 ") + displayTemperature + "°";
+      const text = weatherText(temperature === minimum ? "低" : "高") + " " + displayTemperature + "°";
       const textWidth = context.measureText(text).width + 8;
       const textX = Math.max(left, Math.min(cx - textWidth / 2, width - textWidth - 1));
       const textY = cy - 18;
@@ -250,7 +254,7 @@ export function paintWeatherTimeline(canvas, hours, selectedHour, currentHour) {
   context.globalAlpha = 1;
   if (peakRain > 0) {
     context.fillStyle = rain;
-    context.fillText(peakRain + "%", x(peakIndex), rainBase - 22 * peakRain / 100 - 6);
+    drawCentered(peakRain + "%", x(peakIndex), rainBase - 22 * peakRain / 100 - 6);
   }
 
   if (currentHour >= 0) {
@@ -262,7 +266,7 @@ export function paintWeatherTimeline(canvas, hours, selectedHour, currentHour) {
     context.lineTo(nowX, rainBase);
     context.stroke();
     context.fillStyle = accent;
-    context.fillText("现在", nowX, 8);
+    drawCentered(weatherText("现在"), nowX, 8);
   }
 
   const cursorX = x(selectedHour);

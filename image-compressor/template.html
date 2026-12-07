@@ -138,7 +138,7 @@
       box-shadow: var(--shadow);
     }
     .preview-panel { padding: 13px; }
-    .preview-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 11px; }
+    .preview-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 11px; }
     .heading { font-size: 14px; font-weight: 715; }
     .switch {
       display: flex;
@@ -223,6 +223,7 @@
       padding: 5px 2px;
       font-size: 12px;
       font-weight: 650;
+      overflow-wrap: anywhere;
     }
     .choice small { font-size: 10px; font-weight: 480; color: var(--muted); }
     .card input:checked + .choice { border-color: var(--accent); background: var(--active); color: var(--accent); }
@@ -246,7 +247,7 @@
       font-variant-numeric: tabular-nums;
     }
     .field input[aria-invalid=true] { border-color: var(--negative); }
-    .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+    .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; gap: 7px; }
     .aspect { font-size: 12px; display: flex; align-items: center; gap: 5px; }
     .aspect input,.quality input { accent-color: var(--accent); }
     .preset-label { margin-top: 8px; }
@@ -263,7 +264,7 @@
     #quality-value { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .quality input { width: 100%; margin: 0; min-height: 24px; }
     .actions { display: grid; gap: 7px; }
-    .download { display: grid; place-items: center; min-height: 39px; text-align: center; }
+    .download { display: grid; place-items: center; min-height: 39px; text-align: center; white-space: normal; }
     @media (max-width: 710px) {
       main { padding: 0 10px 12px; }
       .topbar { min-height: 48px; gap: 6px; }
@@ -278,6 +279,11 @@
       .metrics div + div { padding-inline-start: 7px; }
       .metrics dd { font-size: 12px; }
       .section + .section { margin-top: 10px; padding-top: 9px; }
+    }
+    @media (max-width: 360px) {
+      html:is([lang="en"], [lang="ja"]) .topbar { flex-wrap: wrap; justify-content: flex-start; gap: 3px 8px; padding-block: 6px; }
+      html:is([lang="en"], [lang="ja"]) .privacy { text-align: start; }
+      html:is([lang="en"], [lang="ja"]) :is(.modes, .formats) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (pointer: coarse) {
       .choice,.preset,.switch button,.secondary { min-height: 34px; }
