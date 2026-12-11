@@ -14,7 +14,9 @@ The seven tool panels use the current TaroBird language (Simplified Chinese, Eng
 
 ## How a file is trusted
 
-For marketplace extensions, the App carries the exact size and SHA-256 it accepts. Standalone releases publish their own size and SHA-256 for download verification.
+For marketplace extensions, TaroBird supports both its built-in catalog and the signed remote official catalog (`official-catalog.v1.json` + `official-catalog.v1.json.sig` under the `official-catalog-v1` release), signed with the TaroBird desktop update minisign key (`catalog:official-v1` + `catalog_version:<N>`). TaroBird verifies the catalog signature before trusting any entry and checks the exact `sizeBytes` and `SHA-256` of every downloaded artifact. See [`catalog/README.md`](catalog/README.md) for the machine-readable catalog specification (`catalog/official-catalog.spec.json`), build/verification tooling (`scripts/official-catalog.mjs`), and maintainer publishing checklist.
+
+Standalone releases also publish their own size and SHA-256 for manual download verification.
 
 ## Extensions
 
