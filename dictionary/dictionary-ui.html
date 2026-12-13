@@ -524,6 +524,38 @@
     }
 
     .dict-usage-content:empty { display: none; }
+    .dict-usage-content p, .dict-usage-content blockquote { margin: 0; }
+    .dict-usage-content .dict-example {
+      display: grid;
+      gap: 4px;
+      padding: 8px 10px;
+      min-width: 0;
+      background: var(--dict-bg-surface);
+      border-inline-start: 3px solid var(--dict-accent-soft-text);
+      border-radius: 0 8px 8px 0;
+      font-size: .875rem;
+      line-height: 1.5;
+    }
+    .dict-usage-content .dict-translation, .dict-usage-content > .dict-example-text {
+      font-size: .8125rem;
+      color: var(--dict-text-secondary);
+    }
+    .dict-usage > button::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      margin: -3px 1px 0 3px;
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg);
+    }
+    .dict-usage > button[aria-expanded=true] {
+      background: var(--dict-accent-soft-bg);
+      color: var(--dict-accent-soft-text);
+      border-color: var(--dict-accent-soft-border);
+    }
+    .dict-usage > button[aria-expanded=true]::after { transform: rotate(225deg); margin-top: 3px; }
+    .dict-usage:has(> button[hidden]) { display: none; }
     .dict-usage-heading { margin: 2px 0 0; font-size: 0.8125rem; }
     .dict-phrases { margin: 0; padding-inline-start: 1.25em; font-size: 0.8125rem; }
     .dict-sentence {
@@ -1150,9 +1182,42 @@
     .dict-submit-btn[aria-disabled="true"] {
       cursor: progress;
     }
-    .dict-key-help { color: var(--dict-accent-soft-text); }
-    .dict-attribution { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 8px 0 0; }
-    .dict-attribution a { display: inline-flex; align-items: center; min-height: 24px; }
+    .dict-term-wrap { position: relative; min-width: 0; }
+    .dict-term-wrap .dict-term-input { padding-inline-end: 38px; }
+    .dict-clear-term {
+      position: absolute;
+      inset-inline-end: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      color: var(--dict-text-secondary);
+      background: transparent;
+      cursor: pointer;
+      font: 20px/1 sans-serif;
+    }
+    .dict-clear-term:hover { background: var(--dict-bg-subtle); }
+    .dict-clear-term:focus-visible { outline: 2px solid var(--dict-accent-soft-text); }
+    .dict-key-help { color: var(--dict-accent-soft-text); text-underline-offset: 3px; }
+    .dict-attribution {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 10px;
+      margin: 2px 0 0;
+      padding-top: 5px;
+      border-top: 1px solid var(--dict-border-subtle);
+    }
+    .dict-attribution a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      color: var(--dict-text-secondary);
+      overflow-wrap: anywhere;
+    }
+    .dict-attribution a:hover { color: var(--dict-accent-soft-text); }
   </style>
 </head>
 <body class="dict-page">
@@ -1168,19 +1233,23 @@
     >
       <div class="dict-field">
         <label class="dict-field-label" for="term" data-i18n="term">Word or phrase</label>
-        <input
-          id="term" data-dictionary-part="term"
-          class="dict-input dict-term-input"
-          type="text"
-          inputmode="text"
-          enterkeyhint="search"
-          autocomplete="off"
-          autocapitalize="off"
-          autocorrect="off"
-          spellcheck="false"
-          placeholder="Enter word or phrase"
-          aria-describedby="status"
-        >
+        <div class="dict-term-wrap">
+          <input
+            id="term" data-dictionary-part="term"
+            class="dict-input dict-term-input"
+            type="text"
+            inputmode="text"
+            enterkeyhint="search"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="Enter word or phrase"
+            aria-describedby="status"
+          >
+          <button type="button" class="dict-clear-term" data-dictionary-part="clear-term"
+            data-i18n-label="clearTerm" aria-label="Clear search" hidden>×</button>
+        </div>
       </div>
 
       <div class="dict-controls-row">
@@ -1262,10 +1331,6 @@
         </header>
 
         <ol id="senses" data-dictionary-part="senses" class="dict-senses"></ol>
-        <p class="dict-key-note dict-attribution" data-dictionary-part="attribution" hidden>
-          <a class="dict-key-help" data-dictionary-part="entry-source" target="_blank" rel="noreferrer"></a>
-          <a class="dict-key-help" data-dictionary-part="entry-license" target="_blank" rel="noreferrer" hidden></a>
-        </p>
         <div class="dict-usage">
           <button type="button" class="dict-action-btn" data-dictionary-part="usage-button"
             data-i18n="usage" aria-controls="entry-usage" aria-expanded="false">Examples and phrases</button>
@@ -1274,6 +1339,10 @@
             <p class="dict-status" data-dictionary-part="usage-status" role="status" aria-atomic="true"></p>
           </div>
         </div>
+        <p class="dict-key-note dict-attribution" data-dictionary-part="attribution" hidden>
+          <a class="dict-key-help" data-dictionary-part="entry-source" target="_blank" rel="noreferrer"></a>
+          <a class="dict-key-help" data-dictionary-part="entry-license" target="_blank" rel="noreferrer" hidden></a>
+        </p>
       </article>
 
       <p
@@ -1342,7 +1411,7 @@
           <div class="dict-field" data-dictionary-part="region-field" hidden>
             <label class="dict-field-label" for="region" data-i18n="region">Azure region (leave blank for a global resource)</label>
             <input id="region" class="dict-input" data-dictionary-part="region" type="text"
-              maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="eastasia" aria-describedby="key-status">
+              autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="eastasia" aria-describedby="key-status">
           </div>
 
           <p class="dict-key-note">

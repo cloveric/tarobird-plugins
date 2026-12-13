@@ -129,6 +129,13 @@ test("dictionary copies the visible entry only after explicit confirmation", asy
   await reply(page, null, false);
   await expect(tool.locator("#status")).toContainText("复制不可用");
   await tool.locator("#copy").click();
+  await tool.locator('[data-dictionary-part="clear-term"]').click();
+  await tool.locator("#term").fill("harbor");
+  await tool.locator("#lookup").click();
+  await reply(page, true);
+  await expect(tool.locator("#copy")).toBeEnabled();
+  await expect(tool.locator("#status")).toBeEmpty();
+  await tool.locator("#copy").click();
   await reply(page, true);
   await expect(tool.locator("#status")).toContainText("已复制");
   expect(await page.evaluate(() => window.calls.find(c => c.method === "clipboard.write").text)).toContain("A sheltered port.");

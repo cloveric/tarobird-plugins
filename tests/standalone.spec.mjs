@@ -458,6 +458,8 @@ test("dictionary opens with a keyless public source and shows the returned entry
   await expect(dict("usage-content")).toContainText("There is a small charge.");
   expect(requests).toHaveLength(1);
   await verifyScreen(page, "16-dictionary-public", info);
+  const example = dict("usage-content").locator("blockquote");
+  expect(await example.evaluate(node => node.clientWidth / node.parentElement.clientWidth)).toBeGreaterThan(0.9);
   await dict("provider").selectOption("deepseek");
   await expect(dict("entry")).toBeHidden();
   await dict("provider").selectOption("public");
@@ -468,6 +470,41 @@ test("dictionary opens with a keyless public source and shows the returned entry
   await dict("term").fill("absentword");
   await dict("term").press("Enter");
   await expect(dict("status")).toContainText("没有找到词条");
+});
+
+test("dictionary clears safely, validates complete pastes and never replays a pending query to a different provider", async ({ page }) => {
+  const dict = name => part(page, "dictionary", name);
+  const requests = [];
+  await page.route("https://**/*", route => {
+    requests.push(route.request().url());
+    return route.fulfill({ status: 503 });
+  });
+  await page.goto(artifact("dictionary"));
+  await dict("term").fill("x".repeat(121));
+  await dict("term").press("Enter");
+  await expect(dict("status")).toContainText("120");
+  await dict("term").press("Escape");
+  await expect(dict("term")).toBeEmpty();
+  await expect(dict("clear-term")).toBeHidden();
+  await dict("provider").selectOption("deepseek");
+  await dict("term").fill("charge");
+  await dict("context-details").locator("summary").click();
+  await dict("sentence").fill("They charge a fee.");
+  await dict("explain").click();
+  await expect(dict("api-key")).toBeFocused();
+  await dict("provider").selectOption("gemini");
+  await expect(dict("key-save")).toHaveText("在本页使用");
+  await dict("api-key").fill("z".repeat(257));
+  await dict("key-save").click();
+  await expect(dict("api-key")).toHaveAttribute("aria-invalid", "true");
+  await dict("api-key").fill("test-gemini-session");
+  await dict("key-save").click();
+  await expect(dict("term")).toBeFocused();
+  await expect(dict("sentence")).toHaveValue("They charge a fee.");
+  await dict("clear-term").click();
+  await expect(dict("term")).toHaveValue("");
+  await expect(dict("term")).toBeFocused();
+  expect(requests).toEqual([]);
 });
 
 test("dictionary sends Azure credentials only to Microsoft and accepts both lookup directions", async ({ page }) => {
