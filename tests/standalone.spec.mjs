@@ -387,6 +387,19 @@ test("calculator restores exact values from session history and rejects untrunca
   await expect(calc("history")).toBeHidden();
 });
 
+test("currency remains usable offline when the device date predates the bundle", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2025-01-01T00:00:00Z"));
+  await page.goto(artifact("currency-converter"));
+  const fx = name => part(page, "fx", name);
+  await expect(fx("status")).toContainText("检查系统时间");
+  await fx("amount").fill("2");
+  await expect(fx("result")).toContainText("CNY");
+  await fx("manual-mode").click();
+  await fx("manual-rate").fill("1.25");
+  await expect(fx("status")).toBeEmpty();
+  await expect(fx("result")).toContainText("2.50");
+});
+
 test("currency clarifies reference precision, rejects excessive digits and handles identical pairs", async ({ page }, info) => {
   await page.goto(artifact("currency-converter"));
   const fx = name => part(page, "fx", name);

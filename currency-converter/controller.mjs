@@ -5,7 +5,7 @@ import snapshot from "./reference-snapshot.json";
 
 const statusStates = {
   noRate: "error", noAmount: "error", unavailable: "error",
-  failed: "warning", outdated: "warning", copyFailed: "warning",
+  failed: "warning", outdated: "warning", clockBehind: "warning", copyFailed: "warning",
   refreshing: "loading", copied: "success", refreshed: "success",
 };
 
@@ -21,7 +21,9 @@ export function bindConverter(root, { locale, refreshTable, readCache, writeCach
   let language = "en";
   let labels = messages.en;
   let decimalSeparator = ".";
-  let table = normalizeReferenceTable(snapshot);
+  // The build already validated this table. A device clock behind the bundle
+  // must not prevent offline use. Cache and network responses are untrusted.
+  let table = snapshot;
   let source = "snapshot";
   let manual = false;
   let customRatio;
@@ -88,6 +90,7 @@ export function bindConverter(root, { locale, refreshTable, readCache, writeCach
     copy.dataset.state = copyMessage === "copied" ? "copied" : "normal";
 
     let notice = copyMessage || (!manual && !sameCurrency && refreshingMessage) || "";
+    if (!notice && !manual && !sameCurrency && table.date > new Date().toISOString().slice(0, 10)) notice = "clockBehind";
     if (!notice && !ratio) notice = manual ? "manualRequired" : "unavailable";
     if (rateInvalid) notice = "noRate";
     if (amountInvalid) notice = "noAmount";

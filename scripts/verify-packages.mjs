@@ -46,7 +46,10 @@ for (const slug of ["calculator", "currency-converter", "dictionary", "weather",
   assert.equal(manifest.capabilities.includes("network.domains"), manifest.domains.length > 0);
   assert.match(await readFile(join(folder, "LICENSE"), "utf8"), /GNU AFFERO GENERAL PUBLIC LICENSE/);
   if (slug === "currency-converter") {
-    assert.match(await readFile(join(folder, "ECB_DATA_NOTICE.txt"), "utf8"), /European Central Bank/);
+    const notice = await readFile(join(folder, "ECB_DATA_NOTICE.txt"), "utf8");
+    assert.match(notice, /European Central Bank/);
+    const snapshot = JSON.parse(await readFile(new URL("currency-converter/reference-snapshot.json", repo), "utf8"));
+    assert.ok(notice.includes(snapshot.date), "The ECB data notice must match the bundled observation date");
   }
   console.log("Verified " + manifest.entry + " from " + commit.slice(0, 8));
 }
