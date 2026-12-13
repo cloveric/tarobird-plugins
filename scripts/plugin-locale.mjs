@@ -19,21 +19,40 @@ export function observePluginLanguage(pluginId, apply) {
     document.documentElement.lang = pluginLanguageTag(language);
     apply(language);
   }
+  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+  let hostTheme;
+  function updateTheme() {
+    const theme = hostTheme ?? (systemTheme.matches ? "dark" : "light");
+    if (document.documentElement.dataset.theme === theme) return;
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    window.dispatchEvent(new Event("plugin-themechange"));
+  }
+  systemTheme.addEventListener("change", updateTheme);
+  updateTheme();
   setLanguage(navigator.language);
   if (window.parent === window) {
     window.addEventListener("languagechange", () => setLanguage(navigator.language));
     return;
   }
-  let liveContext = false;
+  // Context events are incremental. A delayed hello must not roll back
+  // either field, even when only the other field is present in the event.
+  let liveLocale = false;
+  let liveTheme = false;
   window.addEventListener("message", event => {
     const data = event.data;
     if (event.source !== window.parent || data?.protocol !== pluginLocaleProtocol) return;
-    if (data.type === "host.context" && typeof data.locale === "string" && data.locale.trim()) {
-      liveContext = true;
-      setLanguage(data.locale);
-    } else if (!liveContext && data.id === pluginLocaleRequestId && data.ok === true
-      && data.result?.pluginId === pluginId && typeof data.result.locale === "string" && data.result.locale.trim()) {
-      setLanguage(data.result.locale);
+    const live = data.type === "host.context";
+    if (!live && (data.id !== pluginLocaleRequestId || data.ok !== true || data.result?.pluginId !== pluginId)) return;
+    const { theme, locale } = live ? data : data.result;
+    if ((live || !liveTheme) && (theme === "dark" || theme === "light")) {
+      liveTheme = live;
+      hostTheme = theme;
+      updateTheme();
+    }
+    if ((live || !liveLocale) && typeof locale === "string" && locale.trim()) {
+      liveLocale = live;
+      setLanguage(locale);
     }
   });
   window.parent.postMessage({ protocol: pluginLocaleProtocol, id: pluginLocaleRequestId, method: "host.hello" }, "*");

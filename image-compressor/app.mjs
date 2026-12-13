@@ -1,6 +1,7 @@
 import { MAX_IMAGE_BYTES, MAX_IMAGE_EDGE, IMAGE_FORMATS, supportedDimensions, outputFilename } from "./image-compression.mjs";
 import { bmpFileSize, encodeConversion, inspectConversionImage, resizeImage } from "./conversion.mjs";
 import { createPluginCopy, observePluginLanguage } from "../scripts/plugin-locale.mjs";
+import { exportPluginFile, pluginExportLimit } from "../scripts/plugin-host.mjs";
 import { imageCopy } from "./messages.mjs";
 
 const imageLanguage = createPluginCopy(imageCopy);
@@ -33,6 +34,9 @@ const status = element("image-status");
 const fileStatus = element("file-status");
 const filename = element("file-name");
 const download = element("download-image");
+const exportStatus = element("export-status");
+const embedded = window.parent !== window;
+let saving = false;
 const formatNumber = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 1 });
 let source;
 let output;
@@ -51,7 +55,7 @@ function byteLabel(bytes) {
 }
 
 function imageDescription(width, height, bytes) {
-  return width + " × " + height + " · " + byteLabel(bytes);
+  return width + " × " + height + " · " + byteLabel(bytes).replace(" ", "\u00a0");
 }
 
 function showStatus(node, message, state = "", ...values) {
@@ -85,6 +89,7 @@ function invalidateOutput() {
   download.removeAttribute("href");
   download.removeAttribute("download");
   download.setAttribute("aria-disabled", "true");
+  showStatus(exportStatus, "");
   imageLanguage.bind(element("result-label"), "输出");
   resultMeta.textContent = "—";
   renderPreview();
@@ -182,14 +187,23 @@ async function processOutput() {
       return;
     }
     const oldUrl = output?.url;
-    output = { url: URL.createObjectURL(blob), width: task.width, height: task.height, revision: task.revision };
+    output = {
+      url: URL.createObjectURL(blob), blob, name: outputFilename(source.file.name, task.type),
+      width: task.width, height: task.height, revision: task.revision,
+    };
     renderPreview();
     if (oldUrl) URL.revokeObjectURL(oldUrl);
     imageLanguage.bind(element("result-label"), "输出 · {0}", IMAGE_FORMATS[task.type].label);
     resultMeta.textContent = imageDescription(task.width, task.height, blob.size);
-    download.href = output.url;
-    download.download = outputFilename(source.file.name, task.type);
-    download.removeAttribute("aria-disabled");
+    if (!embedded) {
+      download.href = output.url;
+      download.download = output.name;
+    }
+    if (embedded && blob.size > pluginExportLimit) {
+      showStatus(exportStatus, "输出超过 32 MB，请缩小尺寸或降低画质。", "error");
+    } else if (!saving) {
+      download.removeAttribute("aria-disabled");
+    }
     const difference = 100 * (source.file.size - blob.size) / source.file.size;
     const change = formatNumber.format(Math.abs(difference));
     showStatus(status, Number(change) === 0 ? "输出体积与原图接近。"
@@ -276,6 +290,37 @@ async function chooseFile(files) {
   if (oldOutput) URL.revokeObjectURL(oldOutput);
 }
 
+async function saveOutput() {
+  if (saving || output?.revision !== revision || output.blob.size > pluginExportLimit) return;
+  const current = output;
+  saving = true;
+  download.setAttribute("aria-disabled", "true");
+  showStatus(exportStatus, "请选择保存位置…", "busy");
+  try {
+    const saved = await exportPluginFile("tarobird.image-compressor", current.name, current.blob);
+    if (current.revision === revision) {
+      showStatus(exportStatus, saved ? "图片已保存。" : "已取消保存。", saved ? "success" : "");
+    }
+  } catch {
+    if (current.revision === revision) showStatus(exportStatus, "无法保存图片，请检查导出权限后重试。", "error");
+  } finally {
+    saving = false;
+    if (output?.revision === revision && output.blob.size <= pluginExportLimit) download.removeAttribute("aria-disabled");
+  }
+}
+
+if (embedded) {
+  download.role = "button";
+  download.tabIndex = 0;
+  imageLanguage.bind(download, "保存图片");
+  download.addEventListener("click", () => void saveOutput());
+  download.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    if (!event.repeat) void saveOutput();
+  });
+}
+
 function hasFiles(event) {
   return Array.from(event.dataTransfer?.types ?? []).includes("Files");
 }
@@ -284,6 +329,13 @@ picker.addEventListener("click", () => input.click());
 input.addEventListener("change", () => {
   void chooseFile(Array.from(input.files));
   input.value = "";
+});
+document.addEventListener("paste", event => {
+  if (event.defaultPrevented || event.target.closest?.("input, textarea, [contenteditable]")) return;
+  const files = Array.from(event.clipboardData?.files ?? []);
+  if (!files.some(file => file.type.startsWith("image/"))) return;
+  event.preventDefault();
+  void chooseFile(files);
 });
 document.addEventListener("dragover", event => {
   if (!hasFiles(event)) return;

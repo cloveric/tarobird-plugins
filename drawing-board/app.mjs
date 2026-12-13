@@ -1,6 +1,7 @@
 import { Drawing, boardWidth, boardHeight, layerLimit, brushes, shapes } from "./drawing.mjs";
 import { packProject, unpackProject, normalizeImage, migrateDraft, projectBytes } from "./project.mjs";
 import { createPluginCopy, observePluginLanguage } from "../scripts/plugin-locale.mjs";
+import { openPluginStorage, exportPluginFile, pluginExportLimit } from "../scripts/plugin-host.mjs";
 import { drawingCopy } from "./messages.mjs";
 
 const drawingLanguage = createPluginCopy(drawingCopy);
@@ -15,6 +16,8 @@ const textValue = element("text-value");
 const transparent = element("transparent");
 const status = element("status");
 const draftStatus = element("draft-status");
+const saveStatus = element("save-status");
+const embedded = window.parent !== window;
 const cursor = element("board-cursor");
 const undo = element("undo");
 const redo = element("redo");
@@ -50,6 +53,9 @@ let activePointer = null;
 let keyboardPoint = { x: boardWidth / 2, y: boardHeight / 2, p: 1 };
 let busy = true;
 let frame;
+let storage;
+let savingFile = false;
+let writingDraft = false;
 let draftDirty = false;
 let draftTimer;
 let recent = [];
@@ -67,6 +73,11 @@ function displayedLayerName(name) {
   return name === "原草稿" ? drawingText(name) : name;
 }
 
+function updateSaveButtons() {
+  exportImage.disabled = busy || savingFile || !drawing.hasInk;
+  saveProject.disabled = busy || savingFile;
+}
+
 function refreshControls() {
   const layer = drawing.layer;
   const all = drawing.state.layers;
@@ -74,8 +85,7 @@ function refreshControls() {
   undo.disabled = busy || !drawing.past.length;
   redo.disabled = busy || !drawing.future.length;
   clear.disabled = busy || !(layer.image || layer.actions.length);
-  exportImage.disabled = busy || !drawing.hasInk;
-  saveProject.disabled = busy;
+  updateSaveButtons();
   openProject.disabled = busy;
   importImage.disabled = busy || all.length >= layerLimit;
   addLayer.disabled = busy || all.length >= layerLimit;
@@ -178,7 +188,7 @@ function renderRecent() {
 function rememberColor(hex) {
   if (recent[0] === hex) return;
   recent = [hex, ...recent.filter(value => value !== hex)].slice(0, 6);
-  try { localStorage.setItem(recentKey, JSON.stringify(recent)); } catch { /* Palette remains available. */ }
+  storage?.write(recentKey, JSON.stringify(recent)).catch(() => { /* Keep the in-memory palette. */ });
   recentDirty = true;
 }
 
@@ -406,21 +416,28 @@ function reorderLayer(offset) {
 }
 
 function queueDraft() {
+  if (!savingFile) drawingLanguage.bind(saveStatus, "");
   draftDirty = true;
   clearTimeout(draftTimer);
   draftTimer = setTimeout(saveDraft, 550);
 }
 
-function saveDraft() {
-  if (!draftDirty || drawing.live || busy) return;
+async function saveDraft() {
+  if (!draftDirty || writingDraft || drawing.live || busy) return;
   draftDirty = false;
+  writingDraft = true;
   try {
     const data = packProject(drawing.state);
     if (data.length > projectBytes) throw new Error("Draft is too large");
-    localStorage.setItem(draftKey, data);
+    if (!storage) throw new Error("Storage unavailable");
+    await storage.write(draftKey, data);
     drawingLanguage.bind(draftStatus, "");
   } catch {
     drawingLanguage.bind(draftStatus, "本机草稿未更新，请保存工程。");
+  } finally {
+    // Don't allow a slow write to overwrite a newer edit.
+    writingDraft = false;
+    if (draftDirty) void saveDraft();
   }
 }
 
@@ -433,10 +450,38 @@ function downloadURL(href, name) {
   link.remove();
 }
 
+async function saveInHost(kind) {
+  const png = kind === "png";
+  const snapshot = drawing.state;
+  savingFile = true;
+  updateSaveButtons();
+  drawingLanguage.bind(saveStatus, "请选择保存位置…");
+  try {
+    const blob = png
+      ? await new Promise(resolve => drawing.png(snapshot.transparent).toBlob(resolve, "image/png"))
+      : new Blob([packProject(snapshot)], { type: "application/octet-stream" });
+    if (blob?.size > pluginExportLimit) {
+      drawingLanguage.bind(saveStatus, "文件超过 32 MB，请精简图层后重试。");
+      return;
+    }
+    const name = drawingText("绘画板") + (png ? ".png" : ".tarodraw");
+    const saved = await exportPluginFile("tarobird.drawing-board", name, blob);
+    const message = snapshot !== drawing.state ? "已保存之前的版本，当前更改尚未导出。"
+      : png ? "PNG 已保存。" : "可编辑工程已保存。";
+    drawingLanguage.bind(saveStatus, saved ? message : "已取消保存。");
+  } catch {
+    drawingLanguage.bind(saveStatus, "保存失败，请检查导出权限后重试。");
+  } finally {
+    savingFile = false;
+    updateSaveButtons();
+  }
+}
+
 function savePNG() {
-  if (busy || activePointer !== null) return;
+  if (busy || savingFile || activePointer !== null) return;
   finishKeyboard();
   if (!drawing.hasInk) return;
+  if (embedded) return saveInHost("png");
   try {
     const data = drawing.png(drawing.state.transparent).toDataURL("image/png");
     if (!data.startsWith("data:image/png;base64,")) throw new Error("PNG encode failed");
@@ -448,8 +493,9 @@ function savePNG() {
 }
 
 function saveDrawingFile() {
-  if (busy || activePointer !== null) return;
+  if (busy || savingFile || activePointer !== null) return;
   finishKeyboard();
+  if (embedded) return saveInHost("project");
   try {
     const blob = new Blob([packProject(drawing.state)], { type: "application/octet-stream" });
     if (blob.size > projectBytes) throw new Error("Project is too large");
@@ -511,7 +557,8 @@ async function setup() {
   syncLayers();
   updatePaintControls();
   try {
-    const stored = JSON.parse(localStorage.getItem(recentKey) ?? "[]");
+    storage = await openPluginStorage("tarobird.drawing-board");
+    const stored = JSON.parse(await storage.read(recentKey) ?? "[]");
     if (Array.isArray(stored)) recent = stored.filter(value => typeof value === "string" && /^#[a-f0-9]{6}$/.test(value)).slice(0, 6);
   } catch { /* Start with the preset palette. */ }
   renderRecent();
@@ -628,8 +675,9 @@ async function setup() {
   window.addEventListener("pagehide", flush);
 
   try {
-    const draft = localStorage.getItem(draftKey);
-    const legacy = draft ? null : localStorage.getItem(oldDraftKey);
+    if (!storage) throw new Error("Storage unavailable");
+    const draft = await storage.read(draftKey);
+    const legacy = draft ? null : await storage.read(oldDraftKey);
     if (draft || legacy) {
       installProject(await (draft ? unpackProject(draft) : migrateDraft(legacy)), false);
       if (drawing.hasInk) say("已恢复上次的画", "success");

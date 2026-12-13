@@ -1,4 +1,11 @@
 export const drawingCopy = {
+  "请选择保存位置…": ["Choose where to save…", "保存先を選択してください…"],
+  "PNG 已保存。": ["PNG saved.", "PNG を保存しました。"],
+  "可编辑工程已保存。": ["Editable project saved.", "編集可能なプロジェクトを保存しました。"],
+  "已保存之前的版本，当前更改尚未导出。": ["Previous version saved. Export again to include newer edits.", "前のバージョンを保存しました。最新の編集内容は再度書き出してください。"],
+  "已取消保存。": ["Save canceled.", "保存をキャンセルしました。"],
+  "保存失败，请检查导出权限后重试。": ["Save failed. Check export permissions and try again.", "保存できません。書き出し権限を確認して、もう一度お試しください。"],
+  "文件超过 32 MB，请精简图层后重试。": ["File exceeds 32 MB. Simplify the layers and try again.", "ファイルが 32 MB を超えています。レイヤーを簡略化してください。"],
   "绘画板": ["Drawing Board", "お絵描きボード"],
   "图片与工程文件": ["Images and projects", "画像とプロジェクト"],
   "导入图片为图层": ["Import image as a layer", "画像をレイヤーとして読み込む"],

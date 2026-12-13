@@ -698,16 +698,19 @@ test("all seven tools adopt the host language and keep their open inputs", async
       guest.srcdoc = html;
       document.body.append(guest);
     };
+    window.pushPluginTheme = theme => {
+      guest.contentWindow.postMessage({ protocol, type: "host.context", theme }, "*");
+    };
     window.pushPluginLocale = locale => {
       guest.contentWindow.postMessage({ protocol, type: "host.context", locale }, "*");
-      guest.contentWindow.postMessage({ protocol, id: hello, ok: true, result: { pluginId, locale: "en" } }, "*");
+      guest.contentWindow.postMessage({ protocol, id: hello, ok: true, result: { pluginId, locale: "en", theme: "dark" } }, "*");
     };
     window.addEventListener("message", event => {
       const request = event.data;
       if (event.source !== guest?.contentWindow || request?.protocol !== protocol || request.method !== "host.hello") return;
       if (request.id === "standalone-plugin-locale") hello = request.id;
       guest.contentWindow.postMessage({
-        protocol, id: request.id, ok: true, result: { pluginId, locale: "en", grantedCapabilities: [] },
+        protocol, id: request.id, ok: true, result: { pluginId, locale: "en", theme: "dark", grantedCapabilities: [] },
       }, "*");
     });
   });
@@ -719,6 +722,7 @@ test("all seven tools adopt the host language and keep their open inputs", async
       await page.evaluate(([html, id]) => window.mountLocaleTool(html, id), [html, ids[slug]]);
       await expect.poll(title).toBe(english);
       await expect(plugin.locator("html")).toHaveAttribute("lang", "en");
+      await expect(plugin.locator(selector)).toHaveCSS("color-scheme", "dark");
       if (value) {
         if (slug === "a-share") await plugin.locator("#stock-market").selectOption("jp");
         await plugin.locator(selector).fill(value);
@@ -733,9 +737,11 @@ test("all seven tools adopt the host language and keep their open inputs", async
         await plugin.locator(error[0]).click();
         await expect(plugin.locator(error[1])).toContainText(error[2]);
       }
+      await page.evaluate(() => window.pushPluginTheme("light"));
       await page.evaluate(() => window.pushPluginLocale("ja-JP"));
       await expect.poll(title).toBe(japanese);
       await expect(plugin.locator("html")).toHaveAttribute("lang", "ja");
+      await expect(plugin.locator(selector)).toHaveCSS("color-scheme", "light");
       if (error) await expect(plugin.locator(error[1])).toContainText(error[3]);
       if (value) await expect(plugin.locator(selector)).toHaveValue(value);
       expect(await plugin.locator("html").evaluate(el => el.scrollWidth === el.clientWidth)).toBe(true);

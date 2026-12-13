@@ -7,7 +7,7 @@
   <title>绘画板</title>
   <style>
     :root {
-      color-scheme: light dark;
+      color-scheme: inherit;
       --page: #eeeae4;
       --panel: #f8f6f1;
       --desk: #e3ded5;
@@ -30,28 +30,26 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --page: #1b1a18;
-        --panel: #252321;
-        --desk: #1c1b19;
-        --line: #47423b;
-        --text: #f0eae0;
-        --muted: #bab0a1;
-        --hover: #3a352f;
-        --input: #302d28;
-        --accent: #f4ae7c;
-        --on-accent: #251811;
-        --active: #503526;
-        --active-text: #ffcfaa;
-        --focus: #ffb88b;
-        --paper-line: #635c51;
-        --swatch-line: #efe6d876;
-        --checker: #c9c4bb;
-        --error: #f8ab97;
-        --success: #9cdbb9;
-        --shadow-paper: 0 14px 44px #0007, 0 2px 9px #0005;
-      }
+    :root[data-theme="dark"] {
+      --page: #1b1a18;
+      --panel: #252321;
+      --desk: #1c1b19;
+      --line: #47423b;
+      --text: #f0eae0;
+      --muted: #bab0a1;
+      --hover: #3a352f;
+      --input: #302d28;
+      --accent: #f4ae7c;
+      --on-accent: #251811;
+      --active: #503526;
+      --active-text: #ffcfaa;
+      --focus: #ffb88b;
+      --paper-line: #635c51;
+      --swatch-line: #efe6d876;
+      --checker: #c9c4bb;
+      --error: #f8ab97;
+      --success: #9cdbb9;
+      --shadow-paper: 0 14px 44px #0007, 0 2px 9px #0005;
     }
 
     *, *::before, *::after {
@@ -604,6 +602,8 @@
       color: var(--error);
     }
 
+    #save-status { margin: 0; font-size: 13px; }
+    #save-status:not(:empty) { margin-block: 6px; }
     #draft-status {
       margin: 0;
       color: var(--error);
@@ -991,6 +991,7 @@
         </div>
       </div>
     </header>
+    <p id="save-status" role="status" aria-atomic="true"></p>
     <p id="draft-status" role="status" aria-atomic="true"></p>
 
     <div class="studio">

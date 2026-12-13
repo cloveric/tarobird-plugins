@@ -12,7 +12,7 @@ export async function buildStandalone({
   const base = new URL(".", directory);
   const output = resolve(process.argv[2] ?? fileURLToPath(new URL("dist", base)));
   const template = await readFile(new URL(templateFile, base), "utf8");
-  const scripts = await Promise.all(["../scripts/plugin-locale.mjs", ...modules].map(file => readFile(new URL(file, base), "utf8")));
+  const scripts = await Promise.all(["../scripts/plugin-locale.mjs", "../scripts/plugin-host.mjs", ...modules].map(file => readFile(new URL(file, base), "utf8")));
   // Modules are ordered by dependency and use local, single-line imports.
   const source = scripts.map(script => script.replace(/^import \{[^\r\n]+\} from "\.\.?\/[^"\r\n]+";\r?\n|^import snapshot from "\.\/reference-snapshot\.json";\r?\n/gm, "").trim());
   if (!template.includes("<head>") || template.split(marker).length !== 2

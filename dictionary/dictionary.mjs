@@ -1,3 +1,4 @@
+import { copyPluginText } from "../scripts/plugin-host.mjs";
 import { observePluginLanguage, pluginLanguage, pluginLanguageTag } from "../scripts/plugin-locale.mjs";
 
 export const DICTIONARY_DOMAINS = [
@@ -473,7 +474,7 @@ const statusStates = {
 export function mountDictionary(root, {
   locale = navigator.language,
   lookup = lookupDictionary,
-  writeClipboard = value => navigator.clipboard.writeText(value),
+  writeClipboard = value => copyPluginText("cloveric.dictionary", value),
 } = {}) {
   let messages = labels[pluginLanguage(locale)];
   const part = (name) => root.querySelector('[data-dictionary-part="' + name + '"]');

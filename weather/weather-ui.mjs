@@ -555,7 +555,7 @@ timeline.addEventListener("click", event => {
   showTimelineHour(selectedHour);
 });
 new ResizeObserver(redrawTimeline).observe(byId("hour-graph"));
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawTimeline);
+window.addEventListener("plugin-themechange", redrawTimeline);
 hourlyDetails.addEventListener("toggle", () => {
   if (weather) {
     renderHours(weather.today.hours);

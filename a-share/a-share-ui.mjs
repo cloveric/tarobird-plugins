@@ -1,7 +1,7 @@
 import { DEFAULT_INDICES, STOCK_MARKETS, MARKET_INDICES, marketForSymbol, normalizeSymbol, fetchMarketQuotes, fetchQuote } from "./a-share-api.mjs";
 import { createPluginCopy, observePluginLanguage } from "../scripts/plugin-locale.mjs";
 import { stockCopy } from "./messages.mjs";
-import { openStockStorage } from "./stock-storage.mjs";
+import { openPluginStorage } from "../scripts/plugin-host.mjs";
 
 const stockLanguage = createPluginCopy(stockCopy);
 const stockText = stockLanguage.text;
@@ -500,7 +500,7 @@ async function selectIndex(slot, symbol) {
 
 async function restorePreferences() {
   try {
-    stockStorage = await openStockStorage();
+    stockStorage = await openPluginStorage("cloveric.a-share");
     const [stocks, benchmarks] = await Promise.allSettled([
       stockStorage.read(watchlistKey), stockStorage.read(indicesKey),
     ]);

@@ -8,7 +8,7 @@
   <style>
     .dict-page,
     .dict-app {
-      color-scheme: light dark;
+      color-scheme: inherit;
 
       --dict-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
         "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
@@ -76,12 +76,9 @@
       --dict-radius-pill: 8px;
     }
 
-    @media (prefers-color-scheme: dark) {
-      .dict-page,
-      .dict-app {
-        --dict-shadow-shell: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.30);
-        --dict-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.34);
-      }
+    [data-theme="dark"] :is(.dict-page, .dict-app) {
+      --dict-shadow-shell: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.30);
+      --dict-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.34);
     }
 
     /* Standalone page host */

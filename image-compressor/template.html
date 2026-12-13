@@ -6,7 +6,7 @@
   <title>图片压缩与转换</title>
   <style>
     :root {
-      color-scheme: light dark;
+      color-scheme: inherit;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
       --page: #f0f2f6;
       --surface: #fdfdff;
@@ -26,26 +26,24 @@
       --grid-light: #f3f5fb;
       --shadow: 0 10px 28px #242f4c0d;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --page: #151923;
-        --surface: #1c222f;
-        --soft: #252d3d;
-        --desk: #171c27;
-        --ink: #f0f2fb;
-        --muted: #b1bbce;
-        --rule: #424e64;
-        --accent: #b5c0ff;
-        --active: #323e65;
-        --focus: #b6c3ff;
-        --on-accent: #151d39;
-        --positive: #9bddbd;
-        --negative: #ffadb9;
-        --notice: #f3ce92;
-        --grid-dark: #333b50;
-        --grid-light: #434d64;
-        --shadow: 0 10px 28px #04050a35;
-      }
+    :root[data-theme="dark"] {
+      --page: #151923;
+      --surface: #1c222f;
+      --soft: #252d3d;
+      --desk: #171c27;
+      --ink: #f0f2fb;
+      --muted: #b1bbce;
+      --rule: #424e64;
+      --accent: #b5c0ff;
+      --active: #323e65;
+      --focus: #b6c3ff;
+      --on-accent: #151d39;
+      --positive: #9bddbd;
+      --negative: #ffadb9;
+      --notice: #f3ce92;
+      --grid-dark: #333b50;
+      --grid-light: #434d64;
+      --shadow: 0 10px 28px #04050a35;
     }
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -76,7 +74,8 @@
       font-weight: 675;
     }
     .primary[href]:hover,.primary:hover:not([aria-disabled]) { filter: brightness(1.10); }
-    .primary[aria-disabled=true] { opacity: .55; }
+    .primary[aria-disabled=true] { opacity: .55; cursor: default; }
+    .download[role=button]:not([aria-disabled]) { cursor: pointer; }
     .drop-zone {
       border: 1px solid var(--rule);
       background: var(--surface);
@@ -273,11 +272,11 @@
       .studio { grid-template-columns: minmax(0,1fr); gap: 8px; margin-top: 8px; }
       .preview-panel,.controls { padding: 9px; }
       .preview-head { margin-bottom: 7px; }
-      .preview-frame { --frame-height: clamp(133px,32dvh,220px); --frame-inset: 18px; padding: 8px; }
+      .preview-frame { --frame-height: clamp(133px,min(28dvh,54vw),210px); --frame-inset: 18px; padding: 8px; }
       .metrics { margin-top: 8px; }
       .metrics div { padding-top: 6px; }
       .metrics div + div { padding-inline-start: 7px; }
-      .metrics dd { font-size: 12px; }
+      .metrics dd { font-size: 12px; text-wrap: balance; }
       .section + .section { margin-top: 10px; padding-top: 9px; }
     }
     @media (max-width: 360px) {
@@ -299,7 +298,7 @@
 
     <section id="drop-zone" class="drop-zone" data-loaded="false" aria-label="导入图片">
       <div class="drop-instructions">
-        <p class="drop-heading">拖入或选择一张图片</p>
+        <p class="drop-heading">拖入、粘贴或选择一张图片</p>
         <p class="hint">静态 JPEG、PNG、WebP、BMP、GIF · 32 MB 以内</p>
       </div>
       <div class="file-info">
@@ -385,6 +384,7 @@
         </section>
         <div class="section actions">
           <a id="download-image" class="download primary" role="link" aria-disabled="true">下载图片</a>
+          <p id="export-status" class="status" role="status" aria-atomic="true"></p>
           <p id="image-status" class="status" role="status" aria-atomic="true"></p>
         </div>
       </aside>
