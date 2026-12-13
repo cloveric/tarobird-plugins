@@ -352,7 +352,8 @@ input.addEventListener("change", () => {
   input.value = "";
 });
 document.addEventListener("paste", event => {
-  if (event.defaultPrevented || event.target.closest?.("input, textarea, [contenteditable]")) return;
+  if (event.defaultPrevented) return;
+  if (event.target.closest?.("input:not([type=radio], [type=checkbox], [type=range]), textarea, [contenteditable]")) return;
   const files = Array.from(event.clipboardData?.files ?? []);
   if (!files.some(file => file.type.startsWith("image/"))) return;
   event.preventDefault();

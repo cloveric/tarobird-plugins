@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { inspectImage } from "../image-compressor/image-compression.mjs";
 
 // The installed app gives plugins an opaque origin, no direct clipboard or
 // downloads, and an explicit list of capabilities. Exercise the packaged HTML.
@@ -35,6 +36,7 @@ test.beforeEach(async ({ page }) => {
         return reply(true);
       }
       if (method === "workspace.export" && content instanceof Uint8Array) {
+        window.lastExport = content;
         window.exports.push({
           filename, mime, header: Array.from(content.slice(0, 8)),
           project: filename.endsWith(".tarodraw") ? new TextDecoder().decode(content) : null,
@@ -143,17 +145,24 @@ test("dictionary copies the visible entry only after explicit confirmation", asy
 
 test("image paste and mediated export handle cancellation, stale replies and retry", async ({ page }) => {
   const tool = await mount(page, "image-compressor");
-  await tool.locator("body").evaluate(async body => {
-    const canvas = body.ownerDocument.createElement("canvas");
+  const pasteImage = (selector, filename) => tool.locator(selector).evaluate(async (target, name) => {
+    const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 32;
     const blob = await new Promise(resolve => canvas.toBlob(resolve));
     const transfer = new DataTransfer();
-    transfer.items.add(new File([blob], "photo.png", { type: "image/png" }));
+    transfer.items.add(new File([blob], name, { type: "image/png" }));
     const paste = new Event("paste", { bubbles: true, cancelable: true });
     Object.defineProperty(paste, "clipboardData", { value: transfer });
-    body.dispatchEvent(paste);
-  });
+    target.dispatchEvent(paste);
+    return paste.defaultPrevented;
+  }, filename);
+  expect(await pasteImage("body", "photo.png")).toBe(true);
   await tool.locator('label.card:has(input[value="image/png"])').click();
+  // Native PNG encoding can wait for idle time in an embedded frame.
+  const encoding = { timeout: 12_000 };
+  const dimensions = tool.locator("#result-meta");
+  await expect(tool.locator("#result-label")).toContainText("PNG", encoding);
+  await expect(dimensions).toContainText("32 × 32");
   const save = tool.locator("#download-image");
   const status = tool.locator("#export-status");
   await expect(save).toBeEnabled();
@@ -166,7 +175,7 @@ test("image paste and mediated export handle cancellation, stale replies and ret
   await tool.locator('label.card:has(input[value="percent"])').click();
   await tool.locator("#percent").fill("50");
   await reply(page, { saved: true });
-  await expect(tool.locator("#result-meta")).toContainText("16 × 16");
+  await expect(dimensions).toContainText("16 × 16", encoding);
   await expect(status).toBeEmpty();
   await save.click();
   await reply(page, { saved: "yes" });
@@ -177,6 +186,14 @@ test("image paste and mediated export handle cancellation, stale replies and ret
   expect(await page.evaluate(() => window.exports.at(-1))).toEqual({
     filename: "photo-compressed.png", mime: "image/png", header: pngHeader, project: null,
   });
+  const bytes = await page.evaluate(() => Array.from(window.lastExport));
+  expect(inspectImage(Uint8Array.from(bytes).buffer)).toEqual({ type: "image/png", width: 16, height: 16 });
+
+  // Preserve normal editing, but allow repeat pastes on non-text controls.
+  expect(await pasteImage("#percent", "ignored.png")).toBe(false);
+  expect(await pasteImage('input[value="image/png"]', "next.png")).toBe(true);
+  await expect(tool.locator("#file-name")).toHaveText("next.png");
+  await expect(dimensions).toContainText("32 × 32", encoding);
 });
 
 test("drawing board serializes draft writes, restores layers, exports PNG and editable data", async ({ page }) => {
