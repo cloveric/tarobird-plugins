@@ -1682,9 +1682,26 @@
 
     .wx-detail-nav {
       display: flex;
-      justify-content: space-between;
-      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
     }
+    #favorite-current { margin-inline-start: auto; }
+    #favorite-current[aria-pressed="true"], .wx-saved-chip[data-pinned] {
+      color: var(--wx-accent-soft-text);
+      background: var(--wx-accent-soft-bg);
+      border-color: var(--wx-accent-soft-border);
+    }
+    .wx-saved-chip[data-pinned]::before {
+      content: "";
+      flex: none;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .wx-manage-action:hover:not(:disabled) { background: var(--wx-accent-soft-bg); }
+    .wx-manage-action:is(:disabled,[aria-disabled="true"]) { cursor: progress; opacity: .7; }
 
     .wx-back-place {
       align-self: flex-start;
@@ -1814,8 +1831,10 @@
     <section id="weather-result" class="wx-result" aria-label="天气查询结果" hidden>
       <nav class="wx-detail-nav" aria-label="天气页导航">
         <button type="button" id="choose-place" class="wx-back-place"><span aria-hidden="true">‹</span> 选城市</button>
+        <button type="button" id="favorite-current" class="wx-manage-action" aria-pressed="false" disabled><span aria-hidden="true">☆</span> 收藏</button>
         <button type="button" id="refresh-weather" class="wx-refresh-btn" aria-label="刷新当前地点天气">刷新</button>
       </nav>
+      <p id="favorite-feedback" class="wx-status" role="status" aria-atomic="true"></p>
       <p id="detail-status" class="wx-status" role="status" aria-live="polite" aria-atomic="true"></p>
       <article class="wx-current-card" aria-label="当前天气">
         <header class="wx-location-header">

@@ -12,8 +12,10 @@ Temperatures are in Celsius and wind speed is in km/h. Gaps in the chart and das
 the readings indicate missing data.
 
 Weather opens on the city selection page. Tap **上海** or one of your saved cities to
-view its forecast. To save a city you just viewed, tap **选城市** and then tap **收藏**
-next to the city under **最近查看**. Open **管理** to remove a saved city. Preferences
+view its forecast. Tap the star on a forecast to add or remove that place, or
+use **收藏** next to **最近查看** on the city page. Open **管理** to pin one saved
+city to the front of the list, unpin it, or remove a city. Pinning a city does
+not trigger a forecast request when the tool opens. Preferences
 use TaroBird's device storage in the installed plugin and browser storage when opened
 as a standalone page.
 

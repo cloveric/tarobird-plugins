@@ -1015,6 +1015,36 @@ test("weather distinguishes different locations that have identical provider lab
   await expect(page.locator("#saved-place-list button")).toHaveAccessibleName(labels[1]);
 });
 
+test("weather toggles a favorite from its forecast and preserves error feedback when device storage is unavailable", async ({ page }, info) => {
+  let forecasts = 0;
+  await page.route("https://api.open-meteo.com/**", route => ++forecasts === 1
+    ? route.fulfill({ json: forecast }) : route.fulfill({ status: 503 }));
+  await page.goto(artifact("weather"));
+  await page.locator("#open-recommended-place").click();
+  const favorite = page.locator("#favorite-current");
+  await expect(favorite).toBeVisible();
+  await expect(favorite).toBeEnabled();
+  await expect(favorite).toHaveAttribute("aria-pressed", "false");
+  await favorite.press("Enter");
+  await expect(favorite).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#favorite-feedback")).toContainText("已收藏");
+  await verifyScreen(page, "21-weather-favorite", info);
+  await page.locator("#choose-place").click();
+  await expect(page.locator("#saved-place-list button")).toHaveText("上海");
+  await page.locator("#saved-place-list button").click();
+  await expect(page.locator("#detail-status")).toContainText("仍显示上次");
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException("Full", "QuotaExceededError"); };
+  });
+  await favorite.click();
+  await expect(favorite).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#favorite-feedback")).toContainText("当前窗口");
+  await expect(page.locator("#detail-status")).toContainText("仍显示上次");
+  await page.locator("#choose-place").click();
+  await expect(page.locator("#saved-places")).toBeHidden();
+  expect(forecasts).toBe(2);
+});
+
 test("weather opens on the city page, shows saved places there, and loads a forecast on demand", async ({ page }, info) => {
   const queries = [];
   const latitudes = [];
@@ -1065,12 +1095,17 @@ test("weather opens on the city page, shows saved places there, and loads a fore
   await verifyScreen(page, "04-weather-places", info, { audit: false });
 
   expect(queries).toEqual(["上海"]);
-  await page.evaluate(() => {
-    const key = "cloveric.weather.saved-places.v1";
-    const legacy = JSON.parse(localStorage.getItem(key));
-    legacy.defaultKey = "29.3,121.1";
-    localStorage.setItem(key, JSON.stringify(legacy));
-  });
+  await manage.click();
+  const pin = page.getByRole("button", { name: /^置顶，.*浙江/ });
+  await pin.click();
+  await expect(feedback).toContainText("已置顶");
+  await expect(shortcuts.first()).toContainText("浙江");
+  await expect(shortcuts.first()).toHaveAttribute("data-pinned", "true");
+  await page.getByRole("button", { name: /^取消置顶，.*浙江/ }).click();
+  await expect(shortcuts.last()).toContainText("浙江");
+  await pin.click();
+  await expect(feedback).toContainText("已置顶");
+  await verifyScreen(page, "22-weather-pinned", info);
   await page.reload();
   await expect(shortcuts).toHaveCount(2);
   await expect(shortcuts.first()).toContainText("浙江");
