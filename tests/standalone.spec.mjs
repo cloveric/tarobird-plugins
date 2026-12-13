@@ -960,7 +960,7 @@ test("weather shows the full local day, expands 24 hours, and marks a past forec
   await expect(page.locator("#chart-time")).toHaveText("06:00");
   await expect(page.locator("#chart-temperature")).toHaveText("—");
   await expect(page.locator("#chart-precipitation")).toHaveText("降水概率暂无");
-  await verifyScreen(page, "04-weather", info, { audit: false });
+  await verifyScreen(page, "04-weather", info);
   const summary = page.locator("#today-hourly summary");
   await summary.press("Enter");
   const hours = page.locator("#today-hours li");
@@ -1094,7 +1094,8 @@ test("weather opens on the city page, shows saved places there, and loads a fore
   await expect(page.locator("#weather-result")).toBeHidden();
   expect(queries).toEqual([]);
   expect(latitudes).toEqual([]);
-  await verifyScreen(page, "04-weather-home", info, { audit: false });
+  await page.locator("#search-button").hover();
+  await verifyScreen(page, "04-weather-home", info);
   await page.locator("#open-recommended-place").click();
   await expect(page.locator("#location-name")).toContainText("上海市");
   await expect(page.locator("#city-home")).toBeHidden();
@@ -1118,7 +1119,7 @@ test("weather opens on the city page, shows saved places there, and loads a fore
   await favorite.click();
   await expect(shortcuts).toHaveCount(2);
   await expect(shortcuts.last()).toContainText("浙江");
-  await verifyScreen(page, "04-weather-places", info, { audit: false });
+  await verifyScreen(page, "04-weather-places", info);
 
   expect(queries).toEqual(["上海"]);
   await manage.click();
@@ -2378,6 +2379,16 @@ test("drawing board keeps a Shift-constrained line at 45 degrees against the pap
   const { layers: [{ actions: [{ points: [start, end] }] }] } = JSON.parse(readFileSync(await file.path()));
   expect(end.x).toBe(1200);
   expect(end.x - start.x).toBeCloseTo(end.y - start.y, 5);
+});
+
+test("drawing board keeps the shortcuts toggle compact with help expanded", async ({ page }, info) => {
+  await page.setViewportSize({ width: 280, height: 440 });
+  await page.goto(artifact("drawing-board"));
+  const summary = page.locator(".help-toggle");
+  await summary.click();
+  await expect(page.locator(".shortcut-list")).toBeVisible();
+  expect((await summary.boundingBox()).height).toBeLessThanOrEqual(44);
+  await verifyScreen(page, "26-drawing-shortcuts", info);
 });
 
 test("drawing board keeps long layer names and visibility controls inside a narrow view", async ({ page }) => {
