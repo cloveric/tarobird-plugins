@@ -191,6 +191,32 @@ test("image compressor drops a superseded encode and recovers from a non-image f
   await expect(downloadButton).toHaveAttribute("download", /^新图-compressed\.(webp|jpg)$/);
 });
 
+test("image compressor compares source and output with a draggable keyboard-accessible split", async ({ page, browserName }, info) => {
+  await page.goto(artifact("image-compressor"));
+  const picture = Buffer.from(await transparentImage(page), "base64");
+  const pick = name => page.locator("#image-file").setInputFiles({ name, mimeType: "image/png", buffer: picture });
+  await pick("compare.png");
+  await imageOption(page, "output-format", "image/jpeg").click();
+  await page.locator("#view-compare").click();
+  const split = page.locator("#comparison-split");
+  await expect(split).toBeFocused();
+  await expect(split).toHaveValue("50");
+  await expect(page.locator("#comparison-original")).toHaveJSProperty("naturalWidth", 480);
+  await split.press("ArrowRight");
+  await expect(split).toHaveAttribute("aria-valuetext", "原图 51%，输出 49%");
+  await verifyScreen(page, "25-image-comparison", info, { audit: browserName !== "firefox" });
+  const rect = await split.boundingBox();
+  await split.click({ position: { x: rect.width * 0.25, y: rect.height / 2 } });
+  expect(Number(await split.inputValue())).toBeLessThan(40);
+  await pick("second.png");
+  await expect(page.locator("#comparison")).toBeHidden();
+  await expect(page.locator("#comparison-original")).not.toHaveAttribute("src", /./);
+  await page.locator("#view-compare").click();
+  await expect(split).toHaveValue("50");
+  await page.locator("#view-output").click();
+  await expect(split).toBeHidden();
+});
+
 test("image compressor has percentage, locked and unlocked dimensions, and size presets", async ({ page }) => {
   await page.setViewportSize({ width: 280, height: 480 });
   await page.goto(artifact("image-compressor"));

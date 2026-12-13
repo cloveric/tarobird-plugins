@@ -16,6 +16,10 @@ const previewBox = element("preview-image");
 const previewTitle = element("preview-title");
 const viewSource = element("view-source");
 const viewOutput = element("view-output");
+const viewCompare = element("view-compare");
+const comparison = element("comparison");
+const originalPreview = element("comparison-original");
+const split = element("comparison-split");
 const formats = [...document.querySelectorAll('input[name="output-format"]')];
 const modes = [...document.querySelectorAll('input[name="resize-mode"]')];
 const presets = [...document.querySelectorAll("[data-edge]")];
@@ -40,7 +44,7 @@ let saving = false;
 const formatNumber = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 1 });
 let source;
 let output;
-let showOutput = true;
+let previewMode = "output";
 let dimensionAxis = targetWidth;
 let selection = 0;
 let revision = 0;
@@ -54,8 +58,15 @@ function byteLabel(bytes) {
   return formatNumber.format(bytes / units[0]) + units[1];
 }
 
-function imageDescription(width, height, bytes) {
-  return width + " × " + height + " · " + byteLabel(bytes).replace(" ", "\u00a0");
+function showDimensions(node, width, height, bytes) {
+  const size = document.createElement("span");
+  size.textContent = byteLabel(bytes);
+  node.replaceChildren(width + " × " + height + " ", size);
+}
+
+function updateComparison() {
+  comparison.style.setProperty("--split", split.value + "%");
+  split.setAttribute("aria-valuetext", imageText("原图 {0}%，输出 {1}%", split.value, 100 - split.valueAsNumber));
 }
 
 function showStatus(node, message, state = "", ...values) {
@@ -69,17 +80,26 @@ function showResizeError(message) {
 }
 
 function renderPreview() {
-  const selected = showOutput && output ? output : source;
+  const selected = previewMode !== "source" && output ? output : source;
   if (!selected) return;
   const isOutput = selected === output;
+  const comparing = isOutput && previewMode === "compare";
+  comparison.hidden = !comparing;
+  if (comparing) {
+    if (originalPreview.getAttribute("src") !== source.url) originalPreview.src = source.url;
+    updateComparison();
+  } else {
+    originalPreview.removeAttribute("src");
+  }
   if (preview.getAttribute("src") !== selected.url) preview.src = selected.url;
   previewBox.style.setProperty("--ratio", String(selected.width / selected.height));
   preview.alt = imageText(isOutput ? "转换后图片预览" : "原图预览");
   imageLanguage.bind(previewTitle, isOutput && output.revision !== revision ? "上次输出预览"
-    : isOutput ? "输出预览" : "原图预览");
+    : comparing ? "拖动对比，左侧原图，右侧输出" : isOutput ? "输出预览" : "原图预览");
   viewSource.setAttribute("aria-pressed", String(!isOutput));
-  viewOutput.setAttribute("aria-pressed", String(isOutput));
-  viewOutput.disabled = !output;
+  viewOutput.setAttribute("aria-pressed", String(isOutput && !comparing));
+  viewCompare.setAttribute("aria-pressed", String(comparing));
+  viewCompare.disabled = viewOutput.disabled = !output;
 }
 
 function invalidateOutput() {
@@ -194,7 +214,7 @@ async function processOutput() {
     renderPreview();
     if (oldUrl) URL.revokeObjectURL(oldUrl);
     imageLanguage.bind(element("result-label"), "输出 · {0}", IMAGE_FORMATS[task.type].label);
-    resultMeta.textContent = imageDescription(task.width, task.height, blob.size);
+    showDimensions(resultMeta, task.width, task.height, blob.size);
     if (!embedded) {
       download.href = output.url;
       download.download = output.name;
@@ -266,7 +286,8 @@ async function chooseFile(files) {
   const oldOutput = output?.url;
   source = { file, image, url, width: image.naturalWidth, height: image.naturalHeight };
   output = undefined;
-  showOutput = true;
+  previewMode = "output";
+  split.value = "50";
   modes[0].checked = true;
   percent.value = "100";
   edge.value = Math.max(source.width, source.height);
@@ -277,7 +298,7 @@ async function chooseFile(files) {
   const label = IMAGE_FORMATS[info.type]?.label ?? "GIF";
   element("file-kind").textContent = label;
   imageLanguage.bind(element("source-label"), "原图 · {0}", label);
-  element("source-meta").textContent = imageDescription(source.width, source.height, file.size);
+  showDimensions(element("source-meta"), source.width, source.height, file.size);
   filename.textContent = file.name;
   filename.title = file.name;
   dropZone.dataset.loaded = "true";
@@ -352,14 +373,14 @@ document.addEventListener("drop", event => {
   dropZone.dataset.dragging = "false";
   void chooseFile(Array.from(event.dataTransfer.files));
 });
-viewSource.addEventListener("click", () => {
-  showOutput = false;
-  renderPreview();
-});
-viewOutput.addEventListener("click", () => {
-  showOutput = true;
-  renderPreview();
-});
+for (const [button, mode] of [[viewSource, "source"], [viewOutput, "output"], [viewCompare, "compare"]]) {
+  button.addEventListener("click", () => {
+    previewMode = mode;
+    renderPreview();
+    if (mode === "compare") split.focus({ preventScroll: true });
+  });
+}
+split.addEventListener("input", updateComparison);
 for (const option of [...formats, ...modes]) option.addEventListener("change", () => requestOutput(true));
 for (const field of [edge, percent, quality]) field.addEventListener("input", () => requestOutput());
 for (const field of [targetWidth, targetHeight]) field.addEventListener("input", () => {
