@@ -20,6 +20,8 @@ refresh or a snapshot missing the latest price leaves the previous quote
 visible with its original timestamp.
 
 Select **加入自选** to follow stocks from different markets in one list.
+With two or more saved stocks, filter by name, ticker, or exchange. Filtering
+runs locally and leaves the saved list unchanged. Press Escape to clear it.
 The bottom panel lets you choose any two supported indices, including
 Shanghai Composite, Shenzhen Component, Hang Seng, S&P 500, Nikkei 225,
 TOPIX, KOSPI and KOSDAQ. It starts with Shanghai and Shenzhen. While the

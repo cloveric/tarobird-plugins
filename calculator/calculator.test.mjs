@@ -12,6 +12,12 @@ test("keeps exact values when continuing a rounded calculation", () => {
   assert.deepEqual(solve("0.1 + 0.2"), { text: "0.3", continuation: "0.3", rounded: false });
 });
 
+test("ignores insignificant decimal zeros at the exponent boundary", () => {
+  assert.equal(calculate("1.000e-1000"), calculate("1e-1000"));
+  assert.equal(calculate(".000"), "0");
+  assert.throws(() => calculate(".1e-1000"), { code: "outOfRange" });
+});
+
 test("accepts full-width arithmetic without turning unsupported notation into digits", () => {
   assert.equal(calculate("（１２＋８）×１５％"), "3");
   assert.equal(calculate("１ｅ－２＋０．０１"), "0.02");

@@ -56,6 +56,11 @@ function normalizeMainlandSymbol(input) {
   return market && (!suppliedMarket || suppliedMarket === market) ? market + code : "";
 }
 
+function normalizeUSTicker(code) {
+  const ticker = code.replace("-", ".");
+  return /^[A-Z][A-Z0-9]{0,5}(?:\.[A-Z])?$/.test(ticker) ? "us" + ticker : "";
+}
+
 export function normalizeSymbol(value, market = "cn") {
   if (typeof value !== "string" || value.length > 32 || !Object.hasOwn(STOCK_MARKETS, market)) return "";
   const input = value.normalize("NFKC").trim();
@@ -71,14 +76,13 @@ export function normalizeSymbol(value, market = "cn") {
   // uppercase US prefix so tickers such as USB keep their full symbol.
   const us = /^us([A-Z][A-Z0-9.-]*)$/.exec(input)
     ?? /^(?:US[.:]\s*([A-Z][A-Z0-9.-]*)|([A-Z][A-Z0-9.-]*)\.(?:US|OQ|N|AM))$/.exec(code);
-  if (us) return normalizeSymbol(us[1] ?? us[2], "us");
+  // Never parse an already-qualified ticker as a second market selector.
+  // For example US:HK123 is a US symbol, not the Hong Kong symbol 00123.
+  if (us) return normalizeUSTicker(us[1] ?? us[2]);
   if (market === "hk") return /^\d{1,5}$/.test(code) && Number(code) > 0 ? "hk" + code.padStart(5, "0") : "";
   if (market === "jp") return /^[1-9][0-9A-Z]\d[0-9A-Z]$/.test(code) ? "jp" + code : "";
   if (market === "kr") return /^\d{5}[0-9A-Z]$/.test(code) && code !== "000000" ? "kr" + code : "";
-  if (market === "us") {
-    const ticker = code.replace("-", ".");
-    return /^[A-Z][A-Z0-9]{0,5}(?:\.[A-Z])?$/.test(ticker) ? "us" + ticker : "";
-  }
+  if (market === "us") return normalizeUSTicker(code);
   return normalizeMainlandSymbol(code);
 }
 

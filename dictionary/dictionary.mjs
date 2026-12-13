@@ -1,3 +1,4 @@
+import { copyPluginText } from "../scripts/plugin-host.mjs";
 import { observePluginLanguage, pluginLanguage, pluginLanguageTag } from "../scripts/plugin-locale.mjs";
 
 export const DICTIONARY_DOMAINS = [
@@ -383,6 +384,7 @@ const labels = {
     invalidRegion: "Enter the region shown for your Azure Translator resource, such as eastasia.",
     microsoftLength: "Microsoft Dictionary Lookup accepts up to 100 characters.",
     englishRequired: "Enter an English word or phrase for the public dictionary.",
+    clearTerm: "Clear search", copying: "Copying…",
     copy: "Copy", entry: "Dictionary entry", chinese: "Chinese", english: "English", japanese: "Japanese",
     keyMissing: "{provider} key required", keyActive: "{provider} key set for this session", keyInvalid: "Enter a valid API Key.",
     keyCleared: "Key cleared", keyRejected: "{provider} rejected this key.",
@@ -415,6 +417,7 @@ const labels = {
     invalidRegion: "请输入 Azure Translator 资源显示的区域，例如 eastasia。",
     microsoftLength: "微软词典查询最多支持 100 字符。",
     englishRequired: "公共英英词典接受英文单词或短语。",
+    clearTerm: "清空查询", copying: "正在复制…",
     copy: "复制", entry: "词条", chinese: "中文", english: "英文", japanese: "日语",
     keyMissing: "待设置 {provider} 密钥", keyActive: "已为本次会话设置 {provider} 密钥", keyInvalid: "请输入有效的 API Key。",
     keyCleared: "密钥已清除", keyRejected: "{provider} 拒绝了这个密钥。",
@@ -448,6 +451,7 @@ const labels = {
     invalidRegion: "Azure Translator に表示されるリージョン（例：eastasia）を入力してください。",
     microsoftLength: "Microsoft の辞書検索は 100 文字までです。",
     englishRequired: "無料の英英辞典では英語の単語やフレーズを入力してください。",
+    clearTerm: "検索をクリア", copying: "コピー中…",
     copy: "コピー", entry: "辞書の項目", chinese: "中国語", english: "英語", japanese: "日本語",
     keyMissing: "{provider} のキーが必要です", keyActive: "このセッションで {provider} のキーを使用中",
     keyInvalid: "有効な API キーを入力してください。", keyCleared: "キーを消去しました", keyRejected: "{provider} がキーを拒否しました。",
@@ -473,7 +477,7 @@ const statusStates = {
 export function mountDictionary(root, {
   locale = navigator.language,
   lookup = lookupDictionary,
-  writeClipboard = value => navigator.clipboard.writeText(value),
+  writeClipboard = value => copyPluginText("cloveric.dictionary", value),
 } = {}) {
   let messages = labels[pluginLanguage(locale)];
   const part = (name) => root.querySelector('[data-dictionary-part="' + name + '"]');
@@ -481,6 +485,7 @@ export function mountDictionary(root, {
     "lookup-form", "term", "language", "lookup", "settings", "provider", "provider-notice", "api-key",
     "key-save", "key-clear", "key-status", "status", "entry", "headword", "pronunciation", "senses", "copy",
   ].map(part);
+  const clearTerm = part("clear-term");
   const keyHelp = part("key-help");
   const keyAction = part("key-action");
   const [keyPanel, regionField, regionInput, languageField, attribution, sourceLink, licenseLink] = [
@@ -502,6 +507,7 @@ export function mountDictionary(root, {
   let contextFeedback = "";
   let feedback = "";
   let keyFeedback = "keyMissing";
+  let copyVersion = 0;
   let copying = false;
   let definitionLanguageChosen = false;
 
@@ -527,6 +533,7 @@ export function mountDictionary(root, {
     notice.textContent = localized("providerNotice");
     status.textContent = localized(feedback);
     status.dataset.state = statusStates[feedback] ?? "error";
+    clearTerm.hidden = !term.value;
     term.setAttribute("aria-invalid", String(feedback === "invalidInput" || feedback === "missingTerm"));
     const fetchingEntry = activeRequest?.mode === "quick";
     const fetchingUsage = activeRequest?.mode === "usage";
@@ -547,6 +554,8 @@ export function mountDictionary(root, {
     contextStatus.textContent = localized(contextFeedback);
     contextStatus.dataset.state = statusStates[contextFeedback] ?? "error";
     copy.disabled = !shownEntry || copying;
+    copy.setAttribute("aria-busy", String(copying));
+    copy.querySelector("span").textContent = copying ? messages.copying : messages.copy;
     copy.dataset.state = feedback === "copied" ? "copied" : "normal";
   }
 
@@ -560,6 +569,7 @@ export function mountDictionary(root, {
   }
 
   function display(value) {
+    copyVersion++;
     shownEntry = value;
     shownUsage = undefined;
     usageOpen = false;
@@ -587,6 +597,7 @@ export function mountDictionary(root, {
   }
 
   function displayUsage(value) {
+    copyVersion++;
     shownUsage = value;
     usageContent.replaceChildren();
     if (value.example) {
@@ -798,8 +809,22 @@ export function mountDictionary(root, {
   });
   submit.addEventListener("click", () => void runLookup("quick"));
   explain.addEventListener("click", () => void runLookup("context"));
+  function clearSearch() {
+    term.value = "";
+    onEdit();
+    term.focus();
+  }
+
+  clearTerm.addEventListener("click", clearSearch);
   term.addEventListener("keydown", event => {
-    if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
+    if (event.isComposing || event.keyCode === 229) return;
+    if (event.key === "Escape" && term.value) {
+      event.preventDefault();
+      event.stopPropagation();
+      clearSearch();
+      return;
+    }
+    if (event.key !== "Enter") return;
     event.preventDefault();
     void runLookup("quick");
   });
@@ -821,6 +846,8 @@ export function mountDictionary(root, {
       void runLookup("usage");
       return;
     }
+    copyVersion++;
+    if (feedback === "copied" || feedback === "copyFailed") feedback = "";
     usageOpen = !usageOpen;
     usageFeedback = "";
     render();
@@ -848,8 +875,8 @@ export function mountDictionary(root, {
   provider.addEventListener("change", () => {
     display(undefined);
     resetContext();
-    if (pendingLookup?.mode === "usage") pendingLookup = { ...pendingLookup, mode: "quick" };
-    if (provider.value === "public" || (provider.value === "microsoft" && pendingLookup?.mode === "context")) pendingLookup = undefined;
+    // A pending lookup was authorized for the previous provider only.
+    pendingLookup = undefined;
     if (!isModel()) contextDetails.open = false;
     if (provider.value === "public") settings.open = false;
     resetKeyField(sessions.has(provider.value) ? "keyActive" : "keyMissing");
@@ -857,16 +884,20 @@ export function mountDictionary(root, {
   copy.addEventListener("click", async () => {
     if (!shownEntry || copying) return;
     const current = shownEntry;
+    const version = copyVersion;
     copying = true;
     render();
     try {
       const name = [current.headword, current.pronunciation].filter(Boolean).join(" ");
       const lines = current.senses.map(sense => [sense.partOfSpeech, sense.definition].filter(Boolean).join("\n"));
       const usage = usageOpen && shownUsage ? [shownUsage.example, shownUsage.translation, ...shownUsage.collocations, shownUsage.note] : [];
-      await writeClipboard([name, ...lines, ...usage].filter(Boolean).join("\n\n"));
-      if (current === shownEntry) feedback = "copied";
+      const credits = attribution.hidden ? [] : [sourceLink, licenseLink]
+        .filter(link => !link.hidden && link.hasAttribute("href"))
+        .map(link => link.textContent + " · " + link.href);
+      await writeClipboard([name, ...lines, ...usage, ...credits].filter(Boolean).join("\n\n"));
+      if (version === copyVersion) feedback = "copied";
     } catch {
-      if (current === shownEntry) feedback = "copyFailed";
+      if (version === copyVersion) feedback = "copyFailed";
     } finally {
       copying = false;
       render();
@@ -882,8 +913,7 @@ export function mountDictionary(root, {
     contextDetails.open = false;
     resetKeyField("keyMissing");
   });
-  term.maxLength = DICTIONARY_TERM_MAX;
-  keyInput.maxLength = DICTIONARY_KEY_MAX;
+  // Validate the full input. Native maxlength would submit truncated terms or keys.
   provider.value = "public";
   function setLocale(next) {
     const code = pluginLanguage(next);

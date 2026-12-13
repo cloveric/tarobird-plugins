@@ -32,6 +32,9 @@ test("names downloads with the actual output extension", () => {
   assert.equal(outputFilename("截图 12.02.png", "image/jpeg"), "截图 12.02-compressed.jpg");
   assert.equal(outputFilename("bad:angle?.jpg", "image/webp"), "bad_angle_-compressed.webp");
   assert.equal(outputFilename(".jpg", "image/png"), "image-compressed.png");
+  const longName = outputFilename("🌲".repeat(100) + ".png", "image/webp");
+  assert.equal(longName.length <= 200, true);
+  assert.match(longName, /^(?:🌲)+-compressed\.webp$/u);
   assert.equal(outputFilename("图像.gif", "image/bmp"), "图像-compressed.bmp");
 });
 

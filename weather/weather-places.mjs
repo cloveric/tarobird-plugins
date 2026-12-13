@@ -1,10 +1,8 @@
+import { openPluginStorage } from "../scripts/plugin-host.mjs";
 import { hasWeatherCoordinates } from "./weather-api.mjs";
 
 export const WEATHER_PLACES_KEY = "cloveric.weather.saved-places.v1";
 export const MAX_WEATHER_PLACES = 32;
-const SAVED_PLACES_CAPABILITY = "storage.device";
-const PLUGIN_HOST_PROTOCOL = "tarobird.plugin.v1";
-let requestId = 0;
 
 export function weatherPlaceKey(place) {
   return place.latitude + "," + place.longitude;
@@ -33,47 +31,10 @@ export function parseWeatherPlaces(raw) {
   return { places: [...places.values()], defaultKey: places.has(stored.defaultKey) ? stored.defaultKey : null };
 }
 
-function requestWeatherHost(method, fields = {}) {
-  return new Promise((resolve, reject) => {
-    const id = "weather-places-" + (++requestId);
-    const finish = () => {
-      clearTimeout(timeout);
-      window.removeEventListener("message", onMessage);
-    };
-    const onMessage = event => {
-      const data = event.data;
-      if (event.source !== window.parent || data?.protocol !== PLUGIN_HOST_PROTOCOL || data.id !== id) return;
-      finish();
-      if (data.ok === true) resolve(data.result);
-      else reject(new Error("weather_storage_unavailable"));
-    };
-    const timeout = setTimeout(() => {
-      finish();
-      reject(new Error("weather_storage_timeout"));
-    }, 4000);
-    window.addEventListener("message", onMessage);
-    window.parent.postMessage({ protocol: PLUGIN_HOST_PROTOCOL, id, method, ...fields }, "*");
-  });
-}
-
 export async function openWeatherPlaceStorage() {
-  if (window.parent === window) {
-    const storage = window.localStorage;
-    return {
-      read: async () => storage.getItem(WEATHER_PLACES_KEY),
-      write: async value => storage.setItem(WEATHER_PLACES_KEY, value),
-    };
-  }
-  const host = await requestWeatherHost("host.hello");
-  if (host?.pluginId !== "cloveric.weather" || !Array.isArray(host.grantedCapabilities)
-    || !host.grantedCapabilities.includes(SAVED_PLACES_CAPABILITY)) {
-    throw new Error("weather_storage_unavailable");
-  }
+  const storage = await openPluginStorage("cloveric.weather");
   return {
-    read: () => requestWeatherHost("storage.get", { key: WEATHER_PLACES_KEY }),
-    write: async value => {
-      const result = await requestWeatherHost("storage.set", { key: WEATHER_PLACES_KEY, value });
-      if (result !== true) throw new Error("weather_storage_unavailable");
-    },
+    read: () => storage.read(WEATHER_PLACES_KEY),
+    write: value => storage.write(WEATHER_PLACES_KEY, value),
   };
 }

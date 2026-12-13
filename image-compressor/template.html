@@ -6,7 +6,7 @@
   <title>图片压缩与转换</title>
   <style>
     :root {
-      color-scheme: light dark;
+      color-scheme: inherit;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
       --page: #f0f2f6;
       --surface: #fdfdff;
@@ -26,26 +26,24 @@
       --grid-light: #f3f5fb;
       --shadow: 0 10px 28px #242f4c0d;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --page: #151923;
-        --surface: #1c222f;
-        --soft: #252d3d;
-        --desk: #171c27;
-        --ink: #f0f2fb;
-        --muted: #b1bbce;
-        --rule: #424e64;
-        --accent: #b5c0ff;
-        --active: #323e65;
-        --focus: #b6c3ff;
-        --on-accent: #151d39;
-        --positive: #9bddbd;
-        --negative: #ffadb9;
-        --notice: #f3ce92;
-        --grid-dark: #333b50;
-        --grid-light: #434d64;
-        --shadow: 0 10px 28px #04050a35;
-      }
+    :root[data-theme="dark"] {
+      --page: #151923;
+      --surface: #1c222f;
+      --soft: #252d3d;
+      --desk: #171c27;
+      --ink: #f0f2fb;
+      --muted: #b1bbce;
+      --rule: #424e64;
+      --accent: #b5c0ff;
+      --active: #323e65;
+      --focus: #b6c3ff;
+      --on-accent: #151d39;
+      --positive: #9bddbd;
+      --negative: #ffadb9;
+      --notice: #f3ce92;
+      --grid-dark: #333b50;
+      --grid-light: #434d64;
+      --shadow: 0 10px 28px #04050a35;
     }
     *, *::before, *::after { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -76,7 +74,8 @@
       font-weight: 675;
     }
     .primary[href]:hover,.primary:hover:not([aria-disabled]) { filter: brightness(1.10); }
-    .primary[aria-disabled=true] { opacity: .55; }
+    .primary[aria-disabled=true] { opacity: .55; cursor: default; }
+    .download[role=button]:not([aria-disabled]) { cursor: pointer; }
     .drop-zone {
       border: 1px solid var(--rule);
       background: var(--surface);
@@ -174,6 +173,7 @@
       background: var(--desk);
     }
     .preview-image {
+      position: relative;
       display: grid;
       place-items: center;
       max-height: 100%;
@@ -182,7 +182,46 @@
       min-height: 0;
       aspect-ratio: var(--ratio,1);
       width: min(100%,calc((var(--frame-height) - var(--frame-inset)) * var(--ratio,1)));
+    }
+    .preview-image, #comparison-original {
       background: conic-gradient(var(--grid-light) 25%,var(--grid-dark) 0 50%,var(--grid-light) 0 75%,var(--grid-dark) 0) 0 0/14px 14px;
+    }
+    #comparison, #comparison-original, #comparison-split { position: absolute; inset: 0; }
+    #comparison-original { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+    #comparison-split {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: ew-resize;
+      touch-action: pan-y;
+    }
+    #comparison:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .comparison-divider {
+      position: absolute;
+      inset-block: 0;
+      left: var(--split);
+      width: 2px;
+      transform: translateX(-50%);
+      background: #fff;
+      box-shadow: 0 0 0 1px #11182755;
+      pointer-events: none;
+    }
+    .comparison-divider::after {
+      content: "‹  ›";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #fff;
+      color: #303652;
+      font: bold 18px/1 sans-serif;
+      box-shadow: 0 1px 6px #11182755;
     }
     .preview-image img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
     figcaption { margin-top: 6px; min-height: 1.4em; }
@@ -196,6 +235,8 @@
     .metrics div + div { padding-inline: 12px 0; border-left: 1px solid var(--rule); }
     .metrics dt { font-size: 12px; color: var(--muted); }
     .metrics dd { margin-top: 3px; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .metrics dd span { color: var(--muted); white-space: nowrap; }
+    .metrics dd span::before { content: "· "; }
     .controls { padding: 14px; }
     .section + .section { border-top: 1px solid var(--rule); margin-top: 14px; padding-top: 12px; }
     .grid-cards { display: grid; gap: 6px; }
@@ -273,12 +314,17 @@
       .studio { grid-template-columns: minmax(0,1fr); gap: 8px; margin-top: 8px; }
       .preview-panel,.controls { padding: 9px; }
       .preview-head { margin-bottom: 7px; }
-      .preview-frame { --frame-height: clamp(133px,32dvh,220px); --frame-inset: 18px; padding: 8px; }
+      .preview-frame { --frame-height: clamp(133px,min(28dvh,54vw),210px); --frame-inset: 18px; padding: 8px; }
       .metrics { margin-top: 8px; }
       .metrics div { padding-top: 6px; }
       .metrics div + div { padding-inline-start: 7px; }
-      .metrics dd { font-size: 12px; }
+      .metrics dd { font-size: 12px; text-wrap: balance; }
       .section + .section { margin-top: 10px; padding-top: 9px; }
+    }
+    @media (max-width: 400px), (min-width: 711px) and (max-width: 800px) {
+      .metrics dd span { display: block; }
+      .metrics dd span::before { content: none; }
+      .switch button { padding-inline: 8px; }
     }
     @media (max-width: 360px) {
       html:is([lang="en"], [lang="ja"]) .topbar { flex-wrap: wrap; justify-content: flex-start; gap: 3px 8px; padding-block: 6px; }
@@ -299,7 +345,7 @@
 
     <section id="drop-zone" class="drop-zone" data-loaded="false" aria-label="导入图片">
       <div class="drop-instructions">
-        <p class="drop-heading">拖入或选择一张图片</p>
+        <p class="drop-heading">拖入、粘贴或选择一张图片</p>
         <p class="hint">静态 JPEG、PNG、WebP、BMP、GIF · 32 MB 以内</p>
       </div>
       <div class="file-info">
@@ -318,11 +364,19 @@
           <div class="switch" role="group" aria-label="预览图像">
             <button id="view-source" type="button" aria-pressed="true">原图</button>
             <button id="view-output" type="button" aria-pressed="false" disabled>输出</button>
+            <button id="view-compare" type="button" aria-pressed="false" disabled>对比</button>
           </div>
         </div>
         <figure>
           <div id="preview-frame" class="preview-frame">
-            <div id="preview-image" class="preview-image"><img id="image-preview" alt="原图预览"></div>
+            <div id="preview-image" class="preview-image">
+              <img id="image-preview" alt="原图预览">
+              <div id="comparison" hidden>
+                <img id="comparison-original" alt="" draggable="false">
+                <span class="comparison-divider" aria-hidden="true"></span>
+                <input id="comparison-split" type="range" min="0" max="100" value="50" aria-label="左右对比原图和输出" aria-describedby="preview-title">
+              </div>
+            </div>
           </div>
           <figcaption id="preview-title">原图预览</figcaption>
         </figure>
@@ -385,6 +439,7 @@
         </section>
         <div class="section actions">
           <a id="download-image" class="download primary" role="link" aria-disabled="true">下载图片</a>
+          <p id="export-status" class="status" role="status" aria-atomic="true"></p>
           <p id="image-status" class="status" role="status" aria-atomic="true"></p>
         </div>
       </aside>

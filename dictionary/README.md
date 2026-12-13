@@ -1,6 +1,6 @@
 # Dictionary
 
-Open the [released HTML file](https://github.com/cloveric/tarobird-plugins/releases/tag/dictionary-v1.5.1) in a browser and select a lookup source next to the lookup button.
+Open the [released HTML file](https://github.com/cloveric/tarobird-plugins/releases/tag/dictionary-v1.6.0) in a browser and select a lookup source next to the lookup button.
 
 | Source | Response | Setup |
 | --- | --- | --- |
@@ -8,6 +8,10 @@ Open the [released HTML file](https://github.com/cloveric/tarobird-plugins/relea
 | [Microsoft Azure Translator](https://learn.microsoft.com/en-us/azure/ai-services/translator/text-translation/reference/v3/dictionary-lookup) | English–Simplified Chinese dictionary translations in either direction | Azure Translator key and the region shown in the Azure portal. A global Translator resource can leave the region blank. |
 | [DeepSeek](https://api-docs.deepseek.com/api/create-chat-completion) | Quick definitions, examples, phrases, and contextual meaning on demand | DeepSeek API key |
 | [Google Gemini](https://ai.google.dev/gemini-api/docs) | Quick definitions, examples, phrases, and contextual meaning on demand | Gemini API key |
+
+Press Escape in the search field or use its clear button to cancel a lookup.
+Changing sources cancels any pending request. Submit the query again to use
+the new source. Copying a public entry includes available source and licence links.
 
 All four sources use the network. Submit a lookup to send the word or phrase to the selected source. Model lookups send the original sentence only when using **原句释义**. The app caches successful results within the current page and clears keys and cache on reload. Keys for different services remain separate in page memory. Public dictionary entries show the Wiktionary source and license when returned by the service.
 

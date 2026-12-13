@@ -80,7 +80,14 @@ export function fitDimensions(width, height, edge) {
 
 export function outputFilename(name, type) {
   const base = name.replace(/\.[^.]+$/, "").replace(/[\p{Cc}\p{Bidi_Control}<>:"/\\|?*]/gu, "_").trim().replace(/^[. ]+|[. ]+$/g, "");
-  return (Array.from(base).slice(0, 100).join("") || "image") + "-compressed." + IMAGE_FORMATS[type].extension;
+  const suffix = "-compressed." + IMAGE_FORMATS[type].extension;
+  // The host counts UTF-16 units. Keep whole characters and the extension.
+  let stem = "";
+  for (const char of Array.from(base).slice(0, 100)) {
+    if (stem.length + char.length + suffix.length > 200) break;
+    stem += char;
+  }
+  return (stem || "image") + suffix;
 }
 
 export async function encodeImage(image, { width, height, type, quality }) {

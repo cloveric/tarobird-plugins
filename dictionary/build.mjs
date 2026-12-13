@@ -5,7 +5,7 @@ await buildStandalone({
   directory: import.meta.url,
   slug: "dictionary",
   id: "cloveric.dictionary",
-  version: "1.6.0",
+  version: "1.7.0",
   templateFile: "dictionary-ui.html",
   marker: "<!-- dictionary-script -->",
   icon: "dictionary",

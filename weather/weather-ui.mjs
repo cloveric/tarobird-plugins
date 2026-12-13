@@ -19,6 +19,8 @@ const locationName = byId("location-name");
 const refreshButton = byId("refresh-weather");
 const choosePlaceButton = byId("choose-place");
 const favoriteButton = byId("favorite-place");
+const currentFavorite = byId("favorite-current");
+const favoriteFeedback = byId("favorite-feedback");
 const recommended = byId("recommended-place");
 const recentPlace = byId("recent-place");
 const recentPlaceButton = byId("open-recent-place");
@@ -109,6 +111,7 @@ function placeButton(parent, place, label, className, action, onClick) {
   button.type = "button";
   button.dataset.placeKey = weatherPlaceKey(place);
   button.dataset.placeAction = action;
+  if (action !== "open" && savingPlaces) button.setAttribute("aria-disabled", "true");
   button.addEventListener("click", onClick);
   return button;
 }
@@ -137,7 +140,18 @@ function renderSavedPlaces() {
     recentPlaceButton.title = label;
     favoriteButton.setAttribute("aria-label", weatherText("加入常用地点，{0}", label));
   }
-  favoriteButton.disabled = !placesReady || savingPlaces;
+  favoriteButton.disabled = !placesReady;
+  currentFavorite.disabled = !currentPlace || !placesReady;
+  for (const control of [currentFavorite, favoriteButton]) {
+    control.setAttribute("aria-disabled", String(control.disabled || savingPlaces));
+  }
+  if (currentPlace) {
+    currentFavorite.setAttribute("aria-pressed", String(!recentUnsaved));
+    currentFavorite.querySelector("span").textContent = recentUnsaved ? "☆" : "★";
+    const label = localizedPlace(currentPlace);
+    currentFavorite.setAttribute("aria-label", weatherText("收藏{0}", label));
+    currentFavorite.title = weatherText(recentUnsaved ? "加入常用地点，{0}" : "移除常用地点，{0}", label);
+  }
 
   const shortcuts = [];
   const management = [];
@@ -151,14 +165,21 @@ function renderSavedPlaces() {
     shortcut.title = fullName;
     shortcut.setAttribute("aria-label", fullName);
     appendText(shortcut, "span", "wx-saved-chip-name", shortName);
-    if (key === savedPlaces.defaultKey) shortcuts.unshift(item);
-    else shortcuts.push(item);
+    const pinned = key === savedPlaces.defaultKey;
+    if (pinned) {
+      shortcut.dataset.pinned = "true";
+      shortcut.setAttribute("aria-label", weatherText("已置顶，{0}", fullName));
+      shortcuts.unshift(item);
+    } else shortcuts.push(item);
 
     const row = document.createElement("li");
     appendText(row, "span", "wx-managed-name", placeTitle(place));
     const region = placeRegion(fullName);
     if (region) appendText(row, "span", "wx-managed-region", region);
     const actions = appendText(row, "div", "wx-managed-actions", "");
+    const pin = placeButton(actions, place, weatherText(pinned ? "取消置顶" : "置顶"), "wx-manage-action", "pin",
+      () => void updateSavedPlaces(pinned ? "unpin" : "pin", place));
+    pin.setAttribute("aria-label", weatherText(pinned ? "取消置顶，{0}" : "置顶，{0}", fullName));
     const remove = placeButton(actions, place, weatherText("移除"), "wx-manage-action", "remove", () => void updateSavedPlaces("remove", place));
     remove.setAttribute("aria-label", weatherText("移除常用地点，{0}", fullName));
     management.push(row);
@@ -180,6 +201,18 @@ function renderSavedPlaces() {
 async function updateSavedPlaces(action, place) {
   if (!placesReady || savingPlaces) return;
   savingPlaces = true;
+  const key = weatherPlaceKey(place);
+  const feedback = () => !cityHome.hidden ? placesFeedback
+    : currentPlace && weatherPlaceKey(currentPlace) === key ? favoriteFeedback : null;
+  const notify = (...args) => {
+    const target = feedback();
+    if (target) showStatus(target, ...args);
+  };
+  notify("loading", "正在保存地点…");
+  // Keep the initiating button focused while the host writes the change.
+  for (const control of [currentFavorite, favoriteButton, ...managePlacesList.querySelectorAll("button")]) {
+    control.setAttribute("aria-disabled", "true");
+  }
   try {
     if (placeStorage) {
       try {
@@ -188,14 +221,13 @@ async function updateSavedPlaces(action, place) {
         placeStorage = undefined;
       }
     }
-    const key = weatherPlaceKey(place);
     const exists = savedPlaces.places.some(entry => weatherPlaceKey(entry) === key);
     const next = { ...savedPlaces };
     const name = placeTitle(place);
     let message;
     if (action === "add" && !exists) {
       if (savedPlaces.places.length >= MAX_WEATHER_PLACES) {
-        showStatus(placesFeedback, "warning", "常用地点已满，请先移除一个地点。");
+        notify("warning", "常用地点已满，请先移除一个地点。");
         return;
       }
       next.places = [...savedPlaces.places, place];
@@ -204,8 +236,17 @@ async function updateSavedPlaces(action, place) {
       next.places = savedPlaces.places.filter(entry => weatherPlaceKey(entry) !== key);
       if (next.defaultKey === key) next.defaultKey = null;
       message = "已移除{0}。";
+    } else if (action === "pin" && exists) {
+      next.defaultKey = key;
+      message = "已置顶{0}。";
+    } else if (action === "unpin" && savedPlaces.defaultKey === key) {
+      next.defaultKey = null;
+      message = "已取消置顶{0}。";
     }
-    if (!message) return;
+    if (!message) {
+      notify("", "");
+      return;
+    }
     savedPlaces = next;
     if (placeStorage) {
       try {
@@ -214,7 +255,7 @@ async function updateSavedPlaces(action, place) {
         placeStorage = undefined;
       }
     }
-    showStatus(placesFeedback, placeStorage ? "ok" : "warning", message, [name],
+    notify(placeStorage ? "ok" : "warning", message, [name],
       placeStorage ? "" : "本机存储不可用，改动仅在当前窗口有效。");
   } finally {
     savingPlaces = false;
@@ -437,6 +478,7 @@ async function selectPlace(place, refresh = false) {
     showStatus(detailStatus, "warning", "天气服务返回了较早的记录，已保留较新的天气。");
     return;
   }
+  if (!samePlace) showStatus(favoriteFeedback, "", "");
   currentPlace = place;
   if (!samePlace || weather.today.date !== response.data.today.date) selectedHour = null;
   weather = response.data;
@@ -523,6 +565,8 @@ choosePlaceButton.addEventListener("click", () => {
   cancelWeather();
   showStatus(searchStatus, "", "");
   showStatus(detailStatus, "", "");
+  showStatus(favoriteFeedback, "", "");
+  showStatus(placesFeedback, "", "");
   result.hidden = true;
   cityHome.hidden = false;
   managePlaces.open = false;
@@ -540,9 +584,16 @@ recentPlaceButton.addEventListener("click", () => {
 favoriteButton.addEventListener("click", () => {
   if (currentPlace) void updateSavedPlaces("add", currentPlace);
 });
+currentFavorite.addEventListener("click", () => {
+  if (!currentPlace) return;
+  const saved = currentFavorite.getAttribute("aria-pressed") === "true";
+  void updateSavedPlaces(saved ? "remove" : "add", currentPlace);
+});
 window.addEventListener("storage", event => {
-  if (window.parent === window && event.key === WEATHER_PLACES_KEY && !savingPlaces) {
+  if (window.parent === window && (event.key === WEATHER_PLACES_KEY || event.key === null) && !savingPlaces) {
     savedPlaces = parseWeatherPlaces(event.newValue);
+    showStatus(placesFeedback, "", "");
+    showStatus(favoriteFeedback, "", "");
     renderSavedPlaces();
   }
 });
@@ -555,7 +606,7 @@ timeline.addEventListener("click", event => {
   showTimelineHour(selectedHour);
 });
 new ResizeObserver(redrawTimeline).observe(byId("hour-graph"));
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawTimeline);
+window.addEventListener("plugin-themechange", redrawTimeline);
 hourlyDetails.addEventListener("toggle", () => {
   if (weather) {
     renderHours(weather.today.hours);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { convertAmount, formatRatio, invertRatio, parseAmount, parseManualRate } from "./arithmetic.mjs";
+import { convertAmount, formatRatio, formatReferenceRate, invertRatio, parseAmount, parseManualRate } from "./arithmetic.mjs";
 import { FX_CURRENCIES, normalizeReferenceTable, parseReferenceRows } from "./currency-rates.mjs";
 
 test("keeps precision and valid editable text when exchanging the rate direction", () => {
@@ -13,6 +13,16 @@ test("keeps precision and valid editable text when exchanging the rate direction
   assert.equal(formatRatio(invertRatio(parseManualRate("0.000000000001"))), "1000000000000");
   assert.equal(parseManualRate("0.000000000000999999999999"), undefined);
   assert.equal(parseManualRate("1000000000000.000000000001"), undefined);
+});
+
+test("distinguishes exact and rounded reference rates without changing the conversion", () => {
+  assert.deepEqual(formatReferenceRate(parseManualRate("7.2691")), { text: "7.2691", exact: true });
+  const third = invertRatio(parseManualRate("3"));
+  assert.deepEqual(formatReferenceRate(third), { text: "0.333333", exact: false });
+  assert.equal(convertAmount(parseAmount("3000000"), third, 2), "1000000.00");
+  const tiny = formatReferenceRate(invertRatio(parseManualRate("900000000000")));
+  assert.equal(tiny.exact, false);
+  assert.ok(Number(tiny.text) > 0);
 });
 
 test("only replaces reference data with a complete table from one date", () => {

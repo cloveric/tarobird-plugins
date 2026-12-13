@@ -191,6 +191,32 @@ test("image compressor drops a superseded encode and recovers from a non-image f
   await expect(downloadButton).toHaveAttribute("download", /^新图-compressed\.(webp|jpg)$/);
 });
 
+test("image compressor compares source and output with a draggable keyboard-accessible split", async ({ page, browserName }, info) => {
+  await page.goto(artifact("image-compressor"));
+  const picture = Buffer.from(await transparentImage(page), "base64");
+  const pick = name => page.locator("#image-file").setInputFiles({ name, mimeType: "image/png", buffer: picture });
+  await pick("compare.png");
+  await imageOption(page, "output-format", "image/jpeg").click();
+  await page.locator("#view-compare").click();
+  const split = page.locator("#comparison-split");
+  await expect(split).toBeFocused();
+  await expect(split).toHaveValue("50");
+  await expect(page.locator("#comparison-original")).toHaveJSProperty("naturalWidth", 480);
+  await split.press("ArrowRight");
+  await expect(split).toHaveAttribute("aria-valuetext", "原图 51%，输出 49%");
+  await verifyScreen(page, "25-image-comparison", info, { audit: browserName !== "firefox" });
+  const rect = await split.boundingBox();
+  await split.click({ position: { x: rect.width * 0.25, y: rect.height / 2 } });
+  expect(Number(await split.inputValue())).toBeLessThan(40);
+  await pick("second.png");
+  await expect(page.locator("#comparison")).toBeHidden();
+  await expect(page.locator("#comparison-original")).not.toHaveAttribute("src", /./);
+  await page.locator("#view-compare").click();
+  await expect(split).toHaveValue("50");
+  await page.locator("#view-output").click();
+  await expect(split).toBeHidden();
+});
+
 test("image compressor has percentage, locked and unlocked dimensions, and size presets", async ({ page }) => {
   await page.setViewportSize({ width: 280, height: 480 });
   await page.goto(artifact("image-compressor"));
@@ -324,6 +350,82 @@ test("calculator handles exact continuation and keyboard-only use offline", asyn
   await expect(part(page, "calculator", "percentage-help")).toContainText("乘以 1.1 或 0.9");
 });
 
+test("calculator restores exact values from session history and rejects untruncated long expressions", async ({ page }, info) => {
+  await page.goto(artifact("calculator"));
+  const calc = name => part(page, "calculator", name);
+  const input = calc("expression");
+  const history = page.locator("#calculation-history");
+  await expect(calc("history")).toBeHidden();
+  for (const value of ["1/3", "99+1", "1/0", "99+1"]) {
+    await input.fill(value);
+    await input.press("Enter");
+  }
+  await calc("history").click();
+  await expect(history.locator("li")).toHaveCount(2);
+  await expect(history.locator("li").last()).toContainText("≈ 0.3333333333333333");
+  await verifyScreen(page, "19-calculator-history", info);
+  await history.locator("li button").last().press("Enter");
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("1/3");
+  await input.press("*");
+  await input.press("3");
+  await input.press("Enter");
+  await expect(calc("result")).toHaveText("1");
+  const long = "1".repeat(256) + "+1";
+  await input.fill(long);
+  await input.press("Enter");
+  await expect(input).toHaveValue(long);
+  await expect(calc("status")).toContainText("256");
+  await expect(calc("copy")).toBeDisabled();
+  await calc("history").click();
+  await history.locator("[data-clear-history]").click();
+  await expect(calc("history")).toBeHidden();
+  await expect(input).toBeFocused();
+  await input.fill("123");
+  await input.press("Enter");
+  await page.reload();
+  await expect(calc("history")).toBeHidden();
+});
+
+test("currency remains usable offline when the device date predates the bundle", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2025-01-01T00:00:00Z"));
+  await page.goto(artifact("currency-converter"));
+  const fx = name => part(page, "fx", name);
+  await expect(fx("status")).toContainText("检查系统时间");
+  await fx("amount").fill("2");
+  await expect(fx("result")).toContainText("CNY");
+  await fx("manual-mode").click();
+  await fx("manual-rate").fill("1.25");
+  await expect(fx("status")).toBeEmpty();
+  await expect(fx("result")).toContainText("2.50");
+});
+
+test("currency clarifies reference precision, rejects excessive digits and handles identical pairs", async ({ page }, info) => {
+  await page.goto(artifact("currency-converter"));
+  const fx = name => part(page, "fx", name);
+  await expect(fx("rate")).toContainText("≈");
+  await expect(fx("as-of")).toContainText("内置");
+  await fx("from").selectOption("EUR");
+  await expect(fx("rate")).toContainText(" = ");
+  const long = "123456789012345.123456789";
+  await fx("amount").fill(long);
+  await expect(fx("amount")).toHaveValue(long);
+  await expect(fx("amount")).toHaveAttribute("aria-invalid", "true");
+  await expect(fx("copy")).toBeDisabled();
+  await fx("amount").fill("30");
+  await fx("to").selectOption("EUR");
+  await fx("manual-mode").click();
+  await expect(fx("swap")).toBeDisabled();
+  await expect(fx("manual-fields")).toBeHidden();
+  await expect(fx("result")).toContainText("30.00");
+  await expect(fx("as-of")).toContainText("无需汇率");
+  await fx("to").selectOption("CNY");
+  await expect(fx("manual-fields")).toBeVisible();
+  await fx("manual-rate").fill("7.125");
+  await expect(fx("result")).toContainText("213.75");
+  await verifyScreen(page, "20-currency-manual", info);
+});
+
 test("currency converter preserves dated rates on failure and can still swap and copy", async ({ page }, info) => {
   const fx = name => part(page, "fx", name);
   await page.route("https://api.frankfurter.dev/**", route => route.fulfill({ status: 503 }));
@@ -395,6 +497,8 @@ test("dictionary opens with a keyless public source and shows the returned entry
   await expect(dict("usage-content")).toContainText("There is a small charge.");
   expect(requests).toHaveLength(1);
   await verifyScreen(page, "16-dictionary-public", info);
+  const example = dict("usage-content").locator("blockquote");
+  expect(await example.evaluate(node => node.clientWidth / node.parentElement.clientWidth)).toBeGreaterThan(0.9);
   await dict("provider").selectOption("deepseek");
   await expect(dict("entry")).toBeHidden();
   await dict("provider").selectOption("public");
@@ -405,6 +509,41 @@ test("dictionary opens with a keyless public source and shows the returned entry
   await dict("term").fill("absentword");
   await dict("term").press("Enter");
   await expect(dict("status")).toContainText("没有找到词条");
+});
+
+test("dictionary clears safely, validates complete pastes and never replays a pending query to a different provider", async ({ page }) => {
+  const dict = name => part(page, "dictionary", name);
+  const requests = [];
+  await page.route("https://**/*", route => {
+    requests.push(route.request().url());
+    return route.fulfill({ status: 503 });
+  });
+  await page.goto(artifact("dictionary"));
+  await dict("term").fill("x".repeat(121));
+  await dict("term").press("Enter");
+  await expect(dict("status")).toContainText("120");
+  await dict("term").press("Escape");
+  await expect(dict("term")).toBeEmpty();
+  await expect(dict("clear-term")).toBeHidden();
+  await dict("provider").selectOption("deepseek");
+  await dict("term").fill("charge");
+  await dict("context-details").locator("summary").click();
+  await dict("sentence").fill("They charge a fee.");
+  await dict("explain").click();
+  await expect(dict("api-key")).toBeFocused();
+  await dict("provider").selectOption("gemini");
+  await expect(dict("key-save")).toHaveText("在本页使用");
+  await dict("api-key").fill("z".repeat(257));
+  await dict("key-save").click();
+  await expect(dict("api-key")).toHaveAttribute("aria-invalid", "true");
+  await dict("api-key").fill("test-gemini-session");
+  await dict("key-save").click();
+  await expect(dict("term")).toBeFocused();
+  await expect(dict("sentence")).toHaveValue("They charge a fee.");
+  await dict("clear-term").click();
+  await expect(dict("term")).toHaveValue("");
+  await expect(dict("term")).toBeFocused();
+  expect(requests).toEqual([]);
 });
 
 test("dictionary sends Azure credentials only to Microsoft and accepts both lookup directions", async ({ page }) => {
@@ -698,16 +837,19 @@ test("all seven tools adopt the host language and keep their open inputs", async
       guest.srcdoc = html;
       document.body.append(guest);
     };
+    window.pushPluginTheme = theme => {
+      guest.contentWindow.postMessage({ protocol, type: "host.context", theme }, "*");
+    };
     window.pushPluginLocale = locale => {
       guest.contentWindow.postMessage({ protocol, type: "host.context", locale }, "*");
-      guest.contentWindow.postMessage({ protocol, id: hello, ok: true, result: { pluginId, locale: "en" } }, "*");
+      guest.contentWindow.postMessage({ protocol, id: hello, ok: true, result: { pluginId, locale: "en", theme: "dark" } }, "*");
     };
     window.addEventListener("message", event => {
       const request = event.data;
       if (event.source !== guest?.contentWindow || request?.protocol !== protocol || request.method !== "host.hello") return;
       if (request.id === "standalone-plugin-locale") hello = request.id;
       guest.contentWindow.postMessage({
-        protocol, id: request.id, ok: true, result: { pluginId, locale: "en", grantedCapabilities: [] },
+        protocol, id: request.id, ok: true, result: { pluginId, locale: "en", theme: "dark", grantedCapabilities: [] },
       }, "*");
     });
   });
@@ -719,6 +861,7 @@ test("all seven tools adopt the host language and keep their open inputs", async
       await page.evaluate(([html, id]) => window.mountLocaleTool(html, id), [html, ids[slug]]);
       await expect.poll(title).toBe(english);
       await expect(plugin.locator("html")).toHaveAttribute("lang", "en");
+      await expect(plugin.locator(selector)).toHaveCSS("color-scheme", "dark");
       if (value) {
         if (slug === "a-share") await plugin.locator("#stock-market").selectOption("jp");
         await plugin.locator(selector).fill(value);
@@ -733,9 +876,11 @@ test("all seven tools adopt the host language and keep their open inputs", async
         await plugin.locator(error[0]).click();
         await expect(plugin.locator(error[1])).toContainText(error[2]);
       }
+      await page.evaluate(() => window.pushPluginTheme("light"));
       await page.evaluate(() => window.pushPluginLocale("ja-JP"));
       await expect.poll(title).toBe(japanese);
       await expect(plugin.locator("html")).toHaveAttribute("lang", "ja");
+      await expect(plugin.locator(selector)).toHaveCSS("color-scheme", "light");
       if (error) await expect(plugin.locator(error[1])).toContainText(error[3]);
       if (value) await expect(plugin.locator(selector)).toHaveValue(value);
       expect(await plugin.locator("html").evaluate(el => el.scrollWidth === el.clientWidth)).toBe(true);
@@ -828,7 +973,7 @@ test("weather shows the full local day, expands 24 hours, and marks a past forec
   await expect(page.locator("#chart-time")).toHaveText("06:00");
   await expect(page.locator("#chart-temperature")).toHaveText("—");
   await expect(page.locator("#chart-precipitation")).toHaveText("降水概率暂无");
-  await verifyScreen(page, "04-weather", info, { audit: false });
+  await verifyScreen(page, "04-weather", info);
   const summary = page.locator("#today-hourly summary");
   await summary.press("Enter");
   const hours = page.locator("#today-hours li");
@@ -909,6 +1054,36 @@ test("weather distinguishes different locations that have identical provider lab
   await expect(page.locator("#saved-place-list button")).toHaveAccessibleName(labels[1]);
 });
 
+test("weather toggles a favorite from its forecast and preserves error feedback when device storage is unavailable", async ({ page }, info) => {
+  let forecasts = 0;
+  await page.route("https://api.open-meteo.com/**", route => ++forecasts === 1
+    ? route.fulfill({ json: forecast }) : route.fulfill({ status: 503 }));
+  await page.goto(artifact("weather"));
+  await page.locator("#open-recommended-place").click();
+  const favorite = page.locator("#favorite-current");
+  await expect(favorite).toBeVisible();
+  await expect(favorite).toBeEnabled();
+  await expect(favorite).toHaveAttribute("aria-pressed", "false");
+  await favorite.press("Enter");
+  await expect(favorite).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#favorite-feedback")).toContainText("已收藏");
+  await verifyScreen(page, "21-weather-favorite", info);
+  await page.locator("#choose-place").click();
+  await expect(page.locator("#saved-place-list button")).toHaveText("上海");
+  await page.locator("#saved-place-list button").click();
+  await expect(page.locator("#detail-status")).toContainText("仍显示上次");
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException("Full", "QuotaExceededError"); };
+  });
+  await favorite.click();
+  await expect(favorite).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#favorite-feedback")).toContainText("当前窗口");
+  await expect(page.locator("#detail-status")).toContainText("仍显示上次");
+  await page.locator("#choose-place").click();
+  await expect(page.locator("#saved-places")).toBeHidden();
+  expect(forecasts).toBe(2);
+});
+
 test("weather opens on the city page, shows saved places there, and loads a forecast on demand", async ({ page }, info) => {
   const queries = [];
   const latitudes = [];
@@ -932,7 +1107,8 @@ test("weather opens on the city page, shows saved places there, and loads a fore
   await expect(page.locator("#weather-result")).toBeHidden();
   expect(queries).toEqual([]);
   expect(latitudes).toEqual([]);
-  await verifyScreen(page, "04-weather-home", info, { audit: false });
+  await page.locator("#search-button").hover();
+  await verifyScreen(page, "04-weather-home", info);
   await page.locator("#open-recommended-place").click();
   await expect(page.locator("#location-name")).toContainText("上海市");
   await expect(page.locator("#city-home")).toBeHidden();
@@ -956,15 +1132,20 @@ test("weather opens on the city page, shows saved places there, and loads a fore
   await favorite.click();
   await expect(shortcuts).toHaveCount(2);
   await expect(shortcuts.last()).toContainText("浙江");
-  await verifyScreen(page, "04-weather-places", info, { audit: false });
+  await verifyScreen(page, "04-weather-places", info);
 
   expect(queries).toEqual(["上海"]);
-  await page.evaluate(() => {
-    const key = "cloveric.weather.saved-places.v1";
-    const legacy = JSON.parse(localStorage.getItem(key));
-    legacy.defaultKey = "29.3,121.1";
-    localStorage.setItem(key, JSON.stringify(legacy));
-  });
+  await manage.click();
+  const pin = page.getByRole("button", { name: /^置顶，.*浙江/ });
+  await pin.click();
+  await expect(feedback).toContainText("已置顶");
+  await expect(shortcuts.first()).toContainText("浙江");
+  await expect(shortcuts.first()).toHaveAttribute("data-pinned", "true");
+  await page.getByRole("button", { name: /^取消置顶，.*浙江/ }).click();
+  await expect(shortcuts.last()).toContainText("浙江");
+  await pin.click();
+  await expect(feedback).toContainText("已置顶");
+  await verifyScreen(page, "22-weather-pinned", info);
   await page.reload();
   await expect(shortcuts).toHaveCount(2);
   await expect(shortcuts.first()).toContainText("浙江");
@@ -1072,8 +1253,11 @@ test("weather accepts the full Chinese city and province names when only shorter
 
 function quote(time, price, change, { symbol = "sh600519", name = "测试股份", type = "GP-A", extras = {} } = {}) {
   const fields = Array(62).fill("");
-  Object.assign(fields, { 1: name, 2: symbol.slice(2), 3: price, 4: "10.00", 5: "10.10", 30: time,
-    31: change, 32: String(Number(change) * 10), 33: "10.50", 34: "9.90", 35: price + "/1200/1250000",
+  const close = price ? Number(price) - Number(change) : 350.96;
+  const current = price ? Number(price) : close;
+  Object.assign(fields, { 1: name, 2: symbol.slice(2), 3: price, 4: close.toFixed(2), 5: close.toFixed(2), 30: time,
+    31: change, 32: (100 * Number(change) / close).toFixed(2),
+    33: Math.max(close, current).toFixed(2), 34: Math.min(close, current).toFixed(2), 35: price + "/1200/1250000",
     36: "1200", 61: type, ...extras });
   return 'v_' + symbol + '="' + fields.join("~") + '";';
 }
@@ -1158,6 +1342,50 @@ test("stock quotes supports five markets and persists two independently selected
   await page.getByRole("button", { name: /^Kioxia Holdings Corp\./ }).press("Enter");
   await expect(page.locator("#stock-name")).toHaveText("Kioxia Holdings Corp.");
   await expect(marketSelect).toHaveValue("jp");
+});
+
+test("A-share filters by saved name and ticker locally and restores keyboard focus after removal", async ({ page }, info) => {
+  const requests = [];
+  await page.route("https://qt.gtimg.cn/q=**", route => {
+    const symbols = route.request().url().split("=").at(-1).split(",");
+    requests.push(symbols);
+    const rows = indexRows(indexTime);
+    for (const symbol of symbols.filter(code => !["sh000001", "sz399001"].includes(code))) {
+      rows.push(quote(indexTime, "10.20", "0.20", { symbol, name: nameBySymbol[symbol] ?? "招商银行" }));
+    }
+    return route.fulfill({ contentType: "text/plain; charset=utf-8", body: rows.join("\n") });
+  });
+  await page.addInitScript(() => {
+    localStorage.setItem("tarobird.a-share.watchlist.v1", JSON.stringify([
+      { symbol: "sh600519", name: "贵州茅台" }, { symbol: "sz000001", name: "平安银行" },
+      { symbol: "sh600036", name: "招商银行" },
+    ]));
+  });
+  await page.goto(artifact("a-share"));
+  await page.locator("#watchlist-heading").click();
+  const filter = page.locator("#watch-filter");
+  const visible = page.locator("#watchlist li:visible");
+  await expect(visible.first()).toContainText("10.20");
+  const count = requests.length;
+  await filter.fill("ＳＨ６００５");
+  await expect(visible).toHaveCount(1);
+  await expect(visible).toContainText("贵州茅台");
+  await filter.fill("missing");
+  await expect(page.locator("#watch-no-matches")).toBeVisible();
+  await filter.press("Escape");
+  await expect(visible).toHaveCount(3);
+  await filter.fill("银行");
+  await expect(visible).toHaveCount(2);
+  await expect(page.locator("#watchlist-count")).toHaveText("2 / 3 只");
+  await verifyScreen(page, "23-stock-filter", info);
+  expect(requests).toHaveLength(count);
+  await visible.first().locator(".as-watch-remove").press("Enter");
+  await expect(visible).toHaveCount(1);
+  await expect(visible.locator(".as-watch-remove")).toBeFocused();
+  await page.locator("#watch-filter-clear").click();
+  await expect(filter).toBeFocused();
+  await expect(visible).toHaveCount(2);
+  await expect(visible.first()).toContainText("贵州茅台");
 });
 
 test("A-share compact view fits the quote, watchlist and both indices on a short screen", async ({ page }, info) => {
@@ -1980,6 +2208,41 @@ test("drawing board brush textures and alpha survive undo and redo", async ({ pa
   await expect(page.locator("#recent-colors button")).toHaveCount(1);
 });
 
+test("drawing board duplicates a layer independently and keeps its thumbnail and undo history", async ({ page }, info) => {
+  await page.goto(artifact("drawing-board"));
+  const board = page.locator("#board");
+  const layers = page.locator("#layers li");
+  const duplicate = page.locator("#layer-duplicate");
+  const preview = layers.first().locator("canvas");
+  await page.locator("#image-file").setInputFiles({
+    name: "底图.png", mimeType: "image/png", buffer: Buffer.from(await transparentImage(page), "base64"),
+  });
+  await expect(layers).toHaveCount(2);
+  await board.press("Space");
+  await duplicate.click();
+  await expect(layers).toHaveCount(3);
+  await expect(layers.first()).toContainText("底图 副本");
+  await expect(page.locator("#layer-count")).toHaveText("3 / 6");
+  expect(await paperPixel(preview, 16, 12)).toEqual([9, 102, 106, 255]);
+  await page.locator("#clear").click();
+  expect(await preview.evaluate(el => el.getContext("2d").getImageData(16, 12, 1, 1).data[3])).toBe(0);
+  expect(await paperPixel(board, 240, 180)).toEqual([9, 102, 106, 255]);
+  await page.locator("#undo").click();
+  expect(await paperPixel(preview, 16, 12)).toEqual([9, 102, 106, 255]);
+  await verifyScreen(page, "24-drawing-layers", info);
+  await page.locator("#undo").click();
+  await expect(layers).toHaveCount(2);
+  await page.locator("#redo").click();
+  await page.reload();
+  await expect(layers).toHaveCount(3);
+  await expect(layers.first()).toContainText("底图 副本");
+  await page.locator("#clear").click();
+  expect(await paperPixel(board, 240, 180)).toEqual([9, 102, 106, 255]);
+  for (let i = 0; i < 3; i++) await duplicate.click();
+  await expect(duplicate).toBeDisabled();
+  await expect(page.locator("#layer-add")).toBeDisabled();
+});
+
 test("drawing board keeps editable layers when reopening a saved project", async ({ page }) => {
   await page.goto(artifact("drawing-board"));
   const board = page.locator("#board");
@@ -2129,6 +2392,16 @@ test("drawing board keeps a Shift-constrained line at 45 degrees against the pap
   const { layers: [{ actions: [{ points: [start, end] }] }] } = JSON.parse(readFileSync(await file.path()));
   expect(end.x).toBe(1200);
   expect(end.x - start.x).toBeCloseTo(end.y - start.y, 5);
+});
+
+test("drawing board keeps the shortcuts toggle compact with help expanded", async ({ page }, info) => {
+  await page.setViewportSize({ width: 280, height: 440 });
+  await page.goto(artifact("drawing-board"));
+  const summary = page.locator(".help-toggle");
+  await summary.click();
+  await expect(page.locator(".shortcut-list")).toBeVisible();
+  expect((await summary.boundingBox()).height).toBeLessThanOrEqual(44);
+  await verifyScreen(page, "26-drawing-shortcuts", info);
 });
 
 test("drawing board keeps long layer names and visibility controls inside a narrow view", async ({ page }) => {

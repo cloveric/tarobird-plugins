@@ -41,14 +41,23 @@ export function convertAmount(amount, rate, places) {
 }
 
 export function formatRatio(rate, places = 12) {
-  const leadingPlaces = Math.max(0, String(rate.denominator).length - String(rate.numerator).length);
-  return trimFraction(fixedDecimal(rate.numerator, rate.denominator, places + leadingPlaces));
+  return formatReferenceRate(rate, places).text;
 }
 
-export function formatManualRate({ numerator, denominator }) {
-  const scaled = numerator * 10n ** BigInt(MANUAL_RATE_DECIMALS);
+export function formatReferenceRate(rate, places = 6) {
+  // Keep useful digits for small cross rates. Only the display is rounded.
+  const leadingPlaces = Math.max(0, String(rate.denominator).length - String(rate.numerator).length);
+  return describeRate(rate, places + leadingPlaces);
+}
+
+export function formatManualRate(rate) {
+  return describeRate(rate, MANUAL_RATE_DECIMALS);
+}
+
+function describeRate({ numerator, denominator }, places) {
+  const scaled = numerator * 10n ** BigInt(places);
   return {
-    text: trimFraction(fixedDecimal(numerator, denominator, MANUAL_RATE_DECIMALS)),
+    text: trimFraction(fixedDecimal(numerator, denominator, places)),
     exact: scaled % denominator === 0n,
   };
 }
