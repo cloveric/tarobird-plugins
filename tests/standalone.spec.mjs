@@ -324,6 +324,69 @@ test("calculator handles exact continuation and keyboard-only use offline", asyn
   await expect(part(page, "calculator", "percentage-help")).toContainText("乘以 1.1 或 0.9");
 });
 
+test("calculator restores exact values from session history and rejects untruncated long expressions", async ({ page }, info) => {
+  await page.goto(artifact("calculator"));
+  const calc = name => part(page, "calculator", name);
+  const input = calc("expression");
+  const history = page.locator("#calculation-history");
+  await expect(calc("history")).toBeHidden();
+  for (const value of ["1/3", "99+1", "1/0", "99+1"]) {
+    await input.fill(value);
+    await input.press("Enter");
+  }
+  await calc("history").click();
+  await expect(history.locator("li")).toHaveCount(2);
+  await expect(history.locator("li").last()).toContainText("≈ 0.3333333333333333");
+  await verifyScreen(page, "19-calculator-history", info);
+  await history.locator("li button").last().press("Enter");
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue("1/3");
+  await input.press("*");
+  await input.press("3");
+  await input.press("Enter");
+  await expect(calc("result")).toHaveText("1");
+  const long = "1".repeat(256) + "+1";
+  await input.fill(long);
+  await input.press("Enter");
+  await expect(input).toHaveValue(long);
+  await expect(calc("status")).toContainText("256");
+  await expect(calc("copy")).toBeDisabled();
+  await calc("history").click();
+  await history.locator("[data-clear-history]").click();
+  await expect(calc("history")).toBeHidden();
+  await expect(input).toBeFocused();
+  await input.fill("123");
+  await input.press("Enter");
+  await page.reload();
+  await expect(calc("history")).toBeHidden();
+});
+
+test("currency clarifies reference precision, rejects excessive digits and handles identical pairs", async ({ page }, info) => {
+  await page.goto(artifact("currency-converter"));
+  const fx = name => part(page, "fx", name);
+  await expect(fx("rate")).toContainText("≈");
+  await expect(fx("as-of")).toContainText("内置");
+  await fx("from").selectOption("EUR");
+  await expect(fx("rate")).toContainText(" = ");
+  const long = "123456789012345.123456789";
+  await fx("amount").fill(long);
+  await expect(fx("amount")).toHaveValue(long);
+  await expect(fx("amount")).toHaveAttribute("aria-invalid", "true");
+  await expect(fx("copy")).toBeDisabled();
+  await fx("amount").fill("30");
+  await fx("to").selectOption("EUR");
+  await fx("manual-mode").click();
+  await expect(fx("swap")).toBeDisabled();
+  await expect(fx("manual-fields")).toBeHidden();
+  await expect(fx("result")).toContainText("30.00");
+  await expect(fx("as-of")).toContainText("无需汇率");
+  await fx("to").selectOption("CNY");
+  await expect(fx("manual-fields")).toBeVisible();
+  await fx("manual-rate").fill("7.125");
+  await expect(fx("result")).toContainText("213.75");
+  await verifyScreen(page, "20-currency-manual", info);
+});
+
 test("currency converter preserves dated rates on failure and can still swap and copy", async ({ page }, info) => {
   const fx = name => part(page, "fx", name);
   await page.route("https://api.frankfurter.dev/**", route => route.fulfill({ status: 503 }));

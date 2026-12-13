@@ -14,6 +14,10 @@ export function bindCalculator(root, { locale, writeResult, keyboardTarget = roo
   const status = root.querySelector("[data-calculator-part=status]");
   const copy = root.querySelector("[data-calculator-part=copy]");
 
+  const historyToggle = root.querySelector("[data-calculator-part=history]");
+  const historyPanel = root.querySelector("#calculation-history");
+  const historyList = historyPanel.querySelector("ol");
+  let recent = [];
   let language = "en";
   let feedback = "";
   let answer = null;
@@ -23,6 +27,7 @@ export function bindCalculator(root, { locale, writeResult, keyboardTarget = roo
   function render() {
     const invalid = feedback !== "" && feedback !== "copied" && feedback !== "copyFailed";
     result.textContent = answer?.text ?? "—";
+    result.classList.toggle("long-number", result.textContent.length > 13);
     precision.hidden = !answer?.rounded;
     percentageHelp.hidden = !answer || !/[+＋−－–-]\s*[0-9０-９.．]+\s*[%％]/.test(expression.value);
     copy.disabled = answer === null || copying;
@@ -52,10 +57,55 @@ export function bindCalculator(root, { locale, writeResult, keyboardTarget = roo
     return translations.title;
   }
 
+  function showHistory(open) {
+    historyPanel.hidden = !open;
+    historyToggle.setAttribute("aria-expanded", String(open));
+  }
+
+  function remember(value, solution) {
+    recent = [{ value, solution }, ...recent.filter(entry => entry.value !== value)].slice(0, 10);
+    historyToggle.hidden = false;
+    historyToggle.querySelector("b").textContent = recent.length;
+    historyList.replaceChildren(...recent.map(({ value, solution }) => {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      const formula = document.createElement("span");
+      const total = document.createElement("strong");
+      formula.textContent = value;
+      total.textContent = (solution.rounded ? "≈ " : "= ") + solution.text;
+      button.append(formula, total);
+      item.append(button);
+      return item;
+    }));
+  }
+
+  historyToggle.addEventListener("click", () => showHistory(historyPanel.hidden), listener);
+  historyList.addEventListener("click", event => {
+    const item = event.target.closest("li");
+    if (!item) return;
+    const entry = recent[Array.from(historyList.children).indexOf(item)];
+    editVersion++;
+    expression.value = entry.value;
+    answer = entry.solution;
+    feedback = "";
+    showHistory(false);
+    render();
+    expression.focus();
+    expression.setSelectionRange(expression.value.length, expression.value.length);
+  }, listener);
+  historyPanel.querySelector("[data-clear-history]").addEventListener("click", () => {
+    recent = [];
+    historyList.replaceChildren();
+    showHistory(false);
+    historyToggle.hidden = true;
+    expression.focus();
+  }, listener);
+
   function onEdit() {
     editVersion++;
     answer = null;
-    feedback = "";
+    feedback = expression.value.length > MAX_EXPRESSION_LENGTH ? "tooLong" : "";
     render();
   }
 
@@ -64,6 +114,8 @@ export function bindCalculator(root, { locale, writeResult, keyboardTarget = roo
     editVersion++;
     try {
       answer = solve(expression.value);
+      remember(expression.value.trim(), answer);
+      showHistory(false);
       feedback = "";
     } catch (error) {
       answer = null;
@@ -92,25 +144,15 @@ export function bindCalculator(root, { locale, writeResult, keyboardTarget = roo
     } else {
       if (answer !== null && start === end && end === expression.value.length) {
         const replacement = operatorKeys.has(key) ? answer.continuation : "";
-        if (replacement.length >= MAX_EXPRESSION_LENGTH) {
-          feedback = "tooLong";
-          render();
-          return;
-        }
         expression.value = replacement;
         start = end = expression.value.length;
-      }
-      if (expression.value.length - (end - start) >= MAX_EXPRESSION_LENGTH) {
-        feedback = "tooLong";
-        render();
-        return;
       }
       expression.setRangeText(visualKeys[key] ?? key, start, end, "end");
     }
     onEdit();
   }
 
-  expression.maxLength = MAX_EXPRESSION_LENGTH;
+  // Native maxlength silently truncates pasted expressions before validation.
   expression.addEventListener("input", onEdit, listener);
   expression.form?.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -126,6 +168,12 @@ export function bindCalculator(root, { locale, writeResult, keyboardTarget = roo
 
   keyboardTarget.addEventListener("keydown", (event) => {
     if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+    if (event.key === "Escape" && !historyPanel.hidden) {
+      event.preventDefault();
+      showHistory(false);
+      historyToggle.focus();
+      return;
+    }
     const editing = event.target === expression;
     const key = { "=": "Enter", "×": "*", "÷": "/", "−": "-" }[event.key] ?? event.key;
     if (key === "Enter" && !editing && event.target instanceof HTMLButtonElement && event.key === "Enter") return;

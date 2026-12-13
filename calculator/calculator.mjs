@@ -33,11 +33,13 @@ function fraction(numerator, denominator = 1n) {
 
 function decimal(token) {
   const [coefficient, exponent = "0"] = token.toLowerCase().split("e");
-  const [whole, places = ""] = coefficient.split(".");
+  const [whole, decimals = ""] = coefficient.split(".");
+  // A trailing decimal zero must not push a valid exponent past the limit.
+  const places = decimals.replace(/0+$/, "");
   const scale = Number(exponent) - places.length;
   if (Math.abs(scale) > MAX_EXPONENT) throw new CalculatorError("outOfRange");
 
-  const digits = BigInt(whole + places);
+  const digits = BigInt(whole + places || "0");
   if (scale >= 0) return fraction(digits * 10n ** BigInt(scale));
   return fraction(digits, 10n ** BigInt(-scale));
 }
