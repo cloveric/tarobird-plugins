@@ -1,6 +1,6 @@
 # Calculator
 
-Download the release HTML and open it in a browser. Enter an expression with the
+Download [the released HTML](https://github.com/cloveric/tarobird-plugins/releases/tag/calculator-v1.4.0) and open it in a browser. Enter an expression with the
 keyboard or keypad, then press Enter or select **=**. Percentages, parentheses,
 full-width digits and arithmetic operators are supported. Continuing from a
 rounded answer uses the original exact value. The display labels rounded

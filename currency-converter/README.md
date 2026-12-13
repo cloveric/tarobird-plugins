@@ -1,6 +1,6 @@
 # Currency Converter
 
-Open the release HTML in a browser. Select two currencies and enter an amount.
+Open [the released HTML](https://github.com/cloveric/tarobird-plugins/releases/tag/currency-converter-v1.4.0) in a browser. Select two currencies and enter an amount.
 The rate source and observation date appear beside the result. **Refresh** retrieves the
 latest complete European Central Bank table available from Frankfurter. If the
 refresh fails, the current dated table stays usable. You can also enter a

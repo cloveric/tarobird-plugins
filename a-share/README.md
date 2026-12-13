@@ -1,6 +1,6 @@
 # Stock Quotes
 
-Download the released HTML file and open it in a browser. Choose a market
+Download [the released HTML](https://github.com/cloveric/tarobird-plugins/releases/tag/a-share-v2.2.0) and open it in a browser. Choose a market
 and enter a ticker. An explicit exchange suffix also selects a market.
 
 | Market | Example inputs | Quote time |

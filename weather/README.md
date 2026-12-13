@@ -1,6 +1,6 @@
 # Weather
 
-Download the released HTML file and open it in a browser. Search for a city by
+Download [the released HTML](https://github.com/cloveric/tarobird-plugins/releases/tag/weather-v1.9.0) and open it in a browser. Search for a city by
 name, such as `长沙`, and choose a match if several places are listed. Add a province
 or country after a comma to narrow the search, for example `长沙，湖南省`.
 The **今天** card follows the selected city's calendar. Its temperature line and rain

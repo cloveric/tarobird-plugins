@@ -2,7 +2,7 @@
 
 Optional extensions and standalone downloads for [TaroBird](https://github.com/cloveric/tarobird).
 
-The TaroBird marketplace discovers the seven tools through a signed catalog. Infinite Canvas ships through TaroBird's separate Workbench extension release.
+The TaroBird marketplace discovers the seven tools through a [signed catalog](https://github.com/cloveric/tarobird-plugins/releases/tag/official-catalog-v1). Infinite Canvas ships through TaroBird's separate Workbench extension release.
 
 For standalone use, open the release, download the versioned `.html` file from **Assets**, and open it in a browser.
 
@@ -14,20 +14,20 @@ All seven tools follow the TaroBird theme and language (Simplified Chinese, Engl
 
 ## How a file is trusted
 
-For marketplace extensions, the App carries the exact size and SHA-256 it accepts. Standalone releases publish their own size and SHA-256 for download verification.
+TaroBird verifies the catalog signature and checks the byte length and SHA-256 of each downloaded tool against the signed entry. For standalone downloads, compare the HTML file with the size and SHA-256 in the release manifest.
 
 ## Extensions
 
 | Extension | Release | Runs in |
 | --- | --- | --- |
 | Infinite Canvas | [`infinite-canvas-v1.0.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/infinite-canvas-v1.0.0) | Desktop App and desktop Chromium browsers |
-| Calculator | [`calculator-v1.3.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/calculator-v1.3.0) | Standalone HTML. Works offline in a browser. |
-| Currency Converter | [`currency-converter-v1.3.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/currency-converter-v1.3.0) | Standalone HTML. Supports online refresh and offline conversion. |
-| Dictionary | [`dictionary-v1.6.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/dictionary-v1.6.0) | Online lookup in a public English dictionary, Microsoft Azure Translator, DeepSeek, or Google Gemini. |
-| Weather | [`weather-v1.8.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/weather-v1.8.0) | Open-Meteo forecasts with city shortcuts and hourly charts. |
-| Stock Quotes | [`a-share-v2.1.1`](https://github.com/cloveric/tarobird-plugins/releases/tag/a-share-v2.1.1) | Tencent quotes for five markets, with a watchlist and two benchmarks saved on this device. |
-| Image Compressor | [`image-compressor-v2.1.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/image-compressor-v2.1.0) | Standalone HTML. Resize by percentage, width and height, or longest edge. Export as JPEG, PNG, WebP, or BMP. |
-| Drawing Board | [`drawing-board-v2.2.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/drawing-board-v2.2.0) | Standalone HTML. Textured brushes, layers, shapes, editable projects, and PNG export. |
+| Calculator | [`calculator-v1.4.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/calculator-v1.4.0) | Standalone HTML. Works offline in a browser. |
+| Currency Converter | [`currency-converter-v1.4.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/currency-converter-v1.4.0) | Standalone HTML. Supports online refresh and offline conversion. |
+| Dictionary | [`dictionary-v1.7.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/dictionary-v1.7.0) | Online lookup in a public English dictionary, Microsoft Azure Translator, DeepSeek, or Google Gemini. |
+| Weather | [`weather-v1.9.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/weather-v1.9.0) | Open-Meteo forecasts with city shortcuts and hourly charts. |
+| Stock Quotes | [`a-share-v2.2.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/a-share-v2.2.0) | Tencent quotes for five markets, with a watchlist and two benchmarks saved on this device. |
+| Image Compressor | [`image-compressor-v2.2.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/image-compressor-v2.2.0) | Standalone HTML. Resize by percentage, width and height, or longest edge. Export as JPEG, PNG, WebP, or BMP. |
+| Drawing Board | [`drawing-board-v2.3.0`](https://github.com/cloveric/tarobird-plugins/releases/tag/drawing-board-v2.3.0) | Standalone HTML. Textured brushes, layers, shapes, editable projects, and PNG export. |
 
 ## Trying the source version
 
@@ -58,7 +58,6 @@ The browser suite opens the packaged HTML files in Chromium, WebKit and
 Firefox. It checks keyboard use, narrow layouts, automated accessibility,
 provider failures, credential isolation and data freshness. Sandboxed iframe
 tests exercise host grants, theme changes, canceled exports and late replies.
-Network fixtures
-keep these checks reproducible without credentials or paid API requests.
+Network fixtures keep these checks reproducible without credentials or paid API requests.
 The package check verifies the source commit, SHA-256, file size, script
 integrity and network allowlist.
