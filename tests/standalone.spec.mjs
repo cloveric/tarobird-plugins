@@ -1213,8 +1213,11 @@ test("weather accepts the full Chinese city and province names when only shorter
 
 function quote(time, price, change, { symbol = "sh600519", name = "测试股份", type = "GP-A", extras = {} } = {}) {
   const fields = Array(62).fill("");
-  Object.assign(fields, { 1: name, 2: symbol.slice(2), 3: price, 4: "10.00", 5: "10.10", 30: time,
-    31: change, 32: String(Number(change) * 10), 33: "10.50", 34: "9.90", 35: price + "/1200/1250000",
+  const close = price ? Number(price) - Number(change) : 350.96;
+  const current = price ? Number(price) : close;
+  Object.assign(fields, { 1: name, 2: symbol.slice(2), 3: price, 4: close.toFixed(2), 5: close.toFixed(2), 30: time,
+    31: change, 32: (100 * Number(change) / close).toFixed(2),
+    33: Math.max(close, current).toFixed(2), 34: Math.min(close, current).toFixed(2), 35: price + "/1200/1250000",
     36: "1200", 61: type, ...extras });
   return 'v_' + symbol + '="' + fields.join("~") + '";';
 }
@@ -1299,6 +1302,50 @@ test("stock quotes supports five markets and persists two independently selected
   await page.getByRole("button", { name: /^Kioxia Holdings Corp\./ }).press("Enter");
   await expect(page.locator("#stock-name")).toHaveText("Kioxia Holdings Corp.");
   await expect(marketSelect).toHaveValue("jp");
+});
+
+test("A-share filters by saved name and ticker locally and restores keyboard focus after removal", async ({ page }, info) => {
+  const requests = [];
+  await page.route("https://qt.gtimg.cn/q=**", route => {
+    const symbols = route.request().url().split("=").at(-1).split(",");
+    requests.push(symbols);
+    const rows = indexRows(indexTime);
+    for (const symbol of symbols.filter(code => !["sh000001", "sz399001"].includes(code))) {
+      rows.push(quote(indexTime, "10.20", "0.20", { symbol, name: nameBySymbol[symbol] ?? "招商银行" }));
+    }
+    return route.fulfill({ contentType: "text/plain; charset=utf-8", body: rows.join("\n") });
+  });
+  await page.addInitScript(() => {
+    localStorage.setItem("tarobird.a-share.watchlist.v1", JSON.stringify([
+      { symbol: "sh600519", name: "贵州茅台" }, { symbol: "sz000001", name: "平安银行" },
+      { symbol: "sh600036", name: "招商银行" },
+    ]));
+  });
+  await page.goto(artifact("a-share"));
+  await page.locator("#watchlist-heading").click();
+  const filter = page.locator("#watch-filter");
+  const visible = page.locator("#watchlist li:visible");
+  await expect(visible.first()).toContainText("10.20");
+  const count = requests.length;
+  await filter.fill("ＳＨ６００５");
+  await expect(visible).toHaveCount(1);
+  await expect(visible).toContainText("贵州茅台");
+  await filter.fill("missing");
+  await expect(page.locator("#watch-no-matches")).toBeVisible();
+  await filter.press("Escape");
+  await expect(visible).toHaveCount(3);
+  await filter.fill("银行");
+  await expect(visible).toHaveCount(2);
+  await expect(page.locator("#watchlist-count")).toHaveText("2 / 3 只");
+  await verifyScreen(page, "23-stock-filter", info);
+  expect(requests).toHaveLength(count);
+  await visible.first().locator(".as-watch-remove").press("Enter");
+  await expect(visible).toHaveCount(1);
+  await expect(visible.locator(".as-watch-remove")).toBeFocused();
+  await page.locator("#watch-filter-clear").click();
+  await expect(filter).toBeFocused();
+  await expect(visible).toHaveCount(2);
+  await expect(visible.first()).toContainText("贵州茅台");
 });
 
 test("A-share compact view fits the quote, watchlist and both indices on a short screen", async ({ page }, info) => {

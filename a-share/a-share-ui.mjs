@@ -24,6 +24,10 @@ const watchButton = byId("watch-button");
 const watchlistPanel = byId("watchlist-panel");
 const watchlist = byId("watchlist");
 const watchlistStatus = byId("watchlist-status");
+const watchFilter = byId("watch-filter");
+const watchFilterRow = byId("watch-filter-row");
+const clearFilter = byId("watch-filter-clear");
+const noMatches = byId("watch-no-matches");
 const indices = byId("market-indices");
 const indexSelectors = [byId("index-first"), byId("index-second")];
 const marketRefresh = byId("market-refresh");
@@ -116,16 +120,50 @@ function renderWatchButton() {
   }
 }
 
+function filterWatchlist() {
+  const query = watchFilter.value.normalize("NFKC").trim().toLowerCase();
+  let matches = 0;
+  for (const row of watchlist.children) {
+    row.hidden = !row.dataset.filter.includes(query);
+    if (!row.hidden) matches++;
+  }
+  const total = savedStocks.length;
+  clearFilter.hidden = !watchFilter.value;
+  noMatches.hidden = !query || matches > 0;
+  watchlist.hidden = matches === 0;
+  byId("watchlist-count").textContent = stockText("{0} 只", query ? matches + " / " + total : total);
+}
+
+function resetWatchFilter() {
+  watchFilter.value = "";
+  filterWatchlist();
+  watchFilter.focus();
+}
+
+watchFilter.addEventListener("input", filterWatchlist);
+watchFilter.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || event.isComposing || !watchFilter.value) return;
+  event.preventDefault();
+  event.stopPropagation();
+  resetWatchFilter();
+});
+clearFilter.addEventListener("click", resetWatchFilter);
+
 function renderWatchlist() {
-  byId("watchlist-count").textContent = stockText("{0} 只", savedStocks.length);
+  const active = document.activeElement;
+  const focusRow = watchlist.contains(active) && active.closest("li")?.dataset.symbol;
+  watchFilterRow.hidden = savedStocks.length < 2;
+  if (watchFilterRow.hidden) watchFilter.value = "";
   byId("watchlist-empty").hidden = savedStocks.length > 0;
-  watchlist.hidden = savedStocks.length === 0;
-  watchlist.replaceChildren(...savedStocks.map(({ name, symbol }, index) => {
+  watchlist.replaceChildren(...savedStocks.map(({ name, symbol }) => {
     const row = document.createElement("li");
     const open = document.createElement("button");
     const code = document.createElement("span");
     const remove = document.createElement("button");
     const ticker = symbol.slice(2);
+    row.dataset.symbol = symbol;
+    row.dataset.filter = [name, symbol, stockText(exchanges[symbol.slice(0, 2)]), ticker.replace(".", "-")]
+      .join(" ").normalize("NFKC").toLowerCase();
     open.type = remove.type = "button";
     open.className = "as-watch-link";
     open.dataset.symbol = symbol;
@@ -144,15 +182,26 @@ function renderWatchlist() {
     remove.textContent = stockText("移除");
     remove.setAttribute("aria-label", stockText("移除 {0} {1}", name, ticker));
     remove.addEventListener("click", () => {
+      const index = [...watchlist.children].filter(item => !item.hidden).indexOf(row);
       changeWatchlist(symbol, name, false, () => {
-        const nextRow = watchlist.children[Math.min(index, watchlist.children.length - 1)];
-        (nextRow?.querySelector(".as-watch-remove") ?? byId("watchlist-heading")).focus();
+        if (document.activeElement !== document.body && document.activeElement !== remove) return;
+        const visible = [...watchlist.children].filter(item => !item.hidden);
+        const nextRow = visible[Math.min(index, visible.length - 1)];
+        const fallback = watchFilterRow.hidden ? byId("watchlist-heading") : watchFilter;
+        (nextRow?.querySelector(".as-watch-remove") ?? fallback).focus();
       });
     });
     row.append(open, remove);
     return row;
   }));
+  filterWatchlist();
   renderWatchButton();
+  if (focusRow) {
+    const sameStock = [...watchlist.children].find(row => !row.hidden && row.dataset.symbol === focusRow);
+    sameStock?.querySelector(active.matches(".as-watch-remove") ? ".as-watch-remove" : ".as-watch-link")?.focus({ preventScroll: true });
+  } else if (watchFilterRow.hidden && watchFilterRow.contains(active)) {
+    byId("watchlist-heading").focus();
+  }
 }
 
 function changeWatchlist(symbol, name, add, afterRender) {

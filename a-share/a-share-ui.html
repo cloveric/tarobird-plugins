@@ -1369,6 +1369,31 @@
     .as-watch-message[data-state="warning"] { color: var(--as-warning-text); }
     .as-watch-empty { padding: 0 12px 11px; }
 
+    .as-watch-filter { position: relative; margin: 2px 10px 7px; }
+    .as-watch-filter .as-input {
+      min-height: 34px;
+      padding: 6px 36px 6px 10px;
+      font-size: .8125rem;
+      font-weight: 500;
+    }
+    .as-watch-filter .as-input::placeholder { color: var(--as-text-secondary); }
+    .as-watch-filter button {
+      position: absolute;
+      inset-inline-end: 3px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      font: 20px/1 sans-serif;
+      color: var(--as-text-secondary);
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .as-watch-filter button:hover { background: var(--as-accent-soft-bg); }
+    .as-watch-filter button:focus-visible { outline: 2px solid var(--as-accent-soft-text); }
+
     .as-watch-list {
       margin: 0;
       padding: 0 10px 6px;
@@ -1895,7 +1920,6 @@
               autocapitalize="characters"
               autocorrect="off"
               spellcheck="false"
-              maxlength="32"
               placeholder="600519 / AAPL"
               aria-describedby="quote-status"
             >
@@ -1983,6 +2007,12 @@
     <details id="watchlist-panel" class="as-watchlist">
       <summary id="watchlist-heading">自选股 <span id="watchlist-count" class="as-watch-count">0 只</span></summary>
       <p id="watchlist-empty" class="as-watch-message as-watch-empty">查到行情后，点「加入自选」。</p>
+      <div id="watch-filter-row" class="as-watch-filter" hidden>
+        <input id="watch-filter" class="as-input" type="text" aria-label="筛选自选股" placeholder="按名称或代码筛选"
+          aria-controls="watchlist" autocomplete="off" spellcheck="false">
+        <button type="button" id="watch-filter-clear" aria-label="清除筛选" hidden>×</button>
+      </div>
+      <p id="watch-no-matches" class="as-watch-message as-watch-empty" role="status" hidden>没有匹配的自选股。</p>
       <ul id="watchlist" class="as-watch-list" aria-label="自选股列表" role="list" hidden></ul>
     </details>
     <p id="watchlist-status" class="as-watch-message" role="status" aria-atomic="true"></p>
