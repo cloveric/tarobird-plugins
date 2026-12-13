@@ -481,6 +481,7 @@
     }
 
     .layer-toolbar {
+      gap: 3px;
       flex-wrap: wrap;
       margin-top: 5px;
       justify-content: start;
@@ -554,17 +555,20 @@
       display: none;
     }
 
-    .layer-indicator {
-      width: 5px;
-      height: 5px;
-      border: 1px solid currentColor;
-      border-radius: 50%;
+    .layer-preview {
+      width: 38px;
+      height: 29px;
       flex: none;
+      background: repeating-conic-gradient(#eeeae4 0 25%, #fff 0 50%) 0 0 / 8px 8px;
+      border: 1px solid var(--paper-line);
+      border-radius: 3px;
     }
 
-    .layer-select[aria-pressed=true] .layer-indicator {
-      background: currentColor;
-    }
+    .layer-select[aria-pressed=true] .layer-preview { border-color: currentColor; }
+    .layer-item:has(.layer-vis[aria-pressed=false]) .layer-preview { opacity: .48; }
+    .layer-item:hover:not(:has(.layer-select[aria-pressed=true])) { background: var(--hover); }
+    #layer-count { font-variant-numeric: tabular-nums; }
+    .layer-toolbar .btn-icon { padding: 4px; min-width: 28px; }
 
     .paper-settings {
       padding: 0 12px 11px;
@@ -1208,7 +1212,7 @@
       <aside class="layers-panel" aria-labelledby="layers-heading">
         <div class="panel-head">
           <h2 id="layers-heading" class="panel-title">图层</h2>
-          <span class="panel-meta">最多 6 层</span>
+          <span id="layer-count" class="panel-meta" title="最多 6 层">1 / 6</span>
         </div>
 
         <div class="layer-toolbar" role="group" aria-label="图层操作">
@@ -1217,6 +1221,12 @@
               <path d="M8 3.25v9.5M3.25 8h9.5"/>
             </svg>
             <span>新建</span>
+          </button>
+          <button id="layer-duplicate" class="btn btn-subtle btn-icon" type="button" aria-label="复制当前图层" title="复制当前图层">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1.5"/>
+              <path d="M10.5 5.5V3.25A1.25 1.25 0 0 0 9.25 2h-6A1.25 1.25 0 0 0 2 3.25v6a1.25 1.25 0 0 0 1.25 1.25H5.5"/>
+            </svg>
           </button>
           <button id="layer-raise" class="btn btn-subtle btn-icon" type="button" aria-label="上移图层" title="上移图层">
             <svg class="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -1248,7 +1258,7 @@
         <template id="layer-row">
           <li class="layer-item">
             <button class="layer-select" type="button" data-action="select" aria-pressed="false">
-              <span class="layer-indicator" aria-hidden="true"></span>
+              <canvas class="layer-preview" width="80" height="60" aria-hidden="true"></canvas>
               <span class="layer-label" data-layer-name></span>
             </button>
             <button class="layer-vis" type="button" data-action="visibility" aria-pressed="true">

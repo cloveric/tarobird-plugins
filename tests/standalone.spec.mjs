@@ -2168,6 +2168,41 @@ test("drawing board brush textures and alpha survive undo and redo", async ({ pa
   await expect(page.locator("#recent-colors button")).toHaveCount(1);
 });
 
+test("drawing board duplicates a layer independently and keeps its thumbnail and undo history", async ({ page }, info) => {
+  await page.goto(artifact("drawing-board"));
+  const board = page.locator("#board");
+  const layers = page.locator("#layers li");
+  const duplicate = page.locator("#layer-duplicate");
+  const preview = layers.first().locator("canvas");
+  await page.locator("#image-file").setInputFiles({
+    name: "底图.png", mimeType: "image/png", buffer: Buffer.from(await transparentImage(page), "base64"),
+  });
+  await expect(layers).toHaveCount(2);
+  await board.press("Space");
+  await duplicate.click();
+  await expect(layers).toHaveCount(3);
+  await expect(layers.first()).toContainText("底图 副本");
+  await expect(page.locator("#layer-count")).toHaveText("3 / 6");
+  expect(await paperPixel(preview, 16, 12)).toEqual([9, 102, 106, 255]);
+  await page.locator("#clear").click();
+  expect(await preview.evaluate(el => el.getContext("2d").getImageData(16, 12, 1, 1).data[3])).toBe(0);
+  expect(await paperPixel(board, 240, 180)).toEqual([9, 102, 106, 255]);
+  await page.locator("#undo").click();
+  expect(await paperPixel(preview, 16, 12)).toEqual([9, 102, 106, 255]);
+  await verifyScreen(page, "24-drawing-layers", info);
+  await page.locator("#undo").click();
+  await expect(layers).toHaveCount(2);
+  await page.locator("#redo").click();
+  await page.reload();
+  await expect(layers).toHaveCount(3);
+  await expect(layers.first()).toContainText("底图 副本");
+  await page.locator("#clear").click();
+  expect(await paperPixel(board, 240, 180)).toEqual([9, 102, 106, 255]);
+  for (let i = 0; i < 3; i++) await duplicate.click();
+  await expect(duplicate).toBeDisabled();
+  await expect(page.locator("#layer-add")).toBeDisabled();
+});
+
 test("drawing board keeps editable layers when reopening a saved project", async ({ page }) => {
   await page.goto(artifact("drawing-board"));
   const board = page.locator("#board");

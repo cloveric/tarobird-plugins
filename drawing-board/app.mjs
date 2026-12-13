@@ -31,6 +31,8 @@ const projectFile = element("project-file");
 const layersList = element("layers");
 const layerName = element("layer-name");
 const addLayer = element("layer-add");
+const duplicateLayer = element("layer-duplicate");
+const layerCount = element("layer-count");
 const removeLayer = element("layer-remove");
 const raiseLayer = element("layer-raise");
 const lowerLayer = element("layer-lower");
@@ -88,7 +90,8 @@ function refreshControls() {
   updateSaveButtons();
   openProject.disabled = busy;
   importImage.disabled = busy || all.length >= layerLimit;
-  addLayer.disabled = busy || all.length >= layerLimit;
+  addLayer.disabled = duplicateLayer.disabled = busy || all.length >= layerLimit;
+  layerCount.textContent = all.length + " / " + layerLimit;
   removeLayer.disabled = busy || all.length === 1;
   raiseLayer.disabled = busy || index === all.length - 1;
   lowerLayer.disabled = busy || index === 0;
@@ -97,6 +100,16 @@ function refreshControls() {
   layerName.disabled = busy;
   transparent.checked = drawing.state.transparent;
   transparent.disabled = busy;
+}
+
+function renderThumbnail(row, layer) {
+  const preview = row.querySelector(".layer-preview");
+  const context = preview.getContext("2d");
+  context.clearRect(0, 0, preview.width, preview.height);
+  if (layer.actions.length || layer.image) {
+    context.imageSmoothingQuality = "high";
+    context.drawImage(drawing.layerContext(layer).canvas, 0, 0, preview.width, preview.height);
+  }
 }
 
 function syncLayers() {
@@ -111,6 +124,8 @@ function syncLayers() {
     const toggle = row.querySelector("[data-action=visibility]");
     const name = displayedLayerName(layer.name);
     select.querySelector("[data-layer-name]").textContent = name;
+    select.title = name;
+    renderThumbnail(row, layer);
     select.setAttribute("aria-pressed", String(layer.id === drawing.state.active));
     select.disabled = busy;
     toggle.setAttribute("aria-pressed", String(layer.visible));
@@ -272,6 +287,8 @@ function finishMark(commit = true, clearStatus = true) {
   frame = undefined;
   if (drawing.end(commit)) {
     if (action.tool !== "eraser") rememberColor(action.color);
+    const row = layersList.querySelector('[data-layer-id="' + drawing.layer.id + '"]');
+    if (row) renderThumbnail(row, drawing.layer);
     queueDraft();
     refreshControls();
   }
@@ -390,13 +407,23 @@ function changeLayer(id, patch, message) {
   if (message) say(message);
 }
 
-function appendLayer(image = null, label) {
+function copyName(name) {
+  const suffix = drawingText(" 副本");
+  // The project format limits names to 24 UTF-16 units.
+  return name.slice(0, 24 - suffix.length).replace(/[\uD800-\uDBFF]$/, "").trimEnd() + suffix;
+}
+
+function appendLayer(image = null, label, original = null) {
   if (drawing.state.layers.length >= layerLimit) return;
   const ids = new Set(drawing.state.layers.map(layer => layer.id));
   do { nextLayer = nextLayer % 9_999_999_999 + 1; } while (ids.has("layer-" + nextLayer));
   const id = "layer-" + nextLayer;
-  const layer = { id, name: label || "图层 " + nextLayer, visible: true, image, actions: [] };
-  const layers = [...drawing.state.layers, layer];
+  // Finished strokes and decoded images are immutable. A copy starts with
+  // its own action list and a new layer ID, so history and caches stay separate.
+  const layer = { id, name: label || "图层 " + nextLayer, visible: true, image, actions: original ? [...original.actions] : [] };
+  const layers = [...drawing.state.layers];
+  const at = original ? layers.indexOf(original) + 1 : layers.length;
+  layers.splice(at, 0, layer);
   drawing.change({ ...drawing.state, active: id, layers });
   syncLayers();
   queueDraft();
@@ -620,6 +647,13 @@ async function setup() {
     finishKeyboard();
     appendLayer();
     say("已新建图层", "success");
+  });
+  duplicateLayer.addEventListener("click", () => {
+    if (busy || activePointer !== null || drawing.state.layers.length >= layerLimit) return;
+    finishKeyboard();
+    const original = drawing.layer;
+    appendLayer(original.image, copyName(displayedLayerName(original.name)), original);
+    say("已复制图层，可撤销", "success");
   });
   removeLayer.addEventListener("click", () => {
     if (busy || activePointer !== null || drawing.state.layers.length < 2) return;
